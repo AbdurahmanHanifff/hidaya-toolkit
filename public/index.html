@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e6b50">
+<meta name="description" content="Zakat, travel status, Qibla, prayer times and the Hijri calendar.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
+<title>Hidaya Toolkit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+  /* Layout: single column, pill tabs, one result panel per tool */
+  :root{
+    --bg:#f6f4ee; --card:#fffefa; --ink:#1d2a26; --muted:#66716c;
+    --accent:#0e6b50; --accent-soft:#e3f1ea; --line:#e1ded3; --warn:#a8530a;
+    --display:"Amiri","Times New Roman",serif;
+    --body:"Source Sans 3",-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#111715; --card:#1a2220; --ink:#e7ece9; --muted:#97a39d;
+      --accent:#58c29b; --accent-soft:#1a3a2f; --line:#2b3632; --warn:#e3a35a; color-scheme:dark;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#111715; --card:#1a2220; --ink:#e7ece9; --muted:#97a39d;
+    --accent:#58c29b; --accent-soft:#1a3a2f; --line:#2b3632; --warn:#e3a35a; color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  body{
+    background:var(--bg); color:var(--ink); font-family:var(--body); font-size:15px; line-height:1.5;
+    padding-block:20px 56px;
+    padding-left:max(16px, env(safe-area-inset-left, 0px));
+    padding-right:max(16px, env(safe-area-inset-right, 0px));
+  }
+  .wrap{max-width:680px;margin:0 auto}
+  h1{font-family:var(--display);font-size:2rem;line-height:1.1;margin:0 0 2px;text-wrap:balance}
+  .sub{color:var(--muted);font-size:.92rem;margin-bottom:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:12px}
+  .card h2{font-family:var(--display);font-size:1.2rem;margin:0 0 10px;text-wrap:balance}
+  .row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+  .row label{flex:1 1 180px;min-width:0;font-size:.92rem}
+  input[type=number],input[type=text],select{
+    padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);
+    font:inherit;font-size:.92rem;min-width:0;
+  }
+  .row input[type=number],.row input[type=text]{width:160px;max-width:100%}
+  select{width:100%}
+  input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .hint{font-size:.8rem;color:var(--muted);margin:0 0 10px}
+  .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+  .tabs button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.9rem}
+  .tabs button.active{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .tab{display:none}.tab.active{display:block}
+  .btn{padding:9px 14px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--bg);cursor:pointer;font:inherit;font-size:.88rem;margin:0 6px 10px 0}
+  .btn.alt{background:transparent;color:var(--accent)}
+  .seg{display:flex;gap:8px;margin-bottom:10px}
+  .seg button{flex:1;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font:inherit;font-size:.85rem}
+  .seg button.active{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .result{background:var(--accent-soft);border:1px solid var(--accent);border-radius:10px;padding:16px;text-align:center;margin-bottom:12px}
+  .big{font-family:var(--display);font-size:2.1rem;font-weight:700;color:var(--accent);line-height:1.15;overflow-wrap:anywhere}
+  .label{color:var(--muted);font-size:.85rem}
+  .tot{display:flex;justify-content:space-between;gap:10px;font-weight:600;padding:6px 0;border-bottom:1px dashed var(--line);text-align:left}
+  .ok{color:var(--accent);font-weight:600}.no{color:var(--warn);font-weight:600}
+  .pt .p{display:flex;justify-content:space-between;padding:9px 8px;border-bottom:1px solid var(--line)}
+  .pt .p:last-of-type{border-bottom:0}
+  .pt .p.next{background:var(--accent-soft);border-radius:8px;font-weight:700}
+  .pt .p span:last-child{font-variant-numeric:tabular-nums}
+  .compass{width:min(240px,70vw);height:auto;margin:6px auto;display:block}
+  .note{font-size:.8rem;color:var(--muted);margin:8px 0}
+  input[type=date]{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit}
+  .row select{width:200px;max-width:100%}
+  .scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:.78rem;font-variant-numeric:tabular-nums} td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap} td:first-child,th:first-child{text-align:left}
+  .src a, .hint a{color:var(--accent)} .src li{margin-bottom:6px;font-size:.85rem}
+  footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:18px}
+  @media (prefers-reduced-motion: no-preference){ #arrow{transition:transform .25s ease} }
+</style>
+
+<div class="wrap">
+  <h1>Hidaya Toolkit</h1>
+  <div class="sub">Zakat, travel status, Qibla, prayer times and the Hijri calendar.</div>
+
+  <div class="card">
+    <h2>Madhab</h2>
+    <select id="madhab" onchange="onMadhabChange()" aria-label="Madhab">
+      <option value="hanafi">Hanafi</option>
+      <option value="shafii">Shafi'i</option>
+      <option value="maliki">Maliki</option>
+      <option value="hanbali">Hanbali</option>
+      <option value="general">General / not sure</option>
+    </select>
+    <p class="hint" id="madhabNote" style="margin-top:8px"></p>
+  </div>
+
+  <div class="card">
+    <h2>My location</h2>
+    <button class="btn" onclick="useGPS()">Use my GPS</button>
+    <div class="row"><label for="citySearch">Or pick a city</label><input type="text" id="citySearch" list="cityList" placeholder="e.g. Georgetown" autocomplete="off" oninput="onCityPick('cur')"></div>
+    <datalist id="cityList"></datalist>
+    <div class="row"><label for="lat">Latitude</label><input type="number" id="lat" step="any" placeholder="6.8013" oninput="onLocInput()"></div>
+    <div class="row"><label for="lng">Longitude</label><input type="number" id="lng" step="any" placeholder="-58.1551" oninput="onLocInput()"></div>
+    <div class="row"><label for="tz">Time zone of this location</label><select id="tz" onchange="onTzChange()"></select></div>
+    <p class="hint" id="locStatus">Used by Safar, Qibla and Prayer Times. If GPS is blocked, pick a city or type coordinates.</p>
+  </div>
+
+  <div class="tabs" id="tabs" role="tablist">
+    <button class="active" data-tab="zakat">Zakat</button>
+    <button data-tab="safar">Safar</button>
+    <button data-tab="qibla">Qibla</button>
+    <button data-tab="prayer">Prayer times</button>
+    <button data-tab="hijri">Hijri</button>
+  </div>
+
+  <div class="tab active" id="tab-zakat">
+    <div class="card">
+      <h2>Jewelry</h2>
+      <div class="row"><label for="jewelryExempt">Personal-use jewelry is exempt</label><input type="checkbox" id="jewelryExempt" onchange="calc()"></div>
+      <p class="hint">Set by madhab, and you can override it.</p>
+    </div>
+    <div class="card">
+      <h2>Country and metal prices</h2>
+      <div class="row"><label for="countrySearch">Country</label><input type="text" id="countrySearch" list="countryList" placeholder="Type a country" autocomplete="off" oninput="onCountryPick()" style="width:220px"></div>
+      <datalist id="countryList"></datalist>
+      <p class="hint" id="currencyConfirm"></p>
+      <div class="row" id="customSymbolRow" hidden><label for="currencySymbol">Custom symbol</label><input type="text" id="currencySymbol" value="$" maxlength="6" oninput="calc()"></div>
+      <div class="row"><label for="goldPrice">Pure (24K) gold price per gram</label><input type="number" id="goldPrice" min="0" step="0.01" placeholder="Required" oninput="onPriceEdit()"></div>
+      <div class="row"><label for="silverPrice">Pure silver price per gram</label><input type="number" id="silverPrice" min="0" step="0.01" placeholder="Required" oninput="onPriceEdit()"></div>
+      <button class="btn alt" id="priceBtn" onclick="fetchPrices()">Get today's market prices</button>
+      <p class="hint" id="priceStatus">Enter prices per gram in your own currency, from a local dealer or with the button above.</p>
+      <p class="hint">Market prices: <a href="https://gold-api.com" target="_blank" rel="noopener">gold-api.com</a>. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>.</p>
+      <div class="row"><label for="nisabStd">Nisab weights</label><select id="nisabStd" onchange="calc()"><option value="trad">87.48 g gold / 612.36 g silver</option><option value="common">85 g gold / 595 g silver</option></select></div>
+      <p class="hint">The two sets come from different conversions of 20 dinars and 200 dirhams. The first is common in Hanafi guidance. Gold Nisab and silver Nisab give very different amounts; the silver one is usually far lower, so more people owe Zakat under it.</p>
+      <div class="seg">
+        <button id="btnSilver" class="active" onclick="setNisab('silver')">Silver Nisab</button>
+        <button id="btnGold" onclick="setNisab('gold')">Gold Nisab</button>
+      </div>
+    </div>
+    <div class="card"><h2>Cash and savings</h2>
+      <div class="row"><label for="cash">Cash on hand</label><input type="number" id="cash" value="0" oninput="calc()"></div>
+      <div class="row"><label for="bank">Bank accounts</label><input type="number" id="bank" value="0" oninput="calc()"></div>
+      <div class="row"><label for="receivables">Money owed to you (recoverable)</label><input type="number" id="receivables" value="0" oninput="calc()"></div>
+    </div>
+    <div class="card"><h2>Gold and silver</h2>
+      <p class="hint">Coins, bars and savings:</p>
+      <div class="row"><label for="goldGrams">Gold, not jewelry (grams)</label><input type="number" id="goldGrams" value="0" min="0" oninput="calc()"></div>
+      <div class="row"><label for="karat">Its purity</label><select id="karat" onchange="calc()"><option value="24">24K (pure)</option><option value="22">22K</option><option value="21">21K</option><option value="18">18K</option><option value="14">14K</option><option value="10">10K</option></select></div>
+      <div class="row"><label for="silverGrams">Silver, not jewelry (grams)</label><input type="number" id="silverGrams" value="0" min="0" oninput="calc()"></div>
+      <p class="hint">Personal-use jewelry (not counted if marked exempt above):</p>
+      <div class="row"><label for="jGold">Gold jewelry (grams)</label><input type="number" id="jGold" value="0" min="0" oninput="calc()"></div>
+      <div class="row"><label for="jKarat">Its purity</label><select id="jKarat" onchange="calc()"><option value="24">24K (pure)</option><option value="22">22K</option><option value="21">21K</option><option value="18">18K</option><option value="14">14K</option><option value="10">10K</option></select></div>
+      <div class="row"><label for="jSilver">Silver jewelry (grams)</label><input type="number" id="jSilver" value="0" min="0" oninput="calc()"></div>
+      <p class="hint" style="margin:0">Leave out the weight of gemstones. For mixed purities, convert to pure grams (grams × karat ÷ 24) and choose 24K.</p>
+    </div>
+    <div class="card"><h2>Investments and business</h2>
+      <div class="row"><label for="stocks">Stocks and funds (market value)</label><input type="number" id="stocks" value="0" oninput="calc()"></div>
+      <div class="row"><label for="inventory">Business inventory (resale value)</label><input type="number" id="inventory" value="0" oninput="calc()"></div>
+      <div class="row"><label for="crypto">Crypto and digital assets</label><input type="number" id="crypto" value="0" oninput="calc()"></div>
+      <div class="row"><label for="retirement">Retirement funds (if accessible)</label><input type="number" id="retirement" value="0" oninput="calc()"></div>
+    </div>
+    <div class="card"><h2>Deductible debts</h2>
+      <div class="row"><label for="debts">Debts due now or this year</label><input type="number" id="debts" value="0" oninput="calc()"></div>
+    </div>
+    <div class="result">
+      <div class="tot"><span>Nisab threshold</span><span id="nisabVal">-</span></div>
+      <div class="tot"><span>Net zakatable wealth</span><span id="netVal">-</span></div>
+      <div class="big" id="zakatAmount" style="margin-top:8px">-</div>
+      <div class="label">Zakat due (2.5%)</div>
+      <div id="statusMsg" style="margin-top:8px"></div>
+    </div>
+    <div class="card"><h2>My Zakat date</h2>
+      <div class="row"><label for="hawlStart">Date my wealth first reached Nisab</label><input type="date" id="hawlStart" onchange="renderHawl()"></div>
+      <p class="hint" id="hawlOut" style="margin:0">Enter the date to see when one lunar year completes.</p>
+    </div>
+    <p class="note">Zakat is due on wealth held above Nisab for one full lunar year. For partnerships, livestock, agriculture or disputed debts, ask a qualified scholar.</p>
+  </div>
+
+  <div class="tab" id="tab-safar">
+    <div class="card">
+      <h2>Home location</h2>
+      <button class="btn" onclick="setHomeFromCurrent()">Use my current location as home</button>
+      <div class="row"><label for="homeCity">Or pick a city</label><input type="text" id="homeCity" list="cityList" placeholder="Home city" autocomplete="off" oninput="onCityPick('home')"></div>
+      <div class="row"><label for="hlat">Home latitude</label><input type="number" id="hlat" step="any" oninput="onHomeInput()"></div>
+      <div class="row"><label for="hlng">Home longitude</label><input type="number" id="hlng" step="any" oninput="onHomeInput()"></div>
+      <p class="hint">Saved in this browser only, when storage is available.</p>
+    </div>
+    <div class="result">
+      <div class="big" id="safarDist">-</div>
+      <div class="label">Straight-line distance from home</div>
+      <div id="safarVerdict" style="margin-top:10px"></div>
+    </div>
+    <div class="card" id="safarNotes"></div>
+  </div>
+
+  <div class="tab" id="tab-qibla">
+    <div class="result">
+      <div class="big" id="qiblaDeg">-</div>
+      <div class="label">Degrees clockwise from true north</div>
+      <svg class="compass" viewBox="0 0 240 240" role="img" aria-label="Qibla direction compass">
+        <circle cx="120" cy="120" r="108" fill="none" stroke="var(--line)" stroke-width="3"/>
+        <text x="120" y="30" text-anchor="middle" font-size="16" fill="var(--muted)">N</text>
+        <text x="120" y="222" text-anchor="middle" font-size="14" fill="var(--muted)">S</text>
+        <text x="216" y="126" text-anchor="middle" font-size="14" fill="var(--muted)">E</text>
+        <text x="24" y="126" text-anchor="middle" font-size="14" fill="var(--muted)">W</text>
+        <g id="arrow" style="transform-origin:120px 120px">
+          <line x1="120" y1="120" x2="120" y2="48" stroke="var(--accent)" stroke-width="6" stroke-linecap="round"/>
+          <polygon points="120,30 108,54 132,54" fill="var(--accent)"/>
+          <circle cx="120" cy="120" r="7" fill="var(--accent)"/>
+        </g>
+      </svg>
+      <div id="qiblaMag" style="margin-top:6px;font-weight:600"></div>
+      <div class="label" id="qiblaDist"></div>
+    </div>
+    <button class="btn alt" onclick="startCompass()">Turn on live compass</button>
+    <p class="note" id="qiblaNote">The arrow shows the bearing from true north. With an ordinary magnetic compass, use the magnetic bearing, which is corrected using the World Magnetic Model 2025. Keep away from metal, magnets and phone cases with magnets. Direction is the great-circle bearing to the Kaaba (21.4225 N, 39.8262 E).</p>
+  </div>
+
+  <div class="tab" id="tab-prayer">
+    <div class="card">
+      <h2>Calculation method</h2>
+      <select id="pmethod" onchange="renderPrayer()" aria-label="Calculation method">
+        <option value="MWL">Muslim World League (Fajr 18, Isha 17)</option>
+        <option value="ISNA">ISNA (15 / 15)</option>
+        <option value="Egypt">Egyptian Authority (19.5 / 17.5)</option>
+        <option value="Makkah">Umm al-Qura, Makkah (18.5, Isha +90 min, 120 in Ramadan)</option>
+        <option value="Karachi">Univ. of Islamic Sciences, Karachi (18 / 18)</option>
+        <option value="Singapore">Singapore (20 / 18)</option>
+      </select>
+      <p class="hint" id="asrNote" style="margin-top:8px"></p>
+    </div>
+    <div class="result" id="countdownBox" hidden><div class="big" id="countdown"></div><div class="label" id="countdownLabel"></div></div>
+    <div class="card pt" id="ptimes"><p class="hint">Set your location above to see prayer times.</p></div>
+    <button class="btn alt" onclick="renderMonth()">Show next 30 days</button>
+    <div class="card scroll" id="month" hidden></div>
+    <p class="note">Times are calculated for your coordinates and the time zone chosen above. Mosques may add safety margins, so follow your local timetable when it differs. Where twilight is very long or never ends (high latitudes), Fajr and Isha are estimated by the angle-based rule and marked *.</p>
+  </div>
+
+  <div class="tab" id="tab-hijri">
+    <div class="result">
+      <div class="big" id="hijriToday">-</div>
+      <div class="label" id="gregToday"></div>
+      <div id="ramadanCount" style="margin-top:10px"></div>
+    </div>
+    <div class="card"><h2>Moon sighting adjustment</h2>
+      <div class="row"><label for="hadj">Shift the Hijri date to match your community</label><select id="hadj" onchange="onHadj()"><option value="-2">2 days earlier</option><option value="-1">1 day earlier</option><option value="0" selected>No change</option><option value="1">1 day later</option><option value="2">2 days later</option></select></div></div>
+    <div class="card"><h2>Fasting today</h2><div id="fastingHints"></div></div>
+    <div class="card"><h2>Fasting tomorrow</h2><div id="fastingTomorrow"></div></div>
+    <div class="card src"><h2>Sources</h2><ul>
+      <li>Monday and Thursday, deeds are presented: <a href="https://sunnah.com/tirmidhi:747" target="_blank" rel="noopener">Jami at-Tirmidhi 747</a> (Hasan)</li>
+      <li>13th, 14th, 15th: <a href="https://sunnah.com/nasai:2424" target="_blank" rel="noopener">Sunan an-Nasa'i 2424</a> (Hasan)</li>
+      <li>Arafah and Ashura: <a href="https://sunnah.com/muslim:1162a" target="_blank" rel="noopener">Sahih Muslim 1162a</a></li>
+      <li>Six days of Shawwal: <a href="https://sunnah.com/muslim:1164a" target="_blank" rel="noopener">Sahih Muslim 1164a</a></li>
+      <li>No fasting on the two Eids: <a href="https://sunnah.com/bukhari:1990" target="_blank" rel="noopener">Sahih al-Bukhari 1990</a></li>
+      <li>Days of Tashriq: <a href="https://sunnah.com/muslim:1141a" target="_blank" rel="noopener">Sahih Muslim 1141a</a></li>
+      <li>Last third of the night: <a href="https://sunnah.com/bukhari:1145" target="_blank" rel="noopener">Sahih al-Bukhari 1145</a></li>
+      <li>Silver threshold of five awaq: <a href="https://sunnah.com/bukhari:1447" target="_blank" rel="noopener">Sahih al-Bukhari 1447</a></li>
+    </ul><p class="hint" style="margin:0">The summaries in this app are paraphrases. Gram weights, travel distances and calculation methods are scholarly conversions and conventions, not hadith wording.</p></div>
+    <p class="note">Dates follow the Umm al-Qura calendar and can differ by a day from local moon sighting. Confirm Ramadan and both Eids with your local authority.</p>
+  </div>
+
+  <footer>General guidance only, not a fatwa. For a ruling on your situation, ask a qualified scholar.</footer>
+</div>
+
+<script>
+/* World Magnetic Model 2025 code from the "geomagnetism" package, Apache-2.0 */
+(()=>{var b=(t,h)=>()=>{try{return h||t((h={exports:{}}).exports,h),h.exports}catch(e){throw h=0,e}};var S=b((ot,C)=>{var A=q();C.exports=I;function I(t){this.x=t.x,this.y=t.y,this.z=t.z}I.prototype.toGeodetic=function(t){var h=this.z<0?-t.b:t.b,e=this.x,i=this.y,a=this.z,c=Math.sqr(e*e+i*i),r=(h*a-(t.a*t.a-h*h))/(t.a*c),d=(h*a+(t.a*t.a-h*h))/(t.a*c),s=4/3*(r*d+1),f=2*(r*r+d*d),l=s*s*s+f*f,o;l>0?o=Math.pow(Math.sqrt(l)-f,1/3)-Math.pow(Math.sqrt(l)+f,1/3):o=2*Math.sqrt(-s)*Math.cos(Math.acos(f/(s*Math.sqrt(-s)))/3),o*o<Math.abs(s)&&(o=-(o*o*o+2*f)/3*s);var n=(Math.sqrt(r*r+o)+r)/2,_=Math.sqrt(n*n+(d-o*n)/(2*n-r))-n,v=Math.atan(t.a*(1-_*_)/(2*h*_)),m=Math.atan2(i,e);m<0&&(m+=2*Math.PI);var M=(c-t.a*_)*Math.cos(v)+(a-h)*Math.sin(v),u=m*Math.PI/180;return u>180&&(u-=360),new A({lambda:u,phi:v*Math.PI/180,height_above_ellipsoid:M,ellipsoid:t})}});var E=b((dt,D)=>{D.exports=B;function B(t,h){var e=Math.sin(Math.PI/180*t.phig),i;h<=16||1-Math.abs(e)<1e-10?i=J(e,h):i=K(e,h),this.pcup=i.pcup,this.dpcup=i.dpcup}function J(t,h){var e,i,a,c,r,d,s,f,l=[1],o=[1],n=[0];for(i=Math.sqrt((1-t)*(1+t)),f=(h+1)*(h+2)/2,a=1;a<=h;a++)for(c=0;c<=a;c++)r=a*(a+1)/2+c,a==c?(d=(a-1)*a/2+c-1,o[r]=i*o[d],n[r]=i*n[d]+t*o[d]):a==1&&c==0?(d=(a-1)*a/2+c,o[r]=t*o[d],n[r]=t*n[d]-i*o[d]):a>1&&a!=c&&(d=(a-2)*(a-1)/2+c,s=(a-1)*a/2+c,c>a-2?(o[r]=t*o[s],n[r]=t*n[s]-i*o[s]):(e=((a-1)*(a-1)-c*c)/((2*a-1)*(2*a-3)),o[r]=t*o[s]-e*o[d],n[r]=t*n[s]-i*o[s]-e*n[d]));for(a=1;a<=h;a++)for(r=a*(a+1)/2,d=(a-1)*a/2,l[r]=l[d]*(2*a-1)/a,c=1;c<=a;c++)r=a*(a+1)/2+c,d=a*(a+1)/2+c-1,l[r]=l[d]*Math.sqrt((a-c+1)*(c==1?2:1)/(a+c));for(a=1;a<=h;a++)for(c=0;c<=a;c++)r=a*(a+1)/2+c,o[r]*=l[r],n[r]*=-l[r];return{pcup:o,dpcup:n}}function K(t,h){if(Math.abs(t)==1)throw new Error("Error in PcupHigh: derivative cannot be calculated at poles");var e,i,a,c=(h+1)*(h+2)/2,r=[],d=[],s=[],f=1e-280;for(e=0;e<=2*h+1;++e)s[e]=Math.sqrt(e);for(a=2,e=0;e<=h;e++){for(a++,r[a]=(2*e-1)/e,d[a]=(e-1)/e,i=1;i<=e-2;i++)a++,r[a]=(2*e-1)/s[e+i]/s[e-i],d[a]=s[e-i-1]*s[e+i-1]/s[e+i]/s[e-i];a+=2}var l=Math.sqrt((1-t)*(1+t)),o,n=t,_=1,v=[1,n],m=[0,l];if(h==0)throw new Error("Error in PcupHigh: n_max must be greater than 0");for(a=1,e=2;e<=h;e++)a=a+e,o=r[a]*t*n-d[a]*_,v[a]=o,m[a]=e*(n-t*o)/l,_=n,n=o;for(var M=s[2]*f,u=1/f,p=0,i=1;i<=h-1;++i)for(u*=l,p=p+i+1,M=M*s[2*i+1]/s[2*i],v[p]=M*u/s[2*i+1],m[p]=-(i*t*v[p]/l),_=M/s[2*i+1],a=p+i+1,n=t*s[2*i+1]*_,v[a]=n*u,m[a]=(_*u*s[2*i+1]-t*(i+1)*v[a])/l,e=i+2;e<=h;++e)a=a+e,o=t*r[a]*n-d[a]*_,v[a]=o*u,m[a]=(s[e+i]*s[e-i]*n*u-e*t*v[a])/l,_=n,n=o;return u=u*l,p=p+i+1,M=M/s[2*h],v[p]=M*u,m[p]=-h*t*v[p]/l,{pcup:v,dpcup:m}}});var V=b((ct,G)=>{var N=S(),Q=E();G.exports=z;function z(t){this.lambda=t.lambda,this.phig=t.phig,this.r=t.r}z.prototype.toCartesian=function(){var t=this.phig*Math.PI/180,h=this.lambda*Math.PI/180;return new N({x:this.r*cos(t)*cos(h),y:this.r*cos(t)*sin(h),z:this.r*sin(t)})};z.prototype.toGeodetic=function(t){return this.toCartesian().toGeodetic(t)};z.prototype.getHarmonicVariables=function(t,h){var e,i,a=Math.cos(Math.PI/180*this.lambda),c=Math.sin(Math.PI/180*this.lambda),r=[1,a],d=[0,c],s=[t.re/this.r*(t.re/this.r)];for(i=1;i<=h;i++)s[i]=s[i-1]*(t.re/this.r);for(e=2;e<=h;e++)r[e]=r[e-1]*a-d[e-1]*c,d[e]=r[e-1]*c+d[e-1]*a;return{relative_radius_power:s,cos_mlambda:r,sin_mlambda:d}};z.prototype.getLegendreFunction=function(t){return new Q(this,t)}});var F=b((nt,T)=>{T.exports=R;function R(t){t=t||{a:6378.137,b:6356.7523142,fla:1/298.257223563,re:6371.2},this.a=t.a,this.b=t.b,this.fla=t.fla,this.re=t.re,this.eps=Math.sqrt(1-this.b*this.b/(this.a*this.a)),this.epssq=this.eps*this.eps}});var q=b((lt,H)=>{var X=V(),$=F();H.exports=x;function x(t){this.options=t,this.lambda=t.lambda||t.lon,this.phi=t.phi||t.lat,this.height_above_ellipsoid=t.height_above_ellipsoid||0,this.ellipsoid=t.ellipsoid||new $}x.prototype.toSpherical=function(){var t=this.ellipsoid,h=Math.cos(this.phi*Math.PI/180),e=Math.sin(this.phi*Math.PI/180),i=t.a/Math.sqrt(1-t.epssq*e*e),a=(i+this.height_above_ellipsoid)*h,c=(i*(1-t.epssq)+this.height_above_ellipsoid)*e,r=Math.sqrt(a*a+c*c);return new X({r,phig:180/Math.PI*Math.asin(c/r),lambda:this.lambda})};x.prototype.clone=function(){return new x(this.options)}});var k=b((vt,L)=>{L.exports=g;function g(t){this.x=t.x,this.y=t.y,this.z=t.z,this.h=t.h,this.f=t.f,this.incl=t.incl,this.decl=t.decl,this.gv=t.gv,this.xdot=t.xdot,this.ydot=t.ydot,this.zdot=t.zdot,this.hdot=t.hdot,this.fdot=t.fdot,this.incldot=t.incldot,this.decldot=t.decldot,this.gvdot=t.gvdot}g.prototype.clone=function(){return new g(this)};g.prototype.scale=function(t){return new g({x:this.x*t,y:this.y*t,z:this.z*t,h:this.h*t,f:this.f*t,incl:this.incl*t,decl:this.decl*t,gv:this.gv*t,xdot:this.xdot*t,ydot:this.ydot*t,zdot:this.zdot*t,hdot:this.hdot*t,fdot:this.fdot*t,incldot:this.incldot*t,decldot:this.decldot*t,gvdot:this.gvdot*t})};g.prototype.subtract=function(t){return new g({x:this.x-t.x,y:this.y-t.y,z:this.z-t.z,h:this.h-t.h,f:this.f-t.f,incl:this.incl-t.incl,decl:this.decl-t.decl,gv:this.gv-t.gv,xdot:this.xdot-t.xdot,ydot:this.ydot-t.ydot,zdot:this.zdot-t.zdot,hdot:this.hdot-t.hdot,fdot:this.fdot-t.fdot,incldot:this.incldot-t.incldot,decldot:this.decldot-t.decldot,gvdot:this.gvdot-t.gvdot})};g.fromGeoMagneticVector=function(t){var h=t.bx,e=t.by,i=t.bz,a=Math.sqrt(h*h+e*e);return new g({x:h,y:e,z:i,h:a,f:Math.sqrt(a*a+i*i),decl:180/Math.PI*Math.atan2(e,h),incl:180/Math.PI*Math.atan2(i,a)})};g.fromSecularVariationVector=function(t){var h=t.bx,e=t.by,i=t.bz;return new g({xdot:h,ydot:e,zdot:i,hdot:(this.x*h+this.y*e)/this.h,fdot:(this.x*h+this.y*e+this.z*i)/this.f,decldot:180/Math.PI*(this.x*this.ydot-this.y*this.xdot)/(this.h*this.h),incldot:180/Math.PI*(this.h*this.zdot-this.z*this.hdot)/(this.f*this.f),gvdot:this.decldot})}});var Z=b((ft,U)=>{U.exports=P;function P(t){this.bx=t.bx,this.by=t.by,this.bz=t.bz}P.prototype.rotate=function(t,h){var e=Math.PI/180*(t.phig-h.phi);return new P({bz:this.bx*Math.sin(e)+this.bz*Math.cos(e),bx:this.bx*Math.cos(e)-this.bz*Math.sin(e),by:this.by})}});var W=b((_t,O)=>{var tt=q(),at=k(),et=Z();O.exports=w;function w(t){this.epoch=t.epoch,this.start_date=new Date(t.start_date),this.end_date=new Date(t.end_date),this.name=t.name||"",this.main_field_coeff_g=t.main_field_coeff_g||[0],this.main_field_coeff_h=t.main_field_coeff_h||[0],this.secular_var_coeff_g=t.secular_var_coeff_g||[0],this.secular_var_coeff_h=t.secular_var_coeff_h||[0],this.n_max=t.n_max||0,this.n_max_sec_var=t.n_max_sec_var||0,this.num_terms=this.n_max*(this.n_max+1)/2+this.n_max}w.prototype.getTimedModel=function(t,h=!1){var e=t.getUTCFullYear(),i=(t.valueOf()-Date.UTC(e))/(1e3*3600*24*365),a=e+i,c=a-this.epoch;if(t<this.start_date||t>this.end_date)if(h)console.error("Model is only valid from "+this.start_date.toDateString()+" to "+this.end_date.toDateString());else throw new Error("Model is only valid from "+this.start_date.toDateString()+" to "+this.end_date.toDateString());for(var r=new w({epoch:this.epoch,n_max:this.n_max,n_max_sec_var:this.n_max_sec_var,name:this.name,start_date:this.start_date,end_date:this.end_date}),d=r.n_max_sec_var,s=d*(d+1)/2+d,f=1;f<=this.n_max;f++)for(var l=0;l<=f;l++){var o=f*(f+1)/2+l,n=this.main_field_coeff_h[o],_=this.main_field_coeff_g[o],v=this.secular_var_coeff_h[o],m=this.secular_var_coeff_g[o];o<=s?(r.main_field_coeff_h[o]=n+c*v,r.main_field_coeff_g[o]=_+c*m,r.secular_var_coeff_h[o]=v,r.secular_var_coeff_g[o]=m):(r.main_field_coeff_h[o]=n,r.main_field_coeff_g[o]=_)}return r};w.prototype.getSummation=function(t,h,e){var i=0,a=0,c=0,r,d,s,f,l=h.relative_radius_power,o=h.cos_mlambda,n=h.sin_mlambda,_=this.main_field_coeff_g,v=this.main_field_coeff_h;for(r=1;r<=this.n_max;r++)for(d=0;d<=r;d++)s=r*(r+1)/2+d,c-=l[r]*(_[s]*o[d]+v[s]*n[d])*(r+1)*t.pcup[s],a+=l[r]*(_[s]*n[d]-v[s]*o[d])*d*t.pcup[s],i-=l[r]*(_[s]*o[d]+v[s]*n[d])*t.dpcup[s];var m=Math.cos(Math.PI/180*e.phig);if(Math.abs(m)>1e-10)a=a/m;else{a=0;var M=1,u,p,y=[1],j=Math.sin(Math.PI/180*e.phig);for(r=1;r<=this.n_max;r++)s=r*(r+1)/2+1,u=M*(2*r-1)/r,p=u*Math.sqrt(2*r/(r+1)),M=u,r==1?y[r]=y[r-1]:(f=((r-1)*(r-1)-1)/((2*r-1)*(2*r-3)),y[r]=j*y[r-1]-f*y[r-2]),a+=l[r]*(_[s]*n[1]-v[s]*o[1])*y[r]*p}return new et({bx:i,by:a,bz:c})};w.prototype.point=function(t){var h=t.length>2&&typeof t[2]=="number"?t[2]:0,e=new tt({lat:t[0],lon:t[1],height_above_ellipsoid:h}),i=e.toSpherical(),a=i.getLegendreFunction(this.n_max),c=i.getHarmonicVariables(e.ellipsoid,this.n_max),r=this.getSummation(a,c,i),d=r.rotate(i,e);return at.fromGeoMagneticVector(d)}});var Y=b((ut,rt)=>{rt.exports={main_field_coeff_g:[0,-29351.8,-1410.8,-2556.6,2951.1,1649.3,1361,-2404.1,1243.8,453.6,895,799.5,55.7,-281.1,12.1,-233.2,368.9,187.2,-138.7,-142,20.9,64.4,63.8,76.9,-115.7,-40.9,14.9,-60.7,79.5,-77,-8.8,59.3,15.8,2.5,-11.1,14.2,23.2,10.8,-17.5,2,-21.7,16.9,15,-16.8,.9,4.6,7.8,3,-.2,-2.5,-13.1,2.4,8.6,-8.7,-12.9,-1.3,-6.4,.2,2,-1,-.6,-.9,1.5,.9,-2.7,-3.9,2.9,-1.5,-2.5,2.4,-.6,-.1,-.6,-.1,1.1,-1,-.2,2.6,-2,-.2,.3,1.2,-1.3,.6,.6,.5,-.1,-.4,-.2,-1.3,-.7],main_field_coeff_h:[0,0,4545.4,0,-3133.6,-815.1,0,-56.6,237.5,-549.5,0,278.6,-133.9,212,-375.6,0,45.4,220.2,-122.9,43,106.1,0,-18.4,16.8,48.8,-59.8,10.9,72.7,0,-48.9,-14.4,-1,23.4,-7.4,-25.1,-2.3,0,7.1,-12.6,11.4,-9.7,12.7,.7,-5.2,3.9,0,-24.8,12.2,8.3,-3.3,-5.2,7.2,-.6,.8,10,0,3.3,0,2.4,5.3,-9.1,.4,-4.2,-3.8,.9,-9.1,0,0,2.9,-.6,.2,.5,-.3,-1.2,-1.7,-2.9,-1.8,-2.3,0,-1.3,.7,1,-1.4,0,.6,-.1,.8,.1,-1,.1,.2],secular_var_coeff_g:[0,12,9.7,-11.6,-5.2,-8,-1.3,-4.2,.4,-15.6,-1.6,-2.4,-6,5.6,-7,.6,1.4,0,.6,2.2,.9,-.2,-.4,.9,1.2,-.9,.3,.9,0,-.1,-.1,.5,-.1,-.8,-.8,.8,-.1,.2,0,.5,-.1,.3,.2,0,.2,0,-.1,.1,.3,-.3,0,.3,-.1,.1,-.1,.1,0,.1,.1,0,-.3,0,-.1,-.1,0,0,0,0,0,0,0,-.1,0,0,-.1,-.1,-.1,-.1,0,0,0,0,0,0,.1,0,0,0,-.1,0,-.1],secular_var_coeff_h:[0,0,-21.5,0,-27.7,-12.1,0,4,-.3,-4.1,0,-1.1,4.1,1.6,-4.4,0,-.5,2.2,.4,1.7,1.9,0,.3,-1.6,-.4,.9,.7,.9,0,.6,.5,-.8,0,-1,.6,-.2,0,-.2,.5,-.4,.4,-.5,-.6,.3,.2,0,-.3,.3,-.3,.3,.2,-.1,-.2,.4,.1,0,0,0,-.2,.1,-.1,.1,0,-.1,.2,0,0,0,.1,0,.1,0,0,.1,0,0,0,0,0,0,0,-.1,.1,0,0,0,0,0,0,0,-.1],n_max:12,n_max_sec_var:12,epoch:2025,name:"WMM-2025",start_date:"2024-11-13T03:00:00.000Z",end_date:"2029-11-13T03:00:00.000Z"}});var it=W(),ht=Y();window.magDeclination=(t,h,e)=>{try{return new it(ht).getTimedModel(e||new Date).point([t,h]).decl}catch{return null}};})();
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const dr = Math.PI/180, rd = 180/Math.PI;
+const KAABA = {lat:21.4225, lng:39.8262};
+function store(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+function load(k){ try{ return JSON.parse(localStorage.getItem(k)); }catch(e){ return null; } }
+function fix(a,b){ a = a - b*Math.floor(a/b); return a<0 ? a+b : a; }
+
+document.querySelectorAll('#tabs button').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab));
+    refreshAll();
+  });
+});
+
+/* Madhab */
+let nisabMode = 'silver';
+const madhabNotes = {
+  hanafi:"Hanafi: Nisab commonly by silver; personal jewelry is zakatable; Asr begins at 2x shadow; travel threshold about 77 km; shortening prayers is obligatory for the traveler.",
+  shafii:"Shafi'i: Nisab commonly by gold; permissible personal jewelry is exempt; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
+  maliki:"Maliki: Nisab commonly by gold; permissible personal jewelry is exempt; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
+  hanbali:"Hanbali: Nisab commonly by gold; permissible personal jewelry is exempt; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
+  general:"General: common defaults (gold Nisab, 1x shadow Asr, about 81 km). Verify with a trusted scholar."
+};
+const asrFactor = () => $('madhab').value==='hanafi' ? 2 : 1;
+const travelKm = () => $('madhab').value==='hanafi' ? 77.25 : 80.67;
+function setNisab(mode){
+  nisabMode = mode;
+  $('btnSilver').classList.toggle('active', mode==='silver');
+  $('btnGold').classList.toggle('active', mode==='gold');
+  calc();
+}
+function onMadhabChange(){
+  const m = $('madhab').value;
+  $('madhabNote').textContent = madhabNotes[m];
+  if(m==='hanafi'){ nisabMode='silver'; $('jewelryExempt').checked=false; }
+  else { nisabMode='gold'; $('jewelryExempt').checked=true; }
+  $('nisabStd').value = m==='hanafi' ? 'trad' : 'common';
+  $('btnSilver').classList.toggle('active', nisabMode==='silver');
+  $('btnGold').classList.toggle('active', nisabMode==='gold');
+  store('madhab', m);
+  refreshAll();
+}
+
+/* Cities (name, lat, lng) */
+const CITIES = [
+["Makkah",21.4225,39.8262],["Madinah",24.4686,39.6142],["Riyadh",24.7136,46.6753],["Jeddah",21.4858,39.1925],
+["Dubai",25.2048,55.2708],["Abu Dhabi",24.4539,54.3773],["Doha",25.2854,51.5310],["Kuwait City",29.3759,47.9774],
+["Manama",26.2285,50.5860],["Muscat",23.5880,58.3829],["Amman",31.9454,35.9284],["Jerusalem",31.7683,35.2137],
+["Beirut",33.8938,35.5018],["Damascus",33.5138,36.2765],["Baghdad",33.3152,44.3661],["Tehran",35.6892,51.3890],
+["Istanbul",41.0082,28.9784],["Ankara",39.9334,32.8597],["Cairo",30.0444,31.2357],["Alexandria",31.2001,29.9187],
+["Khartoum",15.5007,32.5599],["Tripoli",32.8872,13.1913],["Tunis",36.8065,10.1815],["Algiers",36.7538,3.0588],
+["Casablanca",33.5731,-7.5898],["Rabat",34.0209,-6.8416],["Dakar",14.7167,-17.4677],["Lagos",6.5244,3.3792],
+["Abuja",9.0765,7.3986],["Accra",5.6037,-0.1870],["Nairobi",-1.2921,36.8219],["Mogadishu",2.0469,45.3182],
+["Addis Ababa",9.0300,38.7400],["Dar es Salaam",-6.7924,39.2083],["Johannesburg",-26.2041,28.0473],["Cape Town",-33.9249,18.4241],
+["Karachi",24.8607,67.0011],["Lahore",31.5204,74.3587],["Islamabad",33.6844,73.0479],["Kabul",34.5553,69.2075],
+["Delhi",28.6139,77.2090],["Mumbai",19.0760,72.8777],["Hyderabad",17.3850,78.4867],["Dhaka",23.8103,90.4125],
+["Colombo",6.9271,79.8612],["Kathmandu",27.7172,85.3240],["Jakarta",-6.2088,106.8456],["Kuala Lumpur",3.1390,101.6869],
+["Singapore",1.3521,103.8198],["Bangkok",13.7563,100.5018],["Manila",14.5995,120.9842],["Beijing",39.9042,116.4074],
+["Tokyo",35.6762,139.6503],["Seoul",37.5665,126.9780],["Tashkent",41.2995,69.2401],["Almaty",43.2220,76.8512],
+["Baku",40.4093,49.8671],["Moscow",55.7558,37.6173],["London",51.5074,-0.1278],["Birmingham UK",52.4862,-1.8904],
+["Paris",48.8566,2.3522],["Berlin",52.5200,13.4050],["Madrid",40.4168,-3.7038],["Rome",41.9028,12.4964],
+["Amsterdam",52.3676,4.9041],["Stockholm",59.3293,18.0686],["Sarajevo",43.8563,18.4131],["Tirana",41.3275,19.8187],
+["New York",40.7128,-74.0060],["Washington DC",38.9072,-77.0369],["Chicago",41.8781,-87.6298],["Houston",29.7604,-95.3698],
+["Los Angeles",34.0522,-118.2437],["Toronto",43.6532,-79.3832],["Mexico City",19.4326,-99.1332],["Georgetown",6.8013,-58.1551],
+["Paramaribo",5.8520,-55.2038],["Port of Spain",10.6549,-61.5019],["Kingston",17.9714,-76.7920],["Bogota",4.7110,-74.0721],
+["Sao Paulo",-23.5505,-46.6333],["Buenos Aires",-34.6037,-58.3816],["Sydney",-33.8688,151.2093],["Melbourne",-37.8136,144.9631],
+["Auckland",-36.8485,174.7633]
+];
+const CITY_TZ = {"Makkah": "Asia/Riyadh", "Madinah": "Asia/Riyadh", "Riyadh": "Asia/Riyadh", "Jeddah": "Asia/Riyadh", "Dubai": "Asia/Dubai", "Abu Dhabi": "Asia/Dubai", "Doha": "Asia/Qatar", "Kuwait City": "Asia/Kuwait", "Manama": "Asia/Bahrain", "Muscat": "Asia/Muscat", "Amman": "Asia/Amman", "Jerusalem": "Asia/Jerusalem", "Beirut": "Asia/Beirut", "Damascus": "Asia/Damascus", "Baghdad": "Asia/Baghdad", "Tehran": "Asia/Tehran", "Istanbul": "Europe/Istanbul", "Ankara": "Europe/Istanbul", "Cairo": "Africa/Cairo", "Alexandria": "Africa/Cairo", "Khartoum": "Africa/Khartoum", "Tripoli": "Africa/Tripoli", "Tunis": "Africa/Tunis", "Algiers": "Africa/Algiers", "Casablanca": "Africa/Casablanca", "Rabat": "Africa/Casablanca", "Dakar": "Africa/Dakar", "Lagos": "Africa/Lagos", "Abuja": "Africa/Lagos", "Accra": "Africa/Accra", "Nairobi": "Africa/Nairobi", "Mogadishu": "Africa/Mogadishu", "Addis Ababa": "Africa/Addis_Ababa", "Dar es Salaam": "Africa/Dar_es_Salaam", "Johannesburg": "Africa/Johannesburg", "Cape Town": "Africa/Johannesburg", "Karachi": "Asia/Karachi", "Lahore": "Asia/Karachi", "Islamabad": "Asia/Karachi", "Kabul": "Asia/Kabul", "Delhi": "Asia/Kolkata", "Mumbai": "Asia/Kolkata", "Hyderabad": "Asia/Kolkata", "Dhaka": "Asia/Dhaka", "Colombo": "Asia/Colombo", "Kathmandu": "Asia/Kathmandu", "Jakarta": "Asia/Jakarta", "Kuala Lumpur": "Asia/Kuala_Lumpur", "Singapore": "Asia/Singapore", "Bangkok": "Asia/Bangkok", "Manila": "Asia/Manila", "Beijing": "Asia/Shanghai", "Tokyo": "Asia/Tokyo", "Seoul": "Asia/Seoul", "Tashkent": "Asia/Tashkent", "Almaty": "Asia/Almaty", "Baku": "Asia/Baku", "Moscow": "Europe/Moscow", "London": "Europe/London", "Birmingham UK": "Europe/London", "Paris": "Europe/Paris", "Berlin": "Europe/Berlin", "Madrid": "Europe/Madrid", "Rome": "Europe/Rome", "Amsterdam": "Europe/Amsterdam", "Stockholm": "Europe/Stockholm", "Sarajevo": "Europe/Sarajevo", "Tirana": "Europe/Tirane", "New York": "America/New_York", "Washington DC": "America/New_York", "Chicago": "America/Chicago", "Houston": "America/Chicago", "Los Angeles": "America/Los_Angeles", "Toronto": "America/Toronto", "Mexico City": "America/Mexico_City", "Georgetown": "America/Guyana", "Paramaribo": "America/Paramaribo", "Port of Spain": "America/Port_of_Spain", "Kingston": "America/Jamaica", "Bogota": "America/Bogota", "Sao Paulo": "America/Sao_Paulo", "Buenos Aires": "America/Argentina/Buenos_Aires", "Sydney": "Australia/Sydney", "Melbourne": "Australia/Melbourne", "Auckland": "Pacific/Auckland"};
+["Linden:6.0000:-58.3000","New Amsterdam:6.2486:-57.5170","Anna Regina:7.2644:-58.5077"].forEach(s=>{ const [n,a,b]=s.split(":"); CITIES.push([n,+a,+b]); CITY_TZ[n]="America/Guyana"; });
+function populateCities(){
+  const dl = $('cityList');
+  CITIES.forEach(([n])=>{ const o=document.createElement('option'); o.value=n; dl.appendChild(o); });
+}
+function onCityPick(which){
+  const t = (which==='cur' ? $('citySearch') : $('homeCity')).value.trim().toLowerCase();
+  const m = CITIES.find(([n])=>n.toLowerCase()===t);
+  if(!m) return;
+  if(which==='cur'){
+    cur = {lat:m[1], lng:m[2]};
+    setTz(CITY_TZ[m[0]]||deviceTz);
+    $('lat').value = m[1]; $('lng').value = m[2];
+    $('locStatus').textContent = 'Location set to '+m[0]+'. Use GPS or exact coordinates for more precision.';
+    store('cur', cur);
+  } else {
+    home = {lat:m[1], lng:m[2]};
+    $('hlat').value = m[1]; $('hlng').value = m[2];
+    store('home', home);
+  }
+  refreshAll();
+}
+
+/* Location */
+let cur = {lat:NaN,lng:NaN}, home = {lat:NaN,lng:NaN};
+const validLoc = p => isFinite(p.lat)&&isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180;
+function onLocInput(){
+  cur = {lat:parseFloat($('lat').value), lng:parseFloat($('lng').value)};
+  $('locStatus').textContent='Check that the time zone above matches these coordinates.';
+  if(validLoc(cur)) store('cur', cur);
+  refreshAll();
+}
+function useGPS(){
+  const st = $('locStatus');
+  if(!navigator.geolocation){ st.textContent='GPS is not available here. Pick a city or type coordinates.'; return; }
+  st.textContent='Locating...';
+  try{
+    navigator.geolocation.getCurrentPosition(p=>{
+      cur = {lat:p.coords.latitude, lng:p.coords.longitude};
+      setTz(deviceTz);
+      $('lat').value = cur.lat.toFixed(5); $('lng').value = cur.lng.toFixed(5);
+      st.textContent = 'Location set (accuracy about '+Math.round(p.coords.accuracy)+' m).';
+      store('cur', cur); refreshAll();
+    }, err=>{
+      st.textContent = 'GPS is blocked in this view ('+err.message+'). Pick a city or type coordinates instead.';
+    }, {enableHighAccuracy:true, timeout:15000});
+  }catch(e){ st.textContent='GPS is blocked in this view. Pick a city or type coordinates instead.'; }
+}
+function setHomeFromCurrent(){
+  if(!validLoc(cur)){ $('safarVerdict').innerHTML='<span class="no">Set your current location first.</span>'; return; }
+  home = {...cur}; $('hlat').value=home.lat; $('hlng').value=home.lng;
+  store('home', home); renderSafar();
+}
+function onHomeInput(){
+  home = {lat:parseFloat($('hlat').value), lng:parseFloat($('hlng').value)};
+  if(validLoc(home)) store('home', home);
+  renderSafar();
+}
+
+/* Zakat */
+const COUNTRY_CURRENCY = [
+["United States","USD"],["Eurozone (EU)","EUR"],["United Kingdom","GBP"],["Japan","JPY"],["China","CNY"],["India","INR"],["Pakistan","PKR"],["Bangladesh","BDT"],["Indonesia","IDR"],["Malaysia","MYR"],["Saudi Arabia","SAR"],["United Arab Emirates","AED"],["Qatar","QAR"],["Kuwait","KWD"],["Bahrain","BHD"],["Oman","OMR"],["Jordan","JOD"],["Egypt","EGP"],["Turkey","TRY"],["Nigeria","NGN"],["Guyana","GYD"],["South Africa","ZAR"],["Kenya","KES"],["Ghana","GHS"],["Morocco","MAD"],["Algeria","DZD"],["Tunisia","TND"],["Libya","LYD"],["Sudan","SDG"],["Iraq","IQD"],["Iran","IRR"],["Afghanistan","AFN"],["Syria","SYP"],["Lebanon","LBP"],["Yemen","YER"],["Israel / Palestine","ILS"],["Russia","RUB"],["Ukraine","UAH"],["Poland","PLN"],["Czech Republic","CZK"],["Hungary","HUF"],["Romania","RON"],["Bulgaria","BGN"],["Switzerland","CHF"],["Sweden","SEK"],["Norway","NOK"],["Denmark","DKK"],["Iceland","ISK"],["Canada","CAD"],["Australia","AUD"],["New Zealand","NZD"],["Singapore","SGD"],["Hong Kong","HKD"],["Taiwan","TWD"],["South Korea","KRW"],["Thailand","THB"],["Vietnam","VND"],["Philippines","PHP"],["Myanmar","MMK"],["Cambodia","KHR"],["Laos","LAK"],["Nepal","NPR"],["Sri Lanka","LKR"],["Maldives","MVR"],["Bhutan","BTN"],["Mongolia","MNT"],["Kazakhstan","KZT"],["Uzbekistan","UZS"],["Tajikistan","TJS"],["Kyrgyzstan","KGS"],["Turkmenistan","TMT"],["Azerbaijan","AZN"],["Georgia","GEL"],["Armenia","AMD"],["Belarus","BYN"],["Moldova","MDL"],["Albania","ALL"],["North Macedonia","MKD"],["Serbia","RSD"],["Bosnia and Herzegovina","BAM"],["Brazil","BRL"],["Mexico","MXN"],["Argentina","ARS"],["Chile","CLP"],["Colombia","COP"],["Peru","PEN"],["Uruguay","UYU"],["Paraguay","PYG"],["Bolivia","BOB"],["Venezuela","VES"],["Guatemala","GTQ"],["Honduras","HNL"],["Nicaragua","NIO"],["Costa Rica","CRC"],["Panama","PAB"],["Dominican Republic","DOP"],["Jamaica","JMD"],["Trinidad and Tobago","TTD"],["Barbados","BBD"],["Bahamas","BSD"],["Belize","BZD"],["Haiti","HTG"],["Cuba","CUP"],["Suriname","SRD"],["Fiji","FJD"],["Papua New Guinea","PGK"],["Mauritania","MRU"],["Senegal / West Africa (CFA)","XOF"],["Cameroon / Central Africa (CFA)","XAF"],["DR Congo","CDF"],["Angola","AOA"],["Zambia","ZMW"],["Malawi","MWK"],["Mozambique","MZN"],["Botswana","BWP"],["Namibia","NAD"],["Eswatini","SZL"],["Lesotho","LSL"],["Ethiopia","ETB"],["Eritrea","ERN"],["Djibouti","DJF"],["Somalia","SOS"],["Tanzania","TZS"],["Uganda","UGX"],["Rwanda","RWF"],["Burundi","BIF"],["Gambia","GMD"],["Guinea","GNF"],["Sierra Leone","SLL"],["Liberia","LRD"],["Cape Verde","CVE"],["Comoros","KMF"],["Seychelles","SCR"],["Mauritius","MUR"],["Madagascar","MGA"],["Brunei","BND"],["Macau","MOP"]
+];
+let currentCode = 'USD';
+function currencySymbolFor(code){
+  try{
+    const parts = new Intl.NumberFormat('en',{style:'currency',currency:code,currencyDisplay:'narrowSymbol'}).formatToParts(1);
+    const s = parts.find(p=>p.type==='currency'); return s ? s.value : code;
+  }catch(e){ return code; }
+}
+function populateCountries(){
+  const list = $('countryList');
+  COUNTRY_CURRENCY.forEach(([c])=>{ const o=document.createElement('option'); o.value=c; list.appendChild(o); });
+  const o=document.createElement('option'); o.value='Custom / Other'; list.appendChild(o);
+  $('countrySearch').value='United States';
+  applyCurrency('USD');
+}
+function applyCurrency(code){
+  if(code!==currentCode){ $('goldPrice').value=''; $('silverPrice').value=''; $('priceStatus').textContent='Currency changed. Enter prices in the new currency.'; }
+  currentCode = code;
+  const known = code!=='CUSTOM';
+  $('customSymbolRow').hidden = known;
+  $('currencyConfirm').textContent = known ? 'Currency: '+code+' ('+currencySymbolFor(code)+')' : 'Enter a custom currency symbol below.';
+  calc();
+}
+function onCountryPick(){
+  const t = $('countrySearch').value.trim().toLowerCase();
+  const m = COUNTRY_CURRENCY.find(([c])=>c.toLowerCase()===t);
+  if(m) applyCurrency(m[1]); else if(t==='custom / other') applyCurrency('CUSTOM');
+}
+const num = id => parseFloat($(id).value)||0;
+function fmt(n){
+  const sym = currentCode==='CUSTOM' ? ($('currencySymbol').value||'') : currencySymbolFor(currentCode);
+  return (currentCode==='CUSTOM'?sym:currentCode)+' '+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+}
+function calc(){
+  const gp=num('goldPrice'), sp=num('silverPrice');
+  const w = $('nisabStd').value==='trad' ? {g:87.48,s:612.36} : {g:85,s:595};
+  const pos=id=>Math.max(0,num(id)), pure=(g,k)=>pos(g)*parseFloat($(k).value)/24, keep=$('jewelryExempt').checked?0:1;
+  const gg=pure('goldGrams','karat')+keep*pure('jGold','jKarat'), sg=pos('silverGrams')+keep*pos('jSilver');
+  const need=[];
+  if((nisabMode==='gold'||gg>0) && !(gp>0)) need.push('gold');
+  if((nisabMode==='silver'||sg>0) && !(sp>0)) need.push('silver');
+  if(need.length){
+    ['nisabVal','netVal','zakatAmount'].forEach(i=>$(i).textContent='-');
+    $('statusMsg').innerHTML='<span class="no">Enter the '+need.join(' and ')+' price per gram to calculate.</span>';
+    return;
+  }
+  const nisab = nisabMode==='silver' ? w.s*sp : w.g*gp;
+  const assets = ['cash','bank','receivables','stocks','inventory','crypto','retirement'].reduce((a,i)=>a+num(i),0) + gg*gp + sg*sp;
+  const net = assets - num('debts');
+  const due = net>=nisab;
+  $('nisabVal').textContent = fmt(nisab);
+  $('netVal').textContent = fmt(net);
+  $('zakatAmount').textContent = fmt(due ? net*0.025 : 0);
+  $('statusMsg').innerHTML = due ? '<span class="ok">At or above Nisab. Zakat is due once a lunar year has passed.</span>' : '<span class="no">Below Nisab. No Zakat is due now.</span>';
+}
+function onPriceEdit(){ $('priceStatus').textContent='Using the prices you entered.'; calc(); }
+async function fetchPrices(){
+  const st=$('priceStatus'), btn=$('priceBtn'), code=currentCode;
+  if(code==='CUSTOM'){ st.textContent='Choose a listed country first, or type prices yourself.'; return; }
+  btn.disabled=true; st.textContent='Getting prices...';
+  try{
+    const get=async u=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),10000); try{ const r=await fetch(u,{signal:c.signal}); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ clearTimeout(t); } };
+    const [au,ag,fx]=await Promise.all([get('https://api.gold-api.com/price/XAU'),get('https://api.gold-api.com/price/XAG'),code==='USD'?{rates:{USD:1}}:get('https://open.er-api.com/v6/latest/USD')]);
+    const rate=fx.rates && fx.rates[code];
+    /* sanity limits, USD per troy ounce */
+    if(!(au.price>500&&au.price<50000&&ag.price>5&&ag.price<2000&&ag.price<au.price&&rate>0)) throw new Error('unexpected data');
+    if(code!==currentCode) return;
+    $('goldPrice').value=(au.price/31.1034768*rate).toFixed(2);
+    $('silverPrice').value=(ag.price/31.1034768*rate).toFixed(2);
+    st.textContent='Market (spot) prices fetched '+new Date().toLocaleString()+' in '+code+'. Local buying and selling prices, and the street exchange rate, can differ. Check them against a local dealer.';
+    calc();
+  }catch(e){ st.textContent='Could not get prices here (the preview page blocks this, or the service is down). Type them in from a local dealer.'; }
+  finally{ btn.disabled=false; }
+}
+function renderHawl(){
+  const v=$('hawlStart').value, out=$('hawlOut');
+  store('hawl',v);
+  if(!v){ out.textContent='Enter the date to see when one lunar year completes.'; return; }
+  try{
+    const [y,m,d]=v.split('-').map(Number), start=hijri(new Date(Date.UTC(y,m-1,d,12)));
+    let due=null;
+    for(let i=340;i<=370;i++){
+      const dt=new Date(Date.UTC(y,m-1,d+i,12)), x=hijri(dt);
+      if(x.y>start.y && (x.m>start.m || (x.m===start.m && x.d>=start.d))){ due=dt; break; }
+    }
+    if(!due){ out.textContent='Could not work out that date.'; return; }
+    const x=hijri(due);
+    out.textContent='One lunar year completes around '+due.toLocaleDateString(undefined,{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'})+' ('+x.d+' '+HM[x.m-1]+' '+x.y+' AH). If your wealth drops below Nisab during the year, schools differ on whether the year restarts.';
+  }catch(e){ out.textContent='This browser cannot calculate Hijri dates.'; }
+}
+
+/* Safar */
+function haversine(a,b){
+  const R=6371.0088, dLat=(b.lat-a.lat)*dr, dLng=(b.lng-a.lng)*dr;
+  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*dr)*Math.cos(b.lat*dr)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+function renderSafar(){
+  const thr = travelKm(), m = $('madhab').value;
+  const stay = m==='hanafi' ? 'Intending to stay 15 days or more in one place is commonly said to end travel status.' : 'An intended stay of about 4 days or more is commonly said to end travel status. Schools differ on how the days are counted.';
+  $('safarNotes').innerHTML = '<h2>Notes</h2>'+
+    '<p class="hint">Threshold used: about '+thr.toFixed(1)+' km ('+(thr/1.609344).toFixed(1)+' mi).</p>'+
+    '<p class="hint">Travel status generally begins once you leave your town\'s built-up area intending to cover the full distance.</p>'+
+    '<p class="hint">'+stay+'</p>'+
+    '<p class="hint">Scholars differ on the distance. Figures from about 77 km to about 89 km are cited, and some hold that local custom decides what counts as travel.</p>'+
+    '<p class="hint">'+(m==='hanafi'?'Hanafi: shortening four-rakat prayers is obligatory for the traveler.':'Shortening (qasr) is legislated for the traveler; many scholars strongly recommend it.')+'</p>'+
+    '<p class="hint" style="margin:0">Straight-line distance is the shortest possible. The road journey can be longer and may pass the threshold even when this tool says it does not.</p>';
+  if(!validLoc(cur) || !validLoc(home)){
+    $('safarDist').textContent='-';
+    $('safarVerdict').innerHTML='<span class="no">Set both your current and home locations.</span>';
+    return;
+  }
+  const km = haversine(home,cur);
+  $('safarDist').textContent = km.toFixed(1)+' km ('+(km/1.609344).toFixed(1)+' mi)';
+  $('safarVerdict').innerHTML = km>=thr
+    ? '<span class="ok">Past the threshold. You likely qualify as a traveler (musafir).</span>'
+    : '<span class="no">'+(thr-km).toFixed(1)+' km short of the threshold. You are likely not yet a traveler.</span>';
+}
+
+/* Qibla */
+let heading = 0, qiblaBearing = NaN, declination = 0, compassSeen = false;
+function qibla(p){
+  const f1=p.lat*dr, f2=KAABA.lat*dr, dl=(KAABA.lng-p.lng)*dr;
+  const y=Math.sin(dl)*Math.cos(f2);
+  const x=Math.cos(f1)*Math.sin(f2)-Math.sin(f1)*Math.cos(f2)*Math.cos(dl);
+  return fix(Math.atan2(y,x)*rd,360);
+}
+function renderQibla(){
+  if(!validLoc(cur)){ $('qiblaDeg').textContent='-'; $('qiblaDist').textContent='Set your location above.'; return; }
+  qiblaBearing = qibla(cur);
+  $('qiblaDeg').textContent = qiblaBearing.toFixed(1)+'°';
+  $('qiblaDist').textContent = 'Distance to the Kaaba: '+Math.round(haversine(cur,KAABA)).toLocaleString()+' km';
+  const dec = window.magDeclination ? magDeclination(cur.lat,cur.lng,new Date()) : null;
+  declination = dec===null ? 0 : dec;
+  $('qiblaMag').textContent = dec===null ? '' : 'On a magnetic compass: '+fix(qiblaBearing-dec,360).toFixed(1)+'°';
+  rotateArrow();
+}
+function rotateArrow(){
+  if(isFinite(qiblaBearing)) $('arrow').style.transform = 'rotate('+(qiblaBearing-heading)+'deg)';
+}
+function startCompass(){
+  const note = $('qiblaNote');
+  const handler = e=>{
+    let mag = null;
+    if(typeof e.webkitCompassHeading==='number') mag = e.webkitCompassHeading;
+    else if(e.absolute===true && typeof e.alpha==='number') mag = 360 - e.alpha;
+    if(mag===null) return; /* relative readings do not point north */
+    compassSeen = true;
+    const turn = (screen.orientation && screen.orientation.angle) || 0;
+    heading = fix(mag + turn + declination, 360); rotateArrow();
+  };
+  const attach = ()=>{
+    window.addEventListener('deviceorientationabsolute', handler, true);
+    window.addEventListener('deviceorientation', handler, true);
+    note.textContent = 'Starting compass...';
+    setTimeout(()=>{ note.textContent = compassSeen ? 'Live compass on. Hold the phone flat, away from metal. Phone compasses can be off, so check against a known direction or a local mosque.' : 'No north-based compass reading is available here. Use the magnetic bearing above with an ordinary compass.'; }, 2500);
+  };
+  try{
+    if(typeof DeviceOrientationEvent!=='undefined' && typeof DeviceOrientationEvent.requestPermission==='function'){
+      DeviceOrientationEvent.requestPermission().then(r=>{ if(r==='granted') attach(); else note.textContent='Compass permission was denied. Use the bearing above with a compass.'; }).catch(()=>{ note.textContent='Compass is unavailable here. Use the bearing above with a compass.'; });
+    } else if(typeof DeviceOrientationEvent!=='undefined'){ attach(); }
+    else { note.textContent='Compass sensors are not available here. Use the bearing above with a compass.'; }
+  }catch(e){ note.textContent='Compass is unavailable here. Use the bearing above with a compass.'; }
+}
+
+/* Prayer times */
+const METHODS = {
+  Singapore:{fajr:20, isha:18}, MWL:{fajr:18, isha:17}, ISNA:{fajr:15, isha:15}, Egypt:{fajr:19.5, isha:17.5},
+  Makkah:{fajr:18.5, ishaMin:90}, Karachi:{fajr:18, isha:18}
+};
+function julian(y,m,d){
+  if(m<=2){ y--; m+=12; }
+  const A=Math.floor(y/100), B=2-A+Math.floor(A/4);
+  return Math.floor(365.25*(y+4716))+Math.floor(30.6001*(m+1))+d+B-1524.5;
+}
+function sunPos(jd){
+  const D=jd-2451545.0;
+  const g=fix(357.529+0.98560028*D,360), q=fix(280.459+0.98564736*D,360);
+  const L=fix(q+1.915*Math.sin(g*dr)+0.020*Math.sin(2*g*dr),360);
+  const e=23.439-0.00000036*D;
+  const RA=Math.atan2(Math.cos(e*dr)*Math.sin(L*dr),Math.cos(L*dr))*rd/15;
+  const decl=Math.asin(Math.sin(e*dr)*Math.sin(L*dr))*rd;
+  let eqt=q/15-fix(RA,24); if(eqt>12) eqt-=24; if(eqt<-12) eqt+=24;
+  return {decl,eqt};
+}
+function computeTimes(date,p,tz,method,factor,ramadan){
+  const jd0 = julian(date.y,date.m,date.d);
+  const lat=p.lat*dr, m=METHODS[method];
+  /* solve each event with the sun's position at that moment (two passes) */
+  function solve(guess, sign, angleFn){
+    let t=guess;
+    for(let i=0;i<3;i++){
+      const sp=sunPos(jd0+((isFinite(t)?t:guess)-tz)/24), dec=sp.decl*dr;
+      const noon=12+tz-p.lng/15-sp.eqt;
+      if(!angleFn){ t=noon; continue; }
+      const alt=angleFn(dec);
+      const c=(Math.sin(alt)-Math.sin(lat)*Math.sin(dec))/(Math.cos(lat)*Math.cos(dec));
+      if(Math.abs(c)>1) return NaN;
+      t=noon+sign*Math.acos(c)*rd/15;
+    }
+    return t;
+  }
+  const n=12+tz-p.lng/15, below=a=>()=>-a*dr;
+  const t={est:{}};
+  const noon=solve(n,0,null);
+  t.sunrise=solve(n-6,-1,below(0.833));
+  t.maghrib=solve(n+6,1,below(0.833));
+  t.dhuhr=noon+1/60;
+  t.asr=solve(n+3,1,dec=>Math.atan(1/(factor+Math.tan(Math.abs(lat-dec)))));
+  t.fajr=solve(n-7,-1,below(m.fajr));
+  const night=t.sunrise+24-t.maghrib;
+  const cap=a=>a/60*night;
+  if(isFinite(night) && (!isFinite(t.fajr) || t.sunrise-t.fajr>cap(m.fajr))){ t.fajr=t.sunrise-cap(m.fajr); t.est.fajr=true; }
+  if(m.ishaMin) t.isha=t.maghrib+(ramadan?120:m.ishaMin)/60;
+  else {
+    t.isha=solve(n+7,1,below(m.isha));
+    if(isFinite(night) && (!isFinite(t.isha) || t.isha-t.maghrib>cap(m.isha))){ t.isha=t.maghrib+cap(m.isha); t.est.isha=true; }
+  }
+  t.duha = t.sunrise+0.25;
+  t.lastThird = t.maghrib+((t.fajr+24)-t.maghrib)*2/3;
+  return t;
+}
+function hm(t){
+  if(!isFinite(t)) return '-';
+  let mins=Math.round(fix(t,24)*60)%1440;
+  const h=Math.floor(mins/60), mm=mins%60;
+  return (((h+11)%12)+1)+':'+String(mm).padStart(2,'0')+' '+(h>=12?'PM':'AM');
+}
+/* Time in the chosen zone */
+const deviceTz = (()=>{ try{ return Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'; }catch(e){ return 'UTC'; } })();
+const zone = () => $('tz').value || deviceTz;
+function zoneParts(d, z){
+  const p={};
+  new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(d).forEach(x=>p[x.type]=+x.value);
+  return {y:p.year,m:p.month,d:p.day,h:p.hour%24,min:p.minute,s:p.second};
+}
+function offsetHours(d, z){
+  const p=zoneParts(d,z);
+  return Math.round((Date.UTC(p.y,p.m-1,p.d,p.h,p.min,p.s)-Math.floor(d.getTime()/1000)*1000)/60000)/60;
+}
+/* calendar day in the chosen zone, as a UTC-noon Date, plus an offset in days */
+function dayAt(add){ const p=zoneParts(new Date(),zone()); return new Date(Date.UTC(p.y,p.m-1,p.d+add,12)); }
+function timesFor(day){
+  const date={y:day.getUTCFullYear(),m:day.getUTCMonth()+1,d:day.getUTCDate()};
+  const tz=offsetHours(day,zone());
+  let ramadan=false; try{ ramadan=hijriAdj(day).m===9; }catch(e){}
+  return {tz, t:computeTimes(date,cur,tz,$('pmethod').value,asrFactor(),ramadan)};
+}
+const PRAYERS=[['Fajr','fajr'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']];
+function renderPrayer(){
+  store('pmethod',$('pmethod').value);
+  $('asrNote').textContent = 'Asr uses the '+(asrFactor()===2?'Hanafi (2x shadow)':'standard (1x shadow)')+' calculation for your madhab.';
+  $('month').hidden=true;
+  if(!validLoc(cur)){ $('ptimes').innerHTML='<p class="hint">Set your location above to see prayer times.</p>'; $('countdownBox').hidden=true; return; }
+  const day=dayAt(0), {tz,t}=timesFor(day);
+  const p=zoneParts(new Date(),zone()), nowH=p.h+p.min/60+p.s/3600;
+  let nx=PRAYERS.find(([,k])=>isFinite(t[k]) && t[k]>nowH), left=null, nextKey=null;
+  if(nx){ nextKey=nx[1]; left=t[nextKey]-nowH; }
+  else { const tm=timesFor(dayAt(1)).t; if(isFinite(tm.fajr)){ nx=PRAYERS[0]; nextKey='fajr'; left=24+tm.fajr-nowH; } }
+  $('countdownBox').hidden = left===null;
+  if(left!==null){
+    const mins=Math.max(0,Math.ceil(left*60));
+    $('countdown').textContent=Math.floor(mins/60)+' h '+(mins%60)+' min';
+    $('countdownLabel').textContent='until '+nx[0];
+  }
+  const order=[['Fajr','fajr'],['Sunrise','sunrise'],['Duha (about)','duha'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha'],['Last third of the night begins','lastThird']];
+  const polar = !isFinite(t.sunrise)||!isFinite(t.maghrib);
+  $('ptimes').innerHTML = (polar?'<p class="no">The sun does not rise or set normally here today. Ask a local mosque or scholar which timetable to follow.</p>':'') +
+    order.map(([n,k])=>'<div class="p'+(k===nextKey?' next':'')+'"><span>'+n+(k===nextKey?' (next)':'')+'</span><span>'+hm(t[k])+(t.est[k]?' *':'')+'</span></div>').join('')+
+    '<p class="hint" style="margin:10px 0 0">'+zone().replace(/_/g,' ')+' (UTC'+(tz>=0?'+':'')+tz+') · '+day.toLocaleDateString(undefined,{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'})+'</p>';
+}
+function renderMonth(){
+  const box=$('month'); box.hidden=false;
+  if(!validLoc(cur)){ box.innerHTML='<p class="hint">Set your location first.</p>'; return; }
+  let rows='';
+  for(let i=0;i<30;i++){
+    const day=dayAt(i), t=timesFor(day).t;
+    rows+='<tr><td>'+day.toLocaleDateString(undefined,{timeZone:'UTC',month:'short',day:'numeric'})+'</td>'+['fajr','sunrise','dhuhr','asr','maghrib','isha'].map(k=>'<td>'+hm(t[k]).replace(/ [AP]M/,'')+(t.est[k]?'*':'')+'</td>').join('')+'</tr>';
+  }
+  box.innerHTML='<table><tr><th>Date</th><th>Fajr</th><th>Rise</th><th>Dhuhr</th><th>Asr</th><th>Magh.</th><th>Isha</th></tr>'+rows+'</table>';
+}
+
+/* Hijri */
+const HM = ['Muharram','Safar',"Rabi' al-Awwal","Rabi' al-Thani",'Jumada al-Awwal','Jumada al-Thani','Rajab',"Sha'ban",'Ramadan','Shawwal',"Dhul Qa'dah",'Dhul Hijjah'];
+function hijri(d){
+  const p=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{timeZone:'UTC',day:'numeric',month:'numeric',year:'numeric'}).formatToParts(d);
+  const g=t=>parseInt(p.find(x=>x.type===t).value,10);
+  return {d:g('day'),m:g('month'),y:g('year')};
+}
+function hijriAdj(day){ const x=new Date(day.getTime()); x.setUTCDate(x.getUTCDate()+(parseInt($('hadj').value,10)||0)); return hijri(x); }
+function onHadj(){ store('hadj',$('hadj').value); refreshAll(); }
+function hintsFor(h,dow){
+  /* prohibitions and Ramadan override voluntary fasts */
+  if(h.m===10&&h.d===1) return ['Eid al-Fitr: fasting is prohibited.'];
+  if(h.m===12&&h.d===10) return ['Eid al-Adha: fasting is prohibited.'];
+  if(h.m===12&&h.d>=11&&h.d<=13) return ['Days of Tashriq: fasting is not allowed, apart from a specific exception for some pilgrims.'];
+  if(h.m===9) return ['Ramadan: fasting is obligatory for those able to fast.'];
+  const r=[];
+  if(dow===1||dow===4) r.push((dow===1?'Monday':'Thursday')+': a recommended day for voluntary fasting.');
+  if(h.d>=13&&h.d<=15) r.push('One of the white days (13th to 15th), recommended for voluntary fasting.');
+  if(h.m===12&&h.d===9) r.push('Day of Arafah: fasting is recommended for those not performing Hajj.');
+  if(h.m===1&&(h.d===9||h.d===10)) r.push(h.d===10?'Ashura: a recommended fast.':'The 9th of Muharram: recommended together with Ashura.');
+  if(h.m===10) r.push('Shawwal: six days of fasting this month are recommended (after Eid).');
+  return r;
+}
+const hintHTML = a => a.length ? a.map(x=>'<p class="hint" style="font-size:.92rem;color:var(--ink)">'+x+'</p>').join('') : '<p class="hint" style="margin:0">No special fasting day.</p>';
+function renderHijri(){
+  try{
+    const today=dayAt(0), h=hijriAdj(today);
+    $('hijriToday').textContent=h.d+' '+HM[h.m-1]+' '+h.y+' AH';
+    $('gregToday').textContent=today.toLocaleDateString(undefined,{timeZone:'UTC',weekday:'long',year:'numeric',month:'long',day:'numeric'})+'. The next Islamic day begins at Maghrib.';
+    if(h.m===9){
+      $('ramadanCount').innerHTML='<span class="ok">Ramadan, day '+h.d+'</span>';
+    } else {
+      let days=null;
+      for(let i=1;i<=400;i++){ if(hijriAdj(dayAt(i)).m===9){ days=i; break; } }
+      $('ramadanCount').innerHTML = days!==null ? 'About <b>'+days+'</b> days until Ramadan' : '';
+    }
+    $('fastingHints').innerHTML = hintHTML(hintsFor(h,today.getUTCDay()));
+    const tm=dayAt(1);
+    $('fastingTomorrow').innerHTML = hintHTML(hintsFor(hijriAdj(tm),tm.getUTCDay()));
+  }catch(e){
+    $('hijriToday').textContent='Hijri calendar unavailable';
+    $('gregToday').textContent='This browser does not support the Umm al-Qura calendar.';
+  }
+}
+
+function refreshAll(){ calc(); renderSafar(); renderQibla(); renderPrayer(); renderHijri(); }
+function onTzChange(){ store('tz',zone()); refreshAll(); }
+function setTz(z){
+  if(![...$('tz').options].some(o=>o.value===z)){ const o=document.createElement('option'); o.value=z; o.textContent=z.replace(/_/g,' '); $('tz').appendChild(o); }
+  $('tz').value=z; store('tz',z);
+}
+(function init(){
+  let zones=[]; try{ zones=Intl.supportedValuesOf('timeZone'); }catch(e){}
+  [...new Set([deviceTz,...zones,...Object.values(CITY_TZ)])].sort().forEach(z=>{ const o=document.createElement('option'); o.value=z; o.textContent=z.replace(/_/g,' '); $('tz').appendChild(o); });
+  populateCountries();
+  populateCities();
+  const m=load('madhab'); if(m && madhabNotes[m]) $('madhab').value=m;
+  const c=load('cur'); if(c&&validLoc(c)){ cur=c; $('lat').value=c.lat; $('lng').value=c.lng; }
+  const h=load('home'); if(h&&validLoc(h)){ home=h; $('hlat').value=h.lat; $('hlng').value=h.lng; }
+  const z=load('tz'); try{ setTz(z||deviceTz); zoneParts(new Date(),zone()); }catch(e){ setTz(deviceTz); }
+  const pm=load('pmethod'); if(pm&&METHODS[pm]) $('pmethod').value=pm;
+  const ha=load('hadj'); if(ha!==null) $('hadj').value=ha;
+  const hw=load('hawl'); if(hw) $('hawlStart').value=hw;
+  onMadhabChange();
+  renderHawl();
+  setInterval(()=>{ if(!$('month').hidden) return; renderPrayer(); }, 30000);
+})();
+</script>
+<script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});</script>
+</body>
+</html>
