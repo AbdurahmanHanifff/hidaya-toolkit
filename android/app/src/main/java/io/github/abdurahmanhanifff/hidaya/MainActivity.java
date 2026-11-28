@@ -1,0 +1,119 @@
+package io.github.abdurahmanhanifff.hidaya;
+
+import android.Manifest;
+import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+import android.view.WindowInsets;
+import android.webkit.GeolocationPermissions;
+import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
+import java.io.IOException;
+
+public class MainActivity extends Activity {
+    // Reserved Android domain. The page is read from inside the app, not the internet.
+    private static final String HOST = "appassets.androidplatform.net";
+    private WebView web;
+    private String geoOrigin;
+    private GeolocationPermissions.Callback geoCallback;
+
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        web = new WebView(this);
+        FrameLayout root = new FrameLayout(this);
+        root.setBackgroundColor(Color.rgb(14, 107, 80));
+        root.addView(web);
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Keep the page clear of the status bar, navigation bar and keyboard.
+            root.setOnApplyWindowInsetsListener((View v, WindowInsets in) -> {
+                android.graphics.Insets b = in.getInsets(WindowInsets.Type.systemBars()
+                        | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+                v.setPadding(b.left, b.top, b.right, b.bottom);
+                return WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(root);
+
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+
+        web.setWebViewClient(new WebViewClient() {
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (!HOST.equals(u.getHost())) return null;
+                String path = u.getPath();
+                if (path == null || !path.equals("/index.html")) return null;
+                try {
+                    return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+                } catch (IOException e) {
+                    return null;
+                }
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                if (HOST.equals(u.getHost())) return false;
+                if ("https".equals(u.getScheme())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                    } catch (ActivityNotFoundException ignored) { }
+                }
+                return true;
+            }
+        });
+
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override
+            public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
+                if (!Uri.parse(origin).getHost().equals(HOST)) {
+                    cb.invoke(origin, false, false);
+                } else if (hasLocation()) {
+                    cb.invoke(origin, true, false);
+                } else {
+                    geoOrigin = origin;
+                    geoCallback = cb;
+                    requestPermissions(new String[] {Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION}, 1);
+                }
+            }
+        });
+
+        web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    private boolean hasLocation() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+                || checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        if (code == 1 && geoCallback != null) {
+            geoCallback.invoke(geoOrigin, hasLocation(), false);
+            geoCallback = null;
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        web.destroy();
+        super.onDestroy();
+    }
+}

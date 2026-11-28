@@ -14,3 +14,6 @@ New Project → Deploy from GitHub repo → pick this repo, then Settings → Ne
 - Market metal prices are spot prices converted at a published exchange rate. Local prices can differ.
 - Magnetic declination uses the World Magnetic Model 2025 (code from the `geomagnetism` package, Apache-2.0). Update it before late 2029.
 - General guidance only, not a fatwa.
+
+## Android test APK
+GitHub Actions builds `apk/hidaya-toolkit-test.apk` from `android/` and `public/`. It is a test build, not a Play Store release.

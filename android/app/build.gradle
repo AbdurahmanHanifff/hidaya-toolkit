@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'io.github.abdurahmanhanifff.hidaya'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'io.github.abdurahmanhanifff.hidaya'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0'
+    }
+    buildTypes {
+        // Test build. A Play Store release needs its own private signing key.
+        debug { applicationIdSuffix '.test' }
+    }
+    // The app uses the same page as the website.
+    sourceSets { main { assets.srcDirs = ['../../public'] } }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
