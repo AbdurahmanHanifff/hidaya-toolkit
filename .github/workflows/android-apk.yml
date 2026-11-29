@@ -20,14 +20,13 @@ jobs:
         with: { gradle-version: '8.14.3' }
       - name: Build
         run: gradle -p android :app:assembleDebug --no-daemon
-      - name: Save the APK in the repo
+      - name: Publish the APK under Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk apk/hidaya-toolkit-test.apk
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add apk/hidaya-toolkit-test.apk
-          git diff --cached --quiet && exit 0
-          git commit -m "Update test APK [skip ci]"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          cp android/app/build/outputs/apk/debug/app-debug.apk hidaya-toolkit.apk
+          gh release create "v1.0-test.${{ github.run_number }}" hidaya-toolkit.apk \
+            --target "${{ github.sha }}" \
+            --title "Hidaya Toolkit 1.0 (test build ${{ github.run_number }})" \
+            --notes "Android test build. Download hidaya-toolkit.apk under Assets below, open it on your phone and allow installation. If it will not install over an older copy, uninstall that copy first (this erases saved settings). Not a Play Store release. General guidance only, not a fatwa." \
+            --latest
