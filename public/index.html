@@ -53,7 +53,7 @@
   select{width:100%}
   input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .hint{font-size:.8rem;color:var(--muted);margin:0 0 10px}
-  .tabs{display:flex;gap:6px;overflow-x:auto;margin-bottom:12px;padding-bottom:4px}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;padding-bottom:4px}
   .tabs button{flex:none;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font:inherit;font-size:.9rem}
   .tabs button.active{background:var(--accent);border-color:var(--accent);color:var(--bg)}
   .tab{display:none}.tab.active{display:block}
@@ -77,17 +77,23 @@
   .row select{width:200px;max-width:100%}
   .scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-size:.78rem;font-variant-numeric:tabular-nums} td,th{padding:5px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap} td:first-child,th:first-child{text-align:left}
   .src a, .hint a{color:var(--accent)} .src li{margin-bottom:6px;font-size:.85rem}
+  .gear{display:block;margin:0 0 12px auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
+  .step{width:40px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
+  .count{display:inline-block;min-width:56px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+  .tap{display:block;width:min(220px,65vw);aspect-ratio:1;border-radius:50%;margin:12px auto;border:6px solid var(--accent);background:var(--card);color:var(--accent);font-family:var(--display);font-size:3rem;cursor:pointer;touch-action:manipulation;user-select:none}
+  .arabic{font-family:var(--display);font-size:1.6rem;line-height:1.9}
   footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:18px}
   @media (prefers-reduced-motion: no-preference){ #arrow{transition:transform .25s ease} }
 </style>
 
 <div class="wrap">
   <h1>Hidaya Toolkit</h1>
-  <div class="sub">Zakat, travel status, Qibla, prayer times and the Hijri calendar.</div>
+  <div class="sub">Zakat, travel, Qibla, prayer times, Hijri calendar, Zakat al-Fitr, make-up tracker and tasbih.</div>
 
-  <div class="card">
+  <button class="gear" id="gear" onclick="toggleSettings()" aria-expanded="false" aria-controls="settings">&#9881; Settings</button>
+  <div class="card" id="settings" hidden>
     <h2>Madhab</h2>
-    <select id="madhab" onchange="onMadhabChange()" aria-label="Madhab">
+    <select id="madhab" onchange="onMadhabChange(true)" aria-label="Madhab">
       <option value="hanafi">Hanafi</option>
       <option value="shafii">Shafi'i</option>
       <option value="maliki">Maliki</option>
@@ -95,6 +101,13 @@
       <option value="general">General / not sure</option>
     </select>
     <p class="hint" id="madhabNote" style="margin-top:8px"></p>
+    <h2>Zakat Nisab</h2>
+      <div class="row"><label for="nisabStd">Nisab weights</label><select id="nisabStd" onchange="onStdChange()"><option value="trad">87.48 g gold / 612.36 g silver</option><option value="common">85 g gold / 595 g silver</option></select></div>
+      <p class="hint">The two sets come from different conversions of 20 dinars and 200 dirhams. The first is common in Hanafi guidance. Gold Nisab and silver Nisab give very different amounts; the silver one is usually far lower, so more people owe Zakat under it.</p>
+      <div class="seg">
+        <button id="btnSilver" class="active" onclick="setNisab('silver')">Silver Nisab</button>
+        <button id="btnGold" onclick="setNisab('gold')">Gold Nisab</button>
+      </div>
   </div>
 
   <div class="card">
@@ -114,14 +127,12 @@
     <button data-tab="qibla">Qibla</button>
     <button data-tab="prayer">Prayer times</button>
     <button data-tab="hijri">Hijri</button>
+    <button data-tab="fitr">Zakat al-Fitr</button>
+    <button data-tab="qada">Make-up tracker</button>
+    <button data-tab="tasbih">Tasbih</button>
   </div>
 
   <div class="tab active" id="tab-zakat">
-    <div class="card">
-      <h2>Jewelry</h2>
-      <div class="row"><label for="jewelryExempt">Personal-use jewelry is exempt</label><input type="checkbox" id="jewelryExempt" onchange="calc()"></div>
-      <p class="hint">Set by madhab, and you can override it.</p>
-    </div>
     <div class="card">
       <h2>Country and metal prices</h2>
       <div class="row"><label for="countrySearch">Country</label><input type="text" id="countrySearch" list="countryList" placeholder="Type a country" autocomplete="off" oninput="onCountryPick()" style="width:220px"></div>
@@ -133,12 +144,6 @@
       <button class="btn alt" id="priceBtn" onclick="fetchPrices()">Get today's market prices</button>
       <p class="hint" id="priceStatus">Enter prices per gram in your own currency, from a local dealer or with the button above.</p>
       <p class="hint">Market prices: <a href="https://gold-api.com" target="_blank" rel="noopener">gold-api.com</a>. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>.</p>
-      <div class="row"><label for="nisabStd">Nisab weights</label><select id="nisabStd" onchange="calc()"><option value="trad">87.48 g gold / 612.36 g silver</option><option value="common">85 g gold / 595 g silver</option></select></div>
-      <p class="hint">The two sets come from different conversions of 20 dinars and 200 dirhams. The first is common in Hanafi guidance. Gold Nisab and silver Nisab give very different amounts; the silver one is usually far lower, so more people owe Zakat under it.</p>
-      <div class="seg">
-        <button id="btnSilver" class="active" onclick="setNisab('silver')">Silver Nisab</button>
-        <button id="btnGold" onclick="setNisab('gold')">Gold Nisab</button>
-      </div>
     </div>
     <div class="card"><h2>Cash and savings</h2>
       <div class="row"><label for="cash">Cash on hand</label><input type="number" id="cash" value="0" oninput="calc()"></div>
@@ -146,11 +151,10 @@
       <div class="row"><label for="receivables">Money owed to you (recoverable)</label><input type="number" id="receivables" value="0" oninput="calc()"></div>
     </div>
     <div class="card"><h2>Gold and silver</h2>
-      <p class="hint">Coins, bars and savings:</p>
-      <div class="row"><label for="goldGrams">Gold, not jewelry (grams)</label><input type="number" id="goldGrams" value="0" min="0" oninput="calc()"></div>
+      <p class="hint">Enter all the gold and silver you own.</p>
+      <div class="row"><label for="goldGrams">Gold coins and bars (grams)</label><input type="number" id="goldGrams" value="0" min="0" oninput="calc()"></div>
       <div class="row"><label for="karat">Its purity</label><select id="karat" onchange="calc()"><option value="24">24K (pure)</option><option value="22">22K</option><option value="21">21K</option><option value="18">18K</option><option value="14">14K</option><option value="10">10K</option></select></div>
-      <div class="row"><label for="silverGrams">Silver, not jewelry (grams)</label><input type="number" id="silverGrams" value="0" min="0" oninput="calc()"></div>
-      <p class="hint">Personal-use jewelry (not counted if marked exempt above):</p>
+      <div class="row"><label for="silverGrams">Silver coins and bars (grams)</label><input type="number" id="silverGrams" value="0" min="0" oninput="calc()"></div>
       <div class="row"><label for="jGold">Gold jewelry (grams)</label><input type="number" id="jGold" value="0" min="0" oninput="calc()"></div>
       <div class="row"><label for="jKarat">Its purity</label><select id="jKarat" onchange="calc()"><option value="24">24K (pure)</option><option value="22">22K</option><option value="21">21K</option><option value="18">18K</option><option value="14">14K</option><option value="10">10K</option></select></div>
       <div class="row"><label for="jSilver">Silver jewelry (grams)</label><input type="number" id="jSilver" value="0" min="0" oninput="calc()"></div>
@@ -166,7 +170,7 @@
       <div class="row"><label for="debts">Debts due now or this year</label><input type="number" id="debts" value="0" oninput="calc()"></div>
     </div>
     <div class="result">
-      <div class="tot"><span>Nisab threshold</span><span id="nisabVal">-</span></div>
+      <div class="tot"><span id="nisabLabel">Nisab threshold</span><span id="nisabVal">-</span></div>
       <div class="tot"><span>Net zakatable wealth</span><span id="netVal">-</span></div>
       <div class="big" id="zakatAmount" style="margin-top:8px">-</div>
       <div class="label">Zakat due (2.5%)</div>
@@ -262,6 +266,36 @@
     <p class="note">Dates follow the Umm al-Qura calendar and can differ by a day from local moon sighting. Confirm Ramadan and both Eids with your local authority.</p>
   </div>
 
+  <div class="tab" id="tab-fitr">
+    <div class="card"><h2>Zakat al-Fitr</h2>
+      <div class="row"><label for="fPeople">People you are paying for</label><input type="number" id="fPeople" value="1" min="1" step="1" oninput="renderFitr()"></div>
+      <div class="row"><label for="fMode">Work it out by</label><select id="fMode" onchange="renderFitr()"><option value="food">Food (staple such as rice or dates)</option><option value="amount">Mosque's announced amount</option></select></div>
+      <div id="fFood">
+        <div class="row"><label for="fKg">Weight per person (about one sa')</label><select id="fKg" onchange="renderFitr()"><option value="3">3 kg</option><option value="2.5">2.5 kg</option></select></div>
+        <div class="row"><label for="fPrice">Price of the food per kg (optional)</label><input type="number" id="fPrice" min="0" step="0.01" oninput="renderFitr()"></div>
+      </div>
+      <div class="row" id="fAmtRow" hidden><label for="fAmt">Announced amount per person</label><input type="number" id="fAmt" min="0" step="0.01" oninput="renderFitr()"></div>
+    </div>
+    <div class="result"><div class="big" id="fTotal">-</div><div class="label" id="fDetail"></div></div>
+    <p class="note">Pay before the Eid prayer. A sa' is a measure of volume, so its weight depends on the food. Schools differ on whether money may be given, and Hanafi amounts can differ by food. Ask your mosque. Amounts use the currency chosen on the Zakat tab.</p>
+    <div class="card src"><h2>Sources</h2><ul><li>One sa' of dates or barley, before the Eid prayer: <a href="https://sunnah.com/bukhari:1503" target="_blank" rel="noopener">Sahih al-Bukhari 1503</a></li><li>Its purpose and timing: <a href="https://sunnah.com/abudawud:1609" target="_blank" rel="noopener">Sunan Abi Dawud 1609</a> (Hasan)</li></ul></div>
+  </div>
+
+  <div class="tab" id="tab-qada">
+    <div class="card"><h2>Prayers and fasts to make up</h2><p class="hint">Tap + to add what you owe and &minus; each time you make one up. Saved only on this device; uninstalling the app or clearing its data erases it.</p><div id="qadaRows"></div></div>
+    <p class="note">Prayers missed during menstruation are not made up, but missed fasts are. For prayers left deliberately, scholars differ, so ask a scholar. Fasting rules for illness, pregnancy and long-term inability vary too.</p>
+    <div class="card src"><h2>Sources</h2><ul><li>Praying a forgotten prayer when remembered: <a href="https://sunnah.com/bukhari:597" target="_blank" rel="noopener">Sahih al-Bukhari 597</a></li><li>Making up fasts but not prayers after menstruation: <a href="https://sunnah.com/muslim:335c" target="_blank" rel="noopener">Sahih Muslim 335c</a></li></ul></div>
+  </div>
+
+  <div class="tab" id="tab-tasbih">
+    <div class="card"><select id="tMode" onchange="resetTasbih()" aria-label="Tasbih type"><option value="salah">After prayer (33, 33, 33, then 1)</option><option value="hamd">SubhanAllahi wa bihamdih (100)</option><option value="free">Free counter</option></select></div>
+    <div class="result"><div class="arabic" id="tArabic" lang="ar" dir="rtl"></div><div class="label" id="tText"></div>
+      <button class="tap" id="tBtn" onclick="tapTasbih()" aria-label="Count">0</button>
+      <div class="label" id="tStatus" aria-live="polite"></div></div>
+    <button class="btn alt" onclick="resetTasbih()">Start again</button>
+    <div class="card src"><h2>Sources</h2><ul><li>After-prayer count: <a href="https://sunnah.com/muslim:597a" target="_blank" rel="noopener">Sahih Muslim 597a</a></li><li>SubhanAllahi wa bihamdih, 100 times in a day: <a href="https://sunnah.com/bukhari:6405" target="_blank" rel="noopener">Sahih al-Bukhari 6405</a></li></ul></div>
+  </div>
+
   <footer>General guidance only, not a fatwa. For a ruling on your situation, ask a qualified scholar.</footer>
 </div>
 
@@ -288,29 +322,32 @@ document.querySelectorAll('#tabs button').forEach(b=>{
 /* Madhab */
 let nisabMode = 'silver';
 const madhabNotes = {
-  hanafi:"Hanafi: Nisab commonly by silver; personal jewelry is zakatable; Asr begins at 2x shadow; travel threshold about 77 km; shortening prayers is obligatory for the traveler.",
-  shafii:"Shafi'i: Nisab commonly by gold; permissible personal jewelry is exempt; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
-  maliki:"Maliki: Nisab commonly by gold; permissible personal jewelry is exempt; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
-  hanbali:"Hanbali: Nisab commonly by gold; permissible personal jewelry is exempt; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
+  hanafi:"Hanafi: Nisab commonly by silver; Asr begins at 2x shadow; travel threshold about 77 km; shortening prayers is obligatory for the traveler.",
+  shafii:"Shafi'i: Nisab commonly by gold; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
+  maliki:"Maliki: Nisab commonly by gold; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
+  hanbali:"Hanbali: Nisab commonly by gold; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
   general:"General: common defaults (gold Nisab, 1x shadow Asr, about 81 km). Verify with a trusted scholar."
 };
 const asrFactor = () => $('madhab').value==='hanafi' ? 2 : 1;
 const travelKm = () => $('madhab').value==='hanafi' ? 77.25 : 80.67;
 function setNisab(mode){
   nisabMode = mode;
+  store('nisabMode', mode);
   $('btnSilver').classList.toggle('active', mode==='silver');
   $('btnGold').classList.toggle('active', mode==='gold');
   calc();
 }
-function onMadhabChange(){
+function toggleSettings(){ const s=$('settings'); s.hidden=!s.hidden; $('gear').setAttribute('aria-expanded', String(!s.hidden)); }
+function onStdChange(){ store('nisabStd',$('nisabStd').value); calc(); }
+function onMadhabChange(byUser){
   const m = $('madhab').value;
   $('madhabNote').textContent = madhabNotes[m];
-  if(m==='hanafi'){ nisabMode='silver'; $('jewelryExempt').checked=false; }
-  else { nisabMode='gold'; $('jewelryExempt').checked=true; }
+  nisabMode = m==='hanafi' ? 'silver' : 'gold';
   $('nisabStd').value = m==='hanafi' ? 'trad' : 'common';
   $('btnSilver').classList.toggle('active', nisabMode==='silver');
   $('btnGold').classList.toggle('active', nisabMode==='gold');
   store('madhab', m);
+  if(byUser){ store('nisabMode', nisabMode); store('nisabStd', $('nisabStd').value); }
   refreshAll();
 }
 
@@ -436,10 +473,11 @@ function fmt(n){
   return (currentCode==='CUSTOM'?sym:currentCode)+' '+n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 function calc(){
+  $('nisabLabel').textContent='Nisab threshold ('+nisabMode+')';
   const gp=num('goldPrice'), sp=num('silverPrice');
   const w = $('nisabStd').value==='trad' ? {g:87.48,s:612.36} : {g:85,s:595};
-  const pos=id=>Math.max(0,num(id)), pure=(g,k)=>pos(g)*parseFloat($(k).value)/24, keep=$('jewelryExempt').checked?0:1;
-  const gg=pure('goldGrams','karat')+keep*pure('jGold','jKarat'), sg=pos('silverGrams')+keep*pos('jSilver');
+  const pos=id=>Math.max(0,num(id)), pure=(g,k)=>pos(g)*parseFloat($(k).value)/24;
+  const gg=pure('goldGrams','karat')+pure('jGold','jKarat'), sg=pos('silverGrams')+pos('jSilver');
   const need=[];
   if((nisabMode==='gold'||gg>0) && !(gp>0)) need.push('gold');
   if((nisabMode==='silver'||sg>0) && !(sp>0)) need.push('silver');
@@ -491,6 +529,52 @@ function renderHawl(){
     const x=hijri(due);
     out.textContent='One lunar year completes around '+due.toLocaleDateString(undefined,{timeZone:'UTC',year:'numeric',month:'long',day:'numeric'})+' ('+x.d+' '+HM[x.m-1]+' '+x.y+' AH). If your wealth drops below Nisab during the year, schools differ on whether the year restarts.';
   }catch(e){ out.textContent='This browser cannot calculate Hijri dates.'; }
+}
+
+/* Zakat al-Fitr */
+function renderFitr(){
+  const people=Math.max(0,Math.floor(num('fPeople'))), food=$('fMode').value==='food';
+  $('fFood').hidden=!food; $('fAmtRow').hidden=food;
+  if(!people){ $('fTotal').textContent='-'; $('fDetail').textContent='Enter the number of people.'; return; }
+  if(food){
+    const kg=people*parseFloat($('fKg').value), price=num('fPrice');
+    $('fTotal').textContent=kg.toLocaleString()+' kg';
+    $('fDetail').textContent='of staple food'+(price>0?' (costs about '+fmt(kg*price)+')':'');
+  } else {
+    const a=num('fAmt');
+    $('fTotal').textContent=a>0?fmt(a*people):'-';
+    $('fDetail').textContent=a>0?'total for '+people+(people===1?' person':' people'):'Enter the amount your mosque announced.';
+  }
+}
+/* Make-up tracker */
+const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
+let qada={};
+function drawQada(){ QADA.forEach(([k])=>{ $('q-'+k).textContent=qada[k]||0; }); }
+function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); drawQada(); }
+/* Tasbih */
+const TAHLIL=['لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ','La ilaha illa Allahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa ala kulli shayin qadir',1];
+const SETS={salah:[['سُبْحَانَ اللَّهِ','SubhanAllah',33],['الْحَمْدُ لِلَّهِ','Alhamdulillah',33],['اللَّهُ أَكْبَرُ','Allahu akbar',33],TAHLIL], hamd:[['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','SubhanAllahi wa bihamdih',100]], free:[['','Count anything you like',Infinity]]};
+let tStep=0, tCount=0, tDone=false;
+function drawTasbih(){
+  const set=SETS[$('tMode').value], [ar,text,goal]=set[tStep];
+  $('tArabic').textContent=ar; $('tText').textContent=text; $('tBtn').textContent=tCount;
+  $('tStatus').textContent=tDone?'Complete. Tap Start again for a new round.':(goal===Infinity?'Tap the circle to count.':tCount+' of '+goal+(set.length>1?' · part '+(tStep+1)+' of '+set.length:''));
+}
+function resetTasbih(){ tStep=0; tCount=0; tDone=false; drawTasbih(); }
+function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
+function tapTasbih(){
+  if(tDone) return;
+  const set=SETS[$('tMode').value]; tCount++;
+  if(tCount>=set[tStep][2]){
+    buzz(200);
+    if(tStep<set.length-1){ tStep++; tCount=0; } else tDone=true;
+  } else buzz(15);
+  drawTasbih();
+}
+function initExtras(){
+  const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
+  $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
+  drawQada(); drawTasbih(); renderFitr();
 }
 
 /* Safar */
@@ -729,7 +813,7 @@ function renderHijri(){
   }
 }
 
-function refreshAll(){ calc(); renderSafar(); renderQibla(); renderPrayer(); renderHijri(); }
+function refreshAll(){ if($('fTotal')) renderFitr(); calc(); renderSafar(); renderQibla(); renderPrayer(); renderHijri(); }
 function onTzChange(){ store('tz',zone()); refreshAll(); }
 function setTz(z){
   if(![...$('tz').options].some(o=>o.value===z)){ const o=document.createElement('option'); o.value=z; o.textContent=z.replace(/_/g,' '); $('tz').appendChild(o); }
@@ -747,7 +831,11 @@ function setTz(z){
   const pm=load('pmethod'); if(pm&&METHODS[pm]) $('pmethod').value=pm;
   const ha=load('hadj'); if(ha!==null) $('hadj').value=ha;
   const hw=load('hawl'); if(hw) $('hawlStart').value=hw;
-  onMadhabChange();
+  const savedMode=load('nisabMode'), savedStd=load('nisabStd');
+  onMadhabChange(false);
+  if(savedStd==='trad'||savedStd==='common') $('nisabStd').value=savedStd;
+  if(savedMode==='gold'||savedMode==='silver') setNisab(savedMode); else calc();
+  initExtras();
   renderHawl();
   setInterval(()=>{ if(!$('month').hidden) return; renderPrayer(); }, 30000);
 })();

@@ -7,8 +7,8 @@ android {
         applicationId 'io.github.abdurahmanhanifff.hidaya'
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName '1.0'
+        versionCode 2
+        versionName '1.1'
     }
     buildTypes {
         // Test build. A Play Store release needs its own private signing key.
