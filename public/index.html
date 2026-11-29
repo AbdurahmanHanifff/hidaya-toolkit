@@ -306,6 +306,7 @@
     <div class="card">
       <h2>Calculation method</h2>
       <select id="pmethod" onchange="renderPrayer()" aria-label="Calculation method">
+        <option value="Moonsighting">Moonsighting Committee Worldwide</option>
         <option value="MWL">Muslim World League (Fajr 18, Isha 17)</option>
         <option value="ISNA">ISNA (15 / 15)</option>
         <option value="Egypt">Egyptian Authority (19.5 / 17.5)</option>
@@ -319,6 +320,7 @@
     <div class="card pt" id="ptimes"><p class="hint">Set your location in Settings to see prayer times.</p></div>
     <button class="btn alt" onclick="renderMonth()">Show next 30 days</button>
     <div class="card scroll" id="month" hidden></div>
+    <p class="note">Default method: <a href="https://www.moonsighting.com/how-we.html" target="_blank" rel="noopener">Moonsighting Committee Worldwide</a> (seasonal Fajr and Isha, Shafaq General; Dhuhr 5 minutes after midday, Maghrib 3 minutes after sunset). The app calculates these itself; it is not an official committee timetable. At 55 degrees latitude or higher, starred times are estimates; above 60 degrees, check the committee's website.</p>
     <p class="note">Times are calculated for your coordinates and the time zone chosen above. Mosques may add safety margins, so follow your local timetable when it differs. Where twilight is very long or never ends (high latitudes), Fajr and Isha are estimated by the angle-based rule and marked *.</p>
   </div>
 
@@ -647,7 +649,7 @@ function tick(){
   const t=timesFor(dayAt(0)).t;
   $('suhur').textContent=hm(t.fajr); $('iftar').textContent=hm(t.maghrib);
   const range=(n,a,b)=>'<div class="tot"><span>'+n+'</span><span>'+hm(a)+' to '+hm(b)+'</span></div>';
-  $('avoid').innerHTML = isFinite(t.sunrise)&&isFinite(t.maghrib) ? range('Sunrise',t.sunrise,t.sunrise+0.25)+range('Midday',t.dhuhr-11/60,t.dhuhr-1/60)+range('Sunset',t.maghrib-0.25,t.maghrib) : '<p class="hint">Not available here today.</p>';
+  $('avoid').innerHTML = isFinite(t.sunrise)&&isFinite(t.maghrib) ? range('Sunrise',t.sunrise,t.sunrise+0.25)+range('Midday',t.noon-10/60,t.noon)+range('Sunset',t.sunset-0.25,t.sunset) : '<p class="hint">Not available here today.</p>';
   /* previous and next prayer, including yesterday and tomorrow */
   const list=[];
   [-1,0,1].forEach(o=>{ const x=o===0?t:timesFor(dayAt(o)).t; PRAYERS.forEach(([n,k])=>{ if(isFinite(x[k])) list.push({n,at:x[k]+24*o}); }); });
@@ -745,6 +747,8 @@ function startCompass(){
 
 /* Prayer times */
 const METHODS = {
+  Moonsighting:{fajr:18, isha:18, seasonal:true, dhuhrMin:5, maghribMin:3},
+ 
   Singapore:{fajr:20, isha:18}, MWL:{fajr:18, isha:17}, ISNA:{fajr:15, isha:15}, Egypt:{fajr:19.5, isha:17.5},
   Makkah:{fajr:18.5, ishaMin:90}, Karachi:{fajr:18, isha:18}
 };
@@ -762,6 +766,20 @@ function sunPos(jd){
   const decl=Math.asin(Math.sin(e*dr)*Math.sin(L*dr))*rd;
   let eqt=q/15-fix(RA,24); if(eqt>12) eqt-=24; if(eqt<-12) eqt+=24;
   return {decl,eqt};
+}
+/* Moonsighting Committee Worldwide: minutes of twilight from latitude and season (Shafaq General). Same formulas as the MIT-licensed adhan library. */
+function msMinutes(date, lat, evening){
+  const leap=(date.y%4===0&&date.y%100!==0)||date.y%400===0, len=leap?366:365;
+  const doy=Math.round((Date.UTC(date.y,date.m-1,date.d)-Date.UTC(date.y,0,0))/86400000);
+  let n = lat>=0 ? doy+10 : doy-(leap?173:172);
+  n=((n%len)+len)%len;
+  const [a,b,c,d]=(evening?[25.6,2.05,-9.21,6.14]:[28.65,19.44,32.74,48.1]).map(k=>75+k/55*Math.abs(lat));
+  if(n<91) return a+(b-a)/91*n;
+  if(n<137) return b+(c-b)/46*(n-91);
+  if(n<183) return c+(d-c)/46*(n-137);
+  if(n<229) return d+(c-d)/46*(n-183);
+  if(n<275) return c+(b-c)/46*(n-229);
+  return b+(a-b)/91*(n-275);
 }
 function computeTimes(date,p,tz,method,factor,ramadan){
   const jd0 = julian(date.y,date.m,date.d);
@@ -785,17 +803,31 @@ function computeTimes(date,p,tz,method,factor,ramadan){
   const noon=solve(n,0,null);
   t.sunrise=solve(n-6,-1,below(0.833));
   t.maghrib=solve(n+6,1,below(0.833));
-  t.dhuhr=noon+1/60;
+  t.noon=noon;
+  t.dhuhr=noon+(m.dhuhrMin||1)/60;
   t.asr=solve(n+3,1,dec=>Math.atan(1/(factor+Math.tan(Math.abs(lat-dec)))));
   t.fajr=solve(n-7,-1,below(m.fajr));
   const night=t.sunrise+24-t.maghrib;
   const cap=a=>a/60*night;
-  if(isFinite(night) && (!isFinite(t.fajr) || t.sunrise-t.fajr>cap(m.fajr))){ t.fajr=t.sunrise-cap(m.fajr); t.est.fajr=true; }
-  if(m.ishaMin) t.isha=t.maghrib+(ramadan?120:m.ishaMin)/60;
-  else {
-    t.isha=solve(n+7,1,below(m.isha));
-    if(isFinite(night) && (!isFinite(t.isha) || t.isha-t.maghrib>cap(m.isha))){ t.isha=t.maghrib+cap(m.isha); t.est.isha=true; }
+  t.sunset=t.maghrib; /* astronomical sunset, before any safety margin */
+  if(m.seasonal){
+    if(isFinite(night)){
+      const high=Math.abs(p.lat)>=55;
+      let fa=high ? t.sunrise-night/7 : t.fajr, ia=high ? t.sunset+night/7 : solve(n+7,1,below(m.isha));
+      const fs=t.sunrise-msMinutes(date,p.lat,false)/60, is=t.sunset+msMinutes(date,p.lat,true)/60;
+      t.fajr = !isFinite(fa) || fs>fa ? fs : fa;   /* the later Fajr */
+      t.isha = !isFinite(ia) || is<ia ? is : ia;   /* the earlier Isha */
+      if(high) t.est.fajr=t.est.isha=true;
+    } else { t.fajr=t.isha=NaN; }
+  } else {
+    if(isFinite(night) && (!isFinite(t.fajr) || t.sunrise-t.fajr>cap(m.fajr))){ t.fajr=t.sunrise-cap(m.fajr); t.est.fajr=true; }
+    if(m.ishaMin) t.isha=t.maghrib+(ramadan?120:m.ishaMin)/60;
+    else {
+      t.isha=solve(n+7,1,below(m.isha));
+      if(isFinite(night) && (!isFinite(t.isha) || t.isha-t.maghrib>cap(m.isha))){ t.isha=t.maghrib+cap(m.isha); t.est.isha=true; }
+    }
   }
+  t.maghrib += (m.maghribMin||0)/60;
   t.duha = t.sunrise+0.25;
   t.lastThird = t.maghrib+((t.fajr+24)-t.maghrib)*2/3;
   return t;
@@ -828,7 +860,7 @@ function timesFor(day){
 }
 const PRAYERS=[['Fajr','fajr'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']];
 function renderPrayer(){
-  store('pmethod',$('pmethod').value);
+  store('pmethod2',$('pmethod').value);
   $('asrNote').textContent = 'Asr uses the '+(asrFactor()===2?'Hanafi (2x shadow)':'standard (1x shadow)')+' calculation for your madhab.';
   $('month').hidden=true;
   if(!validLoc(cur)){ $('ptimes').innerHTML='<p class="hint">Set your location in Settings to see prayer times.</p>'; $('countdownBox').hidden=true; return; }
@@ -920,7 +952,7 @@ function setTz(z){
   const c=load('cur'); if(c&&validLoc(c)){ cur=c; $('lat').value=c.lat; $('lng').value=c.lng; }
   const h=load('home'); if(h&&validLoc(h)){ home=h; $('hlat').value=h.lat; $('hlng').value=h.lng; }
   const z=load('tz'); try{ setTz(z||deviceTz); zoneParts(new Date(),zone()); }catch(e){ setTz(deviceTz); }
-  const pm=load('pmethod'); if(pm&&METHODS[pm]) $('pmethod').value=pm;
+  const pm=load('pmethod2'); if(pm&&METHODS[pm]) $('pmethod').value=pm;
   const ha=load('hadj'); if(ha!==null) $('hadj').value=ha;
   const hw=load('hawl'); if(hw) $('hawlStart').value=hw;
   const savedMode=load('nisabMode'), savedStd=load('nisabStd');
