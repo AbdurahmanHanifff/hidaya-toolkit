@@ -1,6 +1,6 @@
 # Hidaya Toolkit
 
-Zakat, Safar (travel status), Qibla, prayer times, Hijri calendar, Zakat al-Fitr, make-up tracker and tasbih. One page, no accounts, no build step.
+A daily prayer screen, prayer times, Qibla, Zakat, Safar (travel status), Hijri calendar and a make-up tracker. One page, no accounts, no build step.
 
 ## Run
     npm start

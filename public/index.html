@@ -80,18 +80,92 @@
   .gear{display:block;margin:0 0 12px auto;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.85rem;cursor:pointer}
   .step{width:40px;height:38px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:1.1rem;cursor:pointer}
   .count{display:inline-block;min-width:56px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
-  .tap{display:block;width:min(220px,65vw);aspect-ratio:1;border-radius:50%;margin:12px auto;border:6px solid var(--accent);background:var(--card);color:var(--accent);font-family:var(--display);font-size:3rem;cursor:pointer;touch-action:manipulation;user-select:none}
-  .arabic{font-family:var(--display);font-size:1.6rem;line-height:1.9}
   footer{text-align:center;color:var(--muted);font-size:.76rem;margin-top:18px}
   @media (prefers-reduced-motion: no-preference){ #arrow{transition:transform .25s ease} }
+  .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+  .top .gear{margin:0;flex:none}
+  .chip{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--accent-soft);color:var(--ink);font:inherit;font-size:.82rem;cursor:pointer}
+  .overlay{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+  .sheet{background:var(--bg);width:100%;max-width:680px;max-height:90%;overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:0 14px calc(16px + env(safe-area-inset-bottom,0px))}
+  .sheethead{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 2px 10px;font-size:1.1rem}
+  .sheethead .gear{margin:0}
+  .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow:visible}
+  .tabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 2px;border-radius:14px;font-size:.78rem}
+  .tabs svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .hero{position:relative;overflow:hidden;border-radius:20px;padding:16px;margin-bottom:12px;text-align:center;color:#fff;background:linear-gradient(135deg,#0b4f3b,#13815f)}
+  .hero[data-sky="dawn"]{background:linear-gradient(135deg,#2b2d6e,#b05a62)}
+  .hero[data-sky="day"]{background:linear-gradient(135deg,#075e75,#13815f)}
+  .hero[data-sky="dusk"]{background:linear-gradient(135deg,#4a2a63,#a8530a)}
+  .hero[data-sky="night"]{background:linear-gradient(135deg,#0a1230,#233a66)}
+  .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 82% 16%,#fff,transparent),radial-gradient(1.5px 1.5px at 91% 58%,#fff,transparent),radial-gradient(1px 1px at 7% 71%,#fff,transparent),radial-gradient(1px 1px at 73% 83%,#fff,transparent),radial-gradient(1px 1px at 24% 90%,#fff,transparent);opacity:.7}
+  .hero>*{position:relative}
+  .herodate{font-size:.9rem;opacity:.95}
+  .ringwrap{position:relative;width:min(230px,66vw);aspect-ratio:1;margin:10px auto}
+  .ringwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+  .ringwrap circle{fill:none;stroke-width:7}
+  .track{stroke:rgba(255,255,255,.2)}
+  .prog{stroke:#ffe3a3;stroke-linecap:round;stroke-dasharray:326.73;stroke-dashoffset:326.73}
+  .ringtext{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .rname{font-family:var(--display);font-size:1.35rem}
+  .rtime{font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}
+  .rsub{font-size:.82rem;opacity:.9}
+  .herobtn{background:#fff;border-color:#fff;color:#0b4f3b;margin:0}
+  .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .duo .card{text-align:center}
+  .mid{font-family:var(--display);font-size:1.4rem;font-weight:700;color:var(--accent)}
+  .checks{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .checks button{padding:10px 0;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:.75rem;cursor:pointer}
+  .checks button b{display:block;font-size:1.2rem;line-height:1.3}
+  .checks button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:12px;text-align:center;font-size:.72rem;color:var(--muted)}
+  .bar{height:34px;border-radius:6px;background:var(--line);display:flex;align-items:flex-end;overflow:hidden;margin-bottom:3px}
+  .bar i{display:block;width:100%;background:var(--accent)}
+  button{-webkit-tap-highlight-color:transparent}
+  @media (prefers-reduced-motion: no-preference){
+    .tab.active{animation:rise .4s ease both}
+    .tab.active>*{animation:rise .5s ease both}
+    .tab.active>*:nth-child(2){animation-delay:.06s}
+    .tab.active>*:nth-child(3){animation-delay:.12s}
+    .tab.active>*:nth-child(n+4){animation-delay:.18s}
+    .overlay:not([hidden]){animation:fade .25s ease both}
+    .overlay:not([hidden]) .sheet{animation:up .35s cubic-bezier(.2,.8,.2,1) both}
+    .hero{background-size:180% 180%;transition:background .8s}
+    .hero::before{animation:twinkle 3.5s ease-in-out infinite alternate}
+    .prog{transition:stroke-dashoffset .9s ease}
+    .bar i{transition:height .5s ease}
+    .tabs button,.btn,.step,.checks button,.gear,.chip{transition:transform .12s ease,background-color .25s,color .25s}
+    .tabs button:active,.btn:active,.step:active,.checks button:active,.gear:active,.chip:active{transform:scale(.93)}
+    .checks button[aria-pressed="true"] b{animation:pop .35s ease}
+    @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    @keyframes fade{from{opacity:0}to{opacity:1}}
+    @keyframes up{from{transform:translateY(100%)}to{transform:none}}
+    @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
+    @keyframes twinkle{from{opacity:.2}to{opacity:.9}}
+  }
 </style>
 
 <div class="wrap">
   <h1>Hidaya Toolkit</h1>
-  <div class="sub">Zakat, travel, Qibla, prayer times, Hijri calendar, Zakat al-Fitr, make-up tracker and tasbih.</div>
+  <div class="sub">Your daily Islamic companion</div>
 
-  <button class="gear" id="gear" onclick="toggleSettings()" aria-expanded="false" aria-controls="settings">&#9881; Settings</button>
-  <div class="card" id="settings" hidden>
+  <div class="top">
+    <button class="chip" id="locChip" onclick="openSettings()"></button>
+    <button class="gear" id="gear" onclick="toggleSettings()" aria-expanded="false" aria-controls="settings">&#9881; Settings</button>
+  </div>
+  <div class="overlay" id="settings" hidden onclick="if(event.target===this) closeSettings()">
+    <div class="sheet" role="dialog" aria-modal="true" aria-label="Settings">
+      <div class="sheethead"><strong>Settings</strong><button class="gear" id="closeBtn" onclick="closeSettings()">Done</button></div>
+  <div class="card">
+    <h2>My location</h2>
+    <button class="btn" onclick="useGPS()">Use my GPS</button>
+    <div class="row"><label for="citySearch">Or pick a city</label><input type="text" id="citySearch" list="cityList" placeholder="e.g. Georgetown" autocomplete="off" oninput="onCityPick('cur')"></div>
+    <datalist id="cityList"></datalist>
+    <div class="row"><label for="lat">Latitude</label><input type="number" id="lat" step="any" placeholder="6.8013" oninput="onLocInput()"></div>
+    <div class="row"><label for="lng">Longitude</label><input type="number" id="lng" step="any" placeholder="-58.1551" oninput="onLocInput()"></div>
+    <div class="row"><label for="tz">Time zone of this location</label><select id="tz" onchange="onTzChange()"></select></div>
+    <p class="hint" id="locStatus">Used by Safar, Qibla and Prayer Times. If GPS is blocked, pick a city or type coordinates.</p>
+  </div>
+      <div class="card">
     <h2>Madhab</h2>
     <select id="madhab" onchange="onMadhabChange(true)" aria-label="Madhab">
       <option value="hanafi">Hanafi</option>
@@ -108,31 +182,36 @@
         <button id="btnSilver" class="active" onclick="setNisab('silver')">Silver Nisab</button>
         <button id="btnGold" onclick="setNisab('gold')">Gold Nisab</button>
       </div>
-  </div>
-
-  <div class="card">
-    <h2>My location</h2>
-    <button class="btn" onclick="useGPS()">Use my GPS</button>
-    <div class="row"><label for="citySearch">Or pick a city</label><input type="text" id="citySearch" list="cityList" placeholder="e.g. Georgetown" autocomplete="off" oninput="onCityPick('cur')"></div>
-    <datalist id="cityList"></datalist>
-    <div class="row"><label for="lat">Latitude</label><input type="number" id="lat" step="any" placeholder="6.8013" oninput="onLocInput()"></div>
-    <div class="row"><label for="lng">Longitude</label><input type="number" id="lng" step="any" placeholder="-58.1551" oninput="onLocInput()"></div>
-    <div class="row"><label for="tz">Time zone of this location</label><select id="tz" onchange="onTzChange()"></select></div>
-    <p class="hint" id="locStatus">Used by Safar, Qibla and Prayer Times. If GPS is blocked, pick a city or type coordinates.</p>
+  
+      </div>
+      <div class="card"><h2>Appearance</h2><select id="theme" onchange="setTheme(this.value)" aria-label="Appearance"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+    </div>
   </div>
 
   <div class="tabs" id="tabs" role="tablist">
-    <button class="active" data-tab="zakat">Zakat</button>
-    <button data-tab="safar">Safar</button>
-    <button data-tab="qibla">Qibla</button>
-    <button data-tab="prayer">Prayer times</button>
-    <button data-tab="hijri">Hijri</button>
-    <button data-tab="fitr">Zakat al-Fitr</button>
-    <button data-tab="qada">Make-up tracker</button>
-    <button data-tab="tasbih">Tasbih</button>
+    <button class="active" data-tab="today"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg><span>Today</span></button>
+    <button data-tab="prayer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg><span>Prayers</span></button>
+    <button data-tab="qibla"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg><span>Qibla</span></button>
+    <button data-tab="zakat"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Zakat</span></button>
+    <button data-tab="safar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>Safar</span></button>
+    <button data-tab="hijri"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Hijri</span></button>
+    <button data-tab="qada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg><span>Make-up</span></button>
   </div>
 
-  <div class="tab active" id="tab-zakat">
+  <div class="tab active" id="tab-today">
+    <div class="hero" id="hero">
+      <div class="herodate" id="heroHijri"></div>
+      <div class="ringwrap"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="ring" cx="60" cy="60" r="52"/></svg>
+        <div class="ringtext"><div class="rname" id="heroName">Welcome</div><div class="rtime" id="heroLeft">--</div><div class="rsub" id="heroAt"></div></div></div>
+      <button class="btn herobtn" id="heroSet" onclick="openSettings()">Set my location</button>
+    </div>
+    <div class="duo"><div class="card"><div class="label">Fajr (fast begins)</div><div class="mid" id="suhur">-</div></div><div class="card"><div class="label">Maghrib (break fast)</div><div class="mid" id="iftar">-</div></div></div>
+    <div class="card"><h2>My prayers today</h2><div class="checks" id="checks"></div><div class="week" id="week"></div><p class="hint" style="margin:8px 0 0">A private checklist, saved only on this device.</p></div>
+    <div class="card"><h2>Times to avoid voluntary prayer</h2><div id="avoid"></div><p class="hint" style="margin:8px 0 0">Minute ranges are approximate estimates. Schools differ on which prayers are allowed in these times. Source: <a href="https://sunnah.com/muslim:831" target="_blank" rel="noopener">Sahih Muslim 831</a> (paraphrased).</p></div>
+    <div class="card"><h2>Fasting today</h2><div id="todayFast"></div></div>
+  </div>
+
+  <div class="tab" id="tab-zakat">
     <div class="card">
       <h2>Country and metal prices</h2>
       <div class="row"><label for="countrySearch">Country</label><input type="text" id="countrySearch" list="countryList" placeholder="Type a country" autocomplete="off" oninput="onCountryPick()" style="width:220px"></div>
@@ -237,7 +316,7 @@
       <p class="hint" id="asrNote" style="margin-top:8px"></p>
     </div>
     <div class="result" id="countdownBox" hidden><div class="big" id="countdown"></div><div class="label" id="countdownLabel"></div></div>
-    <div class="card pt" id="ptimes"><p class="hint">Set your location above to see prayer times.</p></div>
+    <div class="card pt" id="ptimes"><p class="hint">Set your location in Settings to see prayer times.</p></div>
     <button class="btn alt" onclick="renderMonth()">Show next 30 days</button>
     <div class="card scroll" id="month" hidden></div>
     <p class="note">Times are calculated for your coordinates and the time zone chosen above. Mosques may add safety margins, so follow your local timetable when it differs. Where twilight is very long or never ends (high latitudes), Fajr and Isha are estimated by the angle-based rule and marked *.</p>
@@ -266,34 +345,10 @@
     <p class="note">Dates follow the Umm al-Qura calendar and can differ by a day from local moon sighting. Confirm Ramadan and both Eids with your local authority.</p>
   </div>
 
-  <div class="tab" id="tab-fitr">
-    <div class="card"><h2>Zakat al-Fitr</h2>
-      <div class="row"><label for="fPeople">People you are paying for</label><input type="number" id="fPeople" value="1" min="1" step="1" oninput="renderFitr()"></div>
-      <div class="row"><label for="fMode">Work it out by</label><select id="fMode" onchange="renderFitr()"><option value="food">Food (staple such as rice or dates)</option><option value="amount">Mosque's announced amount</option></select></div>
-      <div id="fFood">
-        <div class="row"><label for="fKg">Weight per person (about one sa')</label><select id="fKg" onchange="renderFitr()"><option value="3">3 kg</option><option value="2.5">2.5 kg</option></select></div>
-        <div class="row"><label for="fPrice">Price of the food per kg (optional)</label><input type="number" id="fPrice" min="0" step="0.01" oninput="renderFitr()"></div>
-      </div>
-      <div class="row" id="fAmtRow" hidden><label for="fAmt">Announced amount per person</label><input type="number" id="fAmt" min="0" step="0.01" oninput="renderFitr()"></div>
-    </div>
-    <div class="result"><div class="big" id="fTotal">-</div><div class="label" id="fDetail"></div></div>
-    <p class="note">Pay before the Eid prayer. A sa' is a measure of volume, so its weight depends on the food. Schools differ on whether money may be given, and Hanafi amounts can differ by food. Ask your mosque. Amounts use the currency chosen on the Zakat tab.</p>
-    <div class="card src"><h2>Sources</h2><ul><li>One sa' of dates or barley, before the Eid prayer: <a href="https://sunnah.com/bukhari:1503" target="_blank" rel="noopener">Sahih al-Bukhari 1503</a></li><li>Its purpose and timing: <a href="https://sunnah.com/abudawud:1609" target="_blank" rel="noopener">Sunan Abi Dawud 1609</a> (Hasan)</li></ul></div>
-  </div>
-
   <div class="tab" id="tab-qada">
     <div class="card"><h2>Prayers and fasts to make up</h2><p class="hint">Tap + to add what you owe and &minus; each time you make one up. Saved only on this device; uninstalling the app or clearing its data erases it.</p><div id="qadaRows"></div></div>
     <p class="note">Prayers missed during menstruation are not made up, but missed fasts are. For prayers left deliberately, scholars differ, so ask a scholar. Fasting rules for illness, pregnancy and long-term inability vary too.</p>
     <div class="card src"><h2>Sources</h2><ul><li>Praying a forgotten prayer when remembered: <a href="https://sunnah.com/bukhari:597" target="_blank" rel="noopener">Sahih al-Bukhari 597</a></li><li>Making up fasts but not prayers after menstruation: <a href="https://sunnah.com/muslim:335c" target="_blank" rel="noopener">Sahih Muslim 335c</a></li></ul></div>
-  </div>
-
-  <div class="tab" id="tab-tasbih">
-    <div class="card"><select id="tMode" onchange="resetTasbih()" aria-label="Tasbih type"><option value="salah">After prayer (33, 33, 33, then 1)</option><option value="hamd">SubhanAllahi wa bihamdih (100)</option><option value="free">Free counter</option></select></div>
-    <div class="result"><div class="arabic" id="tArabic" lang="ar" dir="rtl"></div><div class="label" id="tText"></div>
-      <button class="tap" id="tBtn" onclick="tapTasbih()" aria-label="Count">0</button>
-      <div class="label" id="tStatus" aria-live="polite"></div></div>
-    <button class="btn alt" onclick="resetTasbih()">Start again</button>
-    <div class="card src"><h2>Sources</h2><ul><li>After-prayer count: <a href="https://sunnah.com/muslim:597a" target="_blank" rel="noopener">Sahih Muslim 597a</a></li><li>SubhanAllahi wa bihamdih, 100 times in a day: <a href="https://sunnah.com/bukhari:6405" target="_blank" rel="noopener">Sahih al-Bukhari 6405</a></li></ul></div>
   </div>
 
   <footer>General guidance only, not a fatwa. For a ruling on your situation, ask a qualified scholar.</footer>
@@ -337,7 +392,6 @@ function setNisab(mode){
   $('btnGold').classList.toggle('active', mode==='gold');
   calc();
 }
-function toggleSettings(){ const s=$('settings'); s.hidden=!s.hidden; $('gear').setAttribute('aria-expanded', String(!s.hidden)); }
 function onStdChange(){ store('nisabStd',$('nisabStd').value); calc(); }
 function onMadhabChange(byUser){
   const m = $('madhab').value;
@@ -390,6 +444,7 @@ function onCityPick(which){
     cur = {lat:m[1], lng:m[2]};
     setTz(CITY_TZ[m[0]]||deviceTz);
     $('lat').value = m[1]; $('lng').value = m[2];
+    store('place', m[0]);
     $('locStatus').textContent = 'Location set to '+m[0]+'. Use GPS or exact coordinates for more precision.';
     store('cur', cur);
   } else {
@@ -405,6 +460,7 @@ let cur = {lat:NaN,lng:NaN}, home = {lat:NaN,lng:NaN};
 const validLoc = p => isFinite(p.lat)&&isFinite(p.lng)&&Math.abs(p.lat)<=90&&Math.abs(p.lng)<=180;
 function onLocInput(){
   cur = {lat:parseFloat($('lat').value), lng:parseFloat($('lng').value)};
+  store('place','Custom location');
   $('locStatus').textContent='Check that the time zone above matches these coordinates.';
   if(validLoc(cur)) store('cur', cur);
   refreshAll();
@@ -416,7 +472,7 @@ function useGPS(){
   try{
     navigator.geolocation.getCurrentPosition(p=>{
       cur = {lat:p.coords.latitude, lng:p.coords.longitude};
-      setTz(deviceTz);
+      setTz(deviceTz); store('place','My GPS location');
       $('lat').value = cur.lat.toFixed(5); $('lng').value = cur.lng.toFixed(5);
       st.textContent = 'Location set (accuracy about '+Math.round(p.coords.accuracy)+' m).';
       store('cur', cur); refreshAll();
@@ -531,50 +587,86 @@ function renderHawl(){
   }catch(e){ out.textContent='This browser cannot calculate Hijri dates.'; }
 }
 
-/* Zakat al-Fitr */
-function renderFitr(){
-  const people=Math.max(0,Math.floor(num('fPeople'))), food=$('fMode').value==='food';
-  $('fFood').hidden=!food; $('fAmtRow').hidden=food;
-  if(!people){ $('fTotal').textContent='-'; $('fDetail').textContent='Enter the number of people.'; return; }
-  if(food){
-    const kg=people*parseFloat($('fKg').value), price=num('fPrice');
-    $('fTotal').textContent=kg.toLocaleString()+' kg';
-    $('fDetail').textContent='of staple food'+(price>0?' (costs about '+fmt(kg*price)+')':'');
-  } else {
-    const a=num('fAmt');
-    $('fTotal').textContent=a>0?fmt(a*people):'-';
-    $('fDetail').textContent=a>0?'total for '+people+(people===1?' person':' people'):'Enter the amount your mosque announced.';
-  }
-}
 /* Make-up tracker */
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 function drawQada(){ QADA.forEach(([k])=>{ $('q-'+k).textContent=qada[k]||0; }); }
 function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); drawQada(); }
-/* Tasbih */
-const TAHLIL=['لَا إِلَٰهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَىٰ كُلِّ شَيْءٍ قَدِيرٌ','La ilaha illa Allahu wahdahu la sharika lah, lahul-mulku wa lahul-hamd, wa huwa ala kulli shayin qadir',1];
-const SETS={salah:[['سُبْحَانَ اللَّهِ','SubhanAllah',33],['الْحَمْدُ لِلَّهِ','Alhamdulillah',33],['اللَّهُ أَكْبَرُ','Allahu akbar',33],TAHLIL], hamd:[['سُبْحَانَ اللَّهِ وَبِحَمْدِهِ','SubhanAllahi wa bihamdih',100]], free:[['','Count anything you like',Infinity]]};
-let tStep=0, tCount=0, tDone=false;
-function drawTasbih(){
-  const set=SETS[$('tMode').value], [ar,text,goal]=set[tStep];
-  $('tArabic').textContent=ar; $('tText').textContent=text; $('tBtn').textContent=tCount;
-  $('tStatus').textContent=tDone?'Complete. Tap Start again for a new round.':(goal===Infinity?'Tap the circle to count.':tCount+' of '+goal+(set.length>1?' · part '+(tStep+1)+' of '+set.length:''));
-}
-function resetTasbih(){ tStep=0; tCount=0; tDone=false; drawTasbih(); }
-function buzz(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms); }catch(e){} }
-function tapTasbih(){
-  if(tDone) return;
-  const set=SETS[$('tMode').value]; tCount++;
-  if(tCount>=set[tStep][2]){
-    buzz(200);
-    if(tStep<set.length-1){ tStep++; tCount=0; } else tDone=true;
-  } else buzz(15);
-  drawTasbih();
-}
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); drawTasbih(); renderFitr();
+  drawQada(); initTheme(); drawLog();
+}
+
+/* Settings menu */
+function openSettings(){ $('settings').hidden=false; $('gear').setAttribute('aria-expanded','true'); document.body.style.overflow='hidden'; $('closeBtn').focus({preventScroll:true}); }
+function closeSettings(){ $('settings').hidden=true; $('gear').setAttribute('aria-expanded','false'); document.body.style.overflow=''; $('gear').focus({preventScroll:true}); }
+function toggleSettings(){ if($('settings').hidden) openSettings(); else closeSettings(); }
+document.addEventListener('keydown',e=>{ if(e.key==='Escape' && !$('settings').hidden) closeSettings(); });
+let themeSet=false;
+function setTheme(v){
+  const r=document.documentElement;
+  if(v==='light'||v==='dark'){ r.setAttribute('data-theme',v); themeSet=true; }
+  else if(themeSet){ r.removeAttribute('data-theme'); themeSet=false; }
+  store('theme',v);
+}
+function initTheme(){ const v=load('theme'); if(v==='light'||v==='dark'){ $('theme').value=v; setTheme(v); } }
+/* Today screen */
+const dayKey = d => d.toISOString().slice(0,10);
+let prayLog={};
+function togglePray(k){
+  const key=dayKey(dayAt(0)), d=prayLog[key]||(prayLog[key]={});
+  d[k]=d[k]?0:1;
+  Object.keys(prayLog).sort().slice(0,-60).forEach(x=>delete prayLog[x]);
+  store('praylog',prayLog); drawLog();
+}
+let drawnDay='';
+function drawLog(){
+  const saved=load('praylog'); if(saved&&typeof saved==='object') prayLog=saved;
+  const key=dayKey(dayAt(0)), d=prayLog[key]||{};
+  if(!$('checks').children.length) $('checks').innerHTML=PRAYERS.map(([n,k])=>'<button id="c-'+k+'" onclick="togglePray(\''+k+'\')"><b></b>'+n+'</button>').join('');
+  PRAYERS.forEach(([,k])=>{ const b=$('c-'+k), on=!!d[k]; if(b.getAttribute('aria-pressed')!==String(on)){ b.setAttribute('aria-pressed',String(on)); b.firstChild.textContent=on?'\u2713':'\u25CB'; } });
+  let w='';
+  for(let i=-6;i<=0;i++){
+    const day=dayAt(i), x=prayLog[dayKey(day)]||{}, n=PRAYERS.filter(([,k])=>x[k]).length;
+    w+='<div aria-label="'+dayKey(day)+': '+n+' of 5"><div class="bar"><i style="height:'+(n*20)+'%"></i></div>'+day.toLocaleDateString(undefined,{timeZone:'UTC',weekday:'short'})+'</div>';
+  }
+  $('week').innerHTML=w; drawnDay=key;
+}
+const clock = s => { const h=Math.floor(s/3600), m=Math.floor(s%3600/60); return h+':'+String(m).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); };
+function setRing(f){ $('ring').style.strokeDashoffset=326.73*(1-Math.min(1,Math.max(0,f))); }
+function tick(){
+  if(dayKey(dayAt(0))!==drawnDay){ drawLog(); renderToday(); return; }
+  const ok=validLoc(cur);
+  $('heroSet').hidden=ok;
+  $('locChip').textContent = ok ? (load('place')||'My location') : 'Set location';
+  const p=zoneParts(new Date(),zone()), now=p.h+p.min/60+p.s/3600;
+  $('hero').dataset.sky = now<5||now>=20 ? 'night' : now<8 ? 'dawn' : now<17 ? 'day' : 'dusk';
+  const blank=()=>{ $('suhur').textContent=$('iftar').textContent='-'; $('avoid').innerHTML='<p class="hint">Set your location to see these.</p>'; setRing(0); };
+  if(!ok){ $('heroName').textContent='Welcome'; $('heroLeft').textContent='--'; $('heroAt').textContent='Choose where you are'; blank(); return; }
+  const t=timesFor(dayAt(0)).t;
+  $('suhur').textContent=hm(t.fajr); $('iftar').textContent=hm(t.maghrib);
+  const range=(n,a,b)=>'<div class="tot"><span>'+n+'</span><span>'+hm(a)+' to '+hm(b)+'</span></div>';
+  $('avoid').innerHTML = isFinite(t.sunrise)&&isFinite(t.maghrib) ? range('Sunrise',t.sunrise,t.sunrise+0.25)+range('Midday',t.dhuhr-11/60,t.dhuhr-1/60)+range('Sunset',t.maghrib-0.25,t.maghrib) : '<p class="hint">Not available here today.</p>';
+  /* previous and next prayer, including yesterday and tomorrow */
+  const list=[];
+  [-1,0,1].forEach(o=>{ const x=o===0?t:timesFor(dayAt(o)).t; PRAYERS.forEach(([n,k])=>{ if(isFinite(x[k])) list.push({n,at:x[k]+24*o}); }); });
+  list.sort((a,b)=>a.at-b.at);
+  const i=list.findIndex(x=>x.at>now);
+  if(i<1){ $('heroName').textContent='Prayer times'; $('heroLeft').textContent='--'; $('heroAt').textContent='Not available here today'; setRing(0); return; }
+  const next=list[i], prev=list[i-1];
+  $('heroName').textContent=next.n;
+  $('heroLeft').textContent=clock(Math.max(0,Math.round((next.at-now)*3600)));
+  $('heroAt').textContent='at '+hm(next.at);
+  setRing((now-prev.at)/(next.at-prev.at));
+}
+function renderToday(){
+  try{
+    const day=dayAt(0), x=hijriAdj(day);
+    $('heroHijri').textContent=x.d+' '+HM[x.m-1]+' '+x.y+' AH';
+    $('todayFast').innerHTML=hintHTML(hintsFor(x,day.getUTCDay()));
+  }catch(e){ $('todayFast').textContent='Hijri calendar unavailable.'; }
+  tick();
 }
 
 /* Safar */
@@ -614,7 +706,7 @@ function qibla(p){
   return fix(Math.atan2(y,x)*rd,360);
 }
 function renderQibla(){
-  if(!validLoc(cur)){ $('qiblaDeg').textContent='-'; $('qiblaDist').textContent='Set your location above.'; return; }
+  if(!validLoc(cur)){ $('qiblaDeg').textContent='-'; $('qiblaDist').textContent='Set your location in Settings.'; return; }
   qiblaBearing = qibla(cur);
   $('qiblaDeg').textContent = qiblaBearing.toFixed(1)+'°';
   $('qiblaDist').textContent = 'Distance to the Kaaba: '+Math.round(haversine(cur,KAABA)).toLocaleString()+' km';
@@ -739,7 +831,7 @@ function renderPrayer(){
   store('pmethod',$('pmethod').value);
   $('asrNote').textContent = 'Asr uses the '+(asrFactor()===2?'Hanafi (2x shadow)':'standard (1x shadow)')+' calculation for your madhab.';
   $('month').hidden=true;
-  if(!validLoc(cur)){ $('ptimes').innerHTML='<p class="hint">Set your location above to see prayer times.</p>'; $('countdownBox').hidden=true; return; }
+  if(!validLoc(cur)){ $('ptimes').innerHTML='<p class="hint">Set your location in Settings to see prayer times.</p>'; $('countdownBox').hidden=true; return; }
   const day=dayAt(0), {tz,t}=timesFor(day);
   const p=zoneParts(new Date(),zone()), nowH=p.h+p.min/60+p.s/3600;
   let nx=PRAYERS.find(([,k])=>isFinite(t[k]) && t[k]>nowH), left=null, nextKey=null;
@@ -813,7 +905,7 @@ function renderHijri(){
   }
 }
 
-function refreshAll(){ if($('fTotal')) renderFitr(); calc(); renderSafar(); renderQibla(); renderPrayer(); renderHijri(); }
+function refreshAll(){ renderToday(); drawLog(); calc(); renderSafar(); renderQibla(); renderPrayer(); renderHijri(); }
 function onTzChange(){ store('tz',zone()); refreshAll(); }
 function setTz(z){
   if(![...$('tz').options].some(o=>o.value===z)){ const o=document.createElement('option'); o.value=z; o.textContent=z.replace(/_/g,' '); $('tz').appendChild(o); }
@@ -838,6 +930,7 @@ function setTz(z){
   initExtras();
   renderHawl();
   setInterval(()=>{ if(!$('month').hidden) return; renderPrayer(); }, 30000);
+  setInterval(tick, 1000);
 })();
 </script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});</script>
