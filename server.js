@@ -10,6 +10,8 @@ const files = {
   '/quran.js': ['quran.js', 'text/javascript; charset=utf-8'],
   '/quran-font.woff2': ['quran-font.woff2', 'font/woff2'],
   '/quran-font-LICENSE.txt': ['quran-font-LICENSE.txt', 'text/plain; charset=utf-8'],
+  '/tajweed.js': ['tajweed.js', 'text/javascript; charset=utf-8'],
+  '/tajweed-LICENSE.txt': ['tajweed-LICENSE.txt', 'text/plain; charset=utf-8'],
   '/sw.js': ['sw.js', 'text/javascript; charset=utf-8'],
   '/icon-192.png': ['icon-192.png', 'image/png'],
   '/icon-512.png': ['icon-512.png', 'image/png'],

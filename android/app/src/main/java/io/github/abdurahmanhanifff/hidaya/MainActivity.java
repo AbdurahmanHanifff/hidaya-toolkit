@@ -20,6 +20,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.window.OnBackInvokedDispatcher;
 import android.widget.FrameLayout;
 import java.io.IOException;
 
@@ -62,6 +63,7 @@ public class MainActivity extends Activity {
                 String path = u.getPath();
                 String type;
                 if ("/index.html".equals(path)) type = "text/html";
+                else if ("/tajweed.js".equals(path)) type = "text/javascript";
                 else if ("/quran.js".equals(path)) type = "text/javascript";
                 else if ("/quran-font.woff2".equals(path)) type = "font/woff2";
                 else return null;
@@ -104,10 +106,35 @@ public class MainActivity extends Activity {
         // Only the bundled page loads in this WebView; other links open in the browser.
         web.addJavascriptInterface(new Bridge(), "HidayaApp");
 
+        web.getSettings().setMediaPlaybackRequiresUserGesture(false);
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
+
         web.loadUrl("https://" + HOST + "/index.html");
     }
 
+    /** The phone's Back button goes back one screen, and leaves the app from the main menu. */
+    private void handleBack() {
+        web.evaluateJavascript("window.appBack ? appBack() : false", result -> {
+            if (!"true".equals(result)) finish();
+        });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBack();
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public void share(String text) {
+            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
+            runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
+        }
+
         @JavascriptInterface
         public void schedule(String json) {
             Reminders.save(getApplicationContext(), json);

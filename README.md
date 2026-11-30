@@ -5,6 +5,8 @@ A daily prayer screen, prayer times, Qibla, Zakat, Safar (travel status), Hijri 
 ## Credits
 - Quran Arabic: QuranEnc.com Uthmani text, packaged by risan/quran-json (CC BY-SA 4.0). `public/quran.js` combines it with the translation and is shared under the same licence.
 - English: M. M. Pickthall (1930), via fawazahmed0/quran-api.
+- Tajweed-coloured text: Quran.com API data, packaged by react-native-quran-tajweed (MIT, see `public/tajweed-LICENSE.txt`).
+- Recitation audio: streamed from cdn.islamic.network (Islamic Network).
 - Quran font: Amiri Quran (SIL Open Font License, see `public/quran-font-LICENSE.txt`).
 
 ## Run
