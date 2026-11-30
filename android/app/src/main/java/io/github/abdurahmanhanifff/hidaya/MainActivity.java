@@ -2,6 +2,7 @@ package io.github.abdurahmanhanifff.hidaya;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -12,6 +13,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.GeolocationPermissions;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -58,9 +60,13 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
                 String path = u.getPath();
-                if (path == null || !path.equals("/index.html")) return null;
+                String type;
+                if ("/index.html".equals(path)) type = "text/html";
+                else if ("/quran.js".equals(path)) type = "text/javascript";
+                else if ("/quran-font.woff2".equals(path)) type = "font/woff2";
+                else return null;
                 try {
-                    return new WebResourceResponse("text/html", "utf-8", getAssets().open("index.html"));
+                    return new WebResourceResponse(type, "utf-8", getAssets().open(path.substring(1)));
                 } catch (IOException e) {
                     return null;
                 }
@@ -95,7 +101,29 @@ public class MainActivity extends Activity {
             }
         });
 
+        // Only the bundled page loads in this WebView; other links open in the browser.
+        web.addJavascriptInterface(new Bridge(), "HidayaApp");
+
         web.loadUrl("https://" + HOST + "/index.html");
+    }
+
+    private class Bridge {
+        @JavascriptInterface
+        public void schedule(String json) {
+            Reminders.save(getApplicationContext(), json);
+        }
+
+        @JavascriptInterface
+        public boolean canNotify() {
+            return getSystemService(NotificationManager.class).areNotificationsEnabled();
+        }
+
+        @JavascriptInterface
+        public void askPermission() {
+            if (Build.VERSION.SDK_INT >= 33) {
+                runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 2));
+            }
+        }
     }
 
     private boolean hasLocation() {
@@ -105,6 +133,9 @@ public class MainActivity extends Activity {
 
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+        if (code == 2) {
+            web.evaluateJavascript("lastSent=''; syncReminders();", null);
+        }
         if (code == 1 && geoCallback != null) {
             geoCallback.invoke(geoOrigin, hasLocation(), false);
             geoCallback = null;

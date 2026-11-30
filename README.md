@@ -2,6 +2,11 @@
 
 A daily prayer screen, prayer times, Qibla, Zakat, Safar (travel status), Hijri calendar and a make-up tracker. One page, no accounts, no build step.
 
+## Credits
+- Quran Arabic: QuranEnc.com Uthmani text, packaged by risan/quran-json (CC BY-SA 4.0). `public/quran.js` combines it with the translation and is shared under the same licence.
+- English: M. M. Pickthall (1930), via fawazahmed0/quran-api.
+- Quran font: Amiri Quran (SIL Open Font License, see `public/quran-font-LICENSE.txt`).
+
 ## Run
     npm start
 Then open http://localhost:3000.

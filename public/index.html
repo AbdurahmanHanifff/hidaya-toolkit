@@ -142,6 +142,17 @@
     @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.35)}100%{transform:scale(1)}}
     @keyframes twinkle{from{opacity:.2}to{opacity:.9}}
   }
+  @font-face{font-family:"QuranFont";src:url("quran-font.woff2") format("woff2");font-display:swap}
+  .meter{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:8px}
+  .meter i{display:block;height:100%;width:0;background:var(--accent)}
+  .slist button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+  .slist .sar{font-family:"QuranFont",var(--display);font-size:1.25rem}
+  .ayah{scroll-margin-top:10px}
+  .ayah .qar{font-family:"QuranFont",var(--display);direction:rtl;text-align:right;font-size:var(--qsize,30px);line-height:2.3;margin:0 0 8px}
+  .ayah .qen{margin:0 0 10px}
+  .ayah .btn{padding:5px 10px;font-size:.78rem;margin-bottom:0}
+  .basmala{font-family:"QuranFont",var(--display);text-align:center;font-size:var(--qsize,30px);margin:0 0 12px}
+  @media (prefers-reduced-motion: no-preference){ .meter i{transition:width .6s ease} }
 </style>
 
 <div class="wrap">
@@ -184,6 +195,9 @@
       </div>
   
       </div>
+      <div class="card" id="remindCard"><h2>Prayer reminders</h2>
+        <div class="row"><label for="remind">Notify me at prayer times</label><input type="checkbox" id="remind" onchange="setReminders(this.checked)"></div>
+        <p class="hint" id="remindStatus" style="margin:0"></p></div>
       <div class="card"><h2>Appearance</h2><select id="theme" onchange="setTheme(this.value)" aria-label="Appearance"><option value="auto">Match my device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
     </div>
   </div>
@@ -195,6 +209,7 @@
     <button data-tab="zakat"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Zakat</span></button>
     <button data-tab="safar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg><span>Safar</span></button>
     <button data-tab="hijri"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><span>Hijri</span></button>
+    <button data-tab="quran"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg><span>Quran</span></button>
     <button data-tab="qada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg><span>Make-up</span></button>
   </div>
 
@@ -330,6 +345,7 @@
       <div class="label" id="gregToday"></div>
       <div id="ramadanCount" style="margin-top:10px"></div>
     </div>
+    <div class="card"><h2>Coming up</h2><div id="events"></div><p class="hint" style="margin:8px 0 0">Calculated dates. Moon sighting may move them.</p></div>
     <div class="card"><h2>Moon sighting adjustment</h2>
       <div class="row"><label for="hadj">Shift the Hijri date to match your community</label><select id="hadj" onchange="onHadj()"><option value="-2">2 days earlier</option><option value="-1">1 day earlier</option><option value="0" selected>No change</option><option value="1">1 day later</option><option value="2">2 days later</option></select></div></div>
     <div class="card"><h2>Fasting today</h2><div id="fastingHints"></div></div>
@@ -345,6 +361,27 @@
       <li>Silver threshold of five awaq: <a href="https://sunnah.com/bukhari:1447" target="_blank" rel="noopener">Sahih al-Bukhari 1447</a></li>
     </ul><p class="hint" style="margin:0">The summaries in this app are paraphrases. Gram weights, travel distances and calculation methods are scholarly conversions and conventions, not hadith wording.</p></div>
     <p class="note">Dates follow the Umm al-Qura calendar and can differ by a day from local moon sighting. Confirm Ramadan and both Eids with your local authority.</p>
+  </div>
+
+  <div class="tab" id="tab-quran">
+    <div id="qHome">
+      <button class="btn" id="qResume" onclick="resumeQuran()" hidden></button>
+      <div class="card"><h2>Finish the Quran</h2>
+        <div class="meter"><i id="qMeter"></i></div><p class="hint" id="qProgress"></p>
+        <div class="row"><label for="qDays">Days left in my plan</label><input type="number" id="qDays" min="1" value="30" oninput="saveDays()"></div>
+        <button class="btn alt" onclick="resetKhatm()">Reset progress</button></div>
+      <div class="card" id="qMarksCard" hidden><h2>Bookmarks</h2><div class="slist" id="qMarks"></div></div>
+      <div class="card"><h2>Surahs</h2><input type="text" id="qSearch" placeholder="Search by name or number" aria-label="Search surahs" oninput="drawSurahs()" style="width:100%;margin-bottom:10px"><div class="slist" id="qList"><p class="hint">Loading...</p></div></div>
+    </div>
+    <div id="qRead" hidden>
+      <button class="btn alt" onclick="showQuranHome()">&#8592; All surahs</button>
+      <div class="card"><h2 id="qTitle"></h2>
+        <div class="row"><label for="qSize">Arabic text size</label><input type="range" id="qSize" min="22" max="44" value="30" oninput="setQSize(this.value)"></div>
+        <div class="row"><label for="qTrans">Show English meaning</label><input type="checkbox" id="qTrans" checked onchange="setQTrans(this.checked)"></div></div>
+      <div id="qVerses"></div>
+      <button class="btn" id="qNext" onclick="openSurah(openN+1)">Next surah &#8594;</button>
+    </div>
+    <p class="note">Arabic: Uthmani text from <a href="https://quranenc.com/en/home" target="_blank" rel="noopener">QuranEnc.com</a>, packaged by <a href="https://github.com/risan/quran-json" target="_blank" rel="noopener">quran-json</a> (CC BY-SA 4.0). English: M. M. Pickthall (1930), a translation of the meaning, via <a href="https://github.com/fawazahmed0/quran-api" target="_blank" rel="noopener">quran-api</a>. Compare with a printed mushaf, and report any difference.</p>
   </div>
 
   <div class="tab" id="tab-qada">
@@ -372,6 +409,7 @@ document.querySelectorAll('#tabs button').forEach(b=>{
   b.addEventListener('click',()=>{
     document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
     document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab));
+    if(b.dataset.tab==='quran') showQuran();
     refreshAll();
   });
 });
@@ -597,7 +635,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); drawLog();
+  drawQada(); initTheme(); initQuran(); drawLog();
 }
 
 /* Settings menu */
@@ -669,6 +707,114 @@ function renderToday(){
     $('todayFast').innerHTML=hintHTML(hintsFor(x,day.getUTCDay()));
   }catch(e){ $('todayFast').textContent='Hijri calendar unavailable.'; }
   tick();
+}
+
+/* Quran reader */
+let quranLoading=null, openN=1;
+function loadQuran(){
+  if(window.QURAN) return Promise.resolve();
+  if(!quranLoading) quranLoading=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src='quran.js'; s.onload=ok; s.onerror=()=>{ quranLoading=null; s.remove(); no(); }; document.head.appendChild(s); });
+  return quranLoading;
+}
+function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
+const getMarks = () => { const m=load('qmarks'); return Array.isArray(m)?m:[]; };
+function showQuran(){
+  loadQuran().then(()=>{ drawSurahs(); drawQuranHome(); }).catch(()=>{ $('qList').textContent='Could not load the Quran text. Check your connection and open this tab again.'; });
+}
+function listButton(left,right,fn,cls){ const b=el('button'); b.append(el('span','',left), el('span',cls||'hint',right)); b.onclick=fn; return b; }
+const plain = s => s.toLowerCase().replace(/[^a-z0-9]/g,'');
+function drawSurahs(){
+  if(!window.QURAN) return;
+  const q=plain($('qSearch').value);
+  $('qList').replaceChildren(...QURAN.filter(s=>!q||plain(s.en).includes(q)||String(s.n)===q).map(s=>listButton(s.n+'. '+s.en+' ('+s.v.length+')', s.ar, ()=>openSurah(s.n),'sar')));
+}
+const verseIndex = (n,a) => QURAN.slice(0,n-1).reduce((t,s)=>t+s.v.length,0)+a;
+function drawQuranHome(){
+  if(!window.QURAN) return;
+  const last=load('qlast'), r=$('qResume');
+  r.hidden=!(last&&QURAN[last.n-1]);
+  if(!r.hidden) r.textContent='Continue: '+QURAN[last.n-1].en+' '+last.n+':'+last.a;
+  const marks=getMarks().filter(m=>QURAN[m.n-1]);
+  $('qMarksCard').hidden=!marks.length;
+  $('qMarks').replaceChildren(...marks.map(m=>listButton(QURAN[m.n-1].en, m.n+':'+m.a, ()=>openSurah(m.n,m.a))));
+  const done=Math.min(6236,Math.max(0,parseInt(load('qdone'),10)||0)), days=Math.max(1,Math.floor(num('qDays'))||1);
+  $('qMeter').style.width=(done/6236*100)+'%';
+  $('qProgress').textContent = done>=6236 ? 'You have reached the end of the Quran.' : done+' of 6236 verses. About '+Math.ceil((6236-done)/days)+' verses a day to finish in '+days+(days===1?' day.':' days.')+' Tap "Read up to here" under a verse to update this.';
+}
+function saveDays(){ store('qdays',$('qDays').value); drawQuranHome(); }
+let resetArmed=0;
+function resetKhatm(){
+  const now=Date.now();
+  if(now-resetArmed>4000){ resetArmed=now; $('qProgress').textContent='Tap Reset progress again to confirm.'; return; }
+  resetArmed=0; store('qdone',0); drawQuranHome();
+}
+function showQuranHome(){ $('qRead').hidden=true; $('qHome').hidden=false; drawQuranHome(); }
+function openSurah(n,a){
+  const s=QURAN[n-1]; if(!s) return;
+  openN=n; $('qHome').hidden=true; $('qRead').hidden=false;
+  $('qTitle').textContent=s.n+'. '+s.en;
+  $('qNext').hidden=n>=114;
+  const box=$('qVerses'), marks=getMarks();
+  box.replaceChildren();
+  const bas=QURAN[0].v[0][0];
+  if(n!==1&&n!==9&&!s.v[0][0].startsWith(bas)) box.append(el('div','basmala',bas));
+  s.v.forEach((v,i)=>{
+    const k=i+1, card=el('div','card ayah'); card.id='ay-'+k;
+    const q=el('p','qar',v[0]+' \u06DD'+k.toLocaleString('ar-EG')); q.lang='ar';
+    const en=el('p','qen',k+'. '+v[1]); en.hidden=!$('qTrans').checked;
+    const has=()=>getMarks().some(m=>m.n===n&&m.a===k);
+    const mark=el('button','btn alt',marks.some(m=>m.n===n&&m.a===k)?'\u2605 Bookmarked':'\u2606 Bookmark');
+    mark.onclick=()=>{ const had=has(), list=getMarks().filter(m=>!(m.n===n&&m.a===k)); if(!had) list.unshift({n,a:k}); store('qmarks',list); store('qlast',{n,a:k}); mark.textContent=had?'\u2606 Bookmark':'\u2605 Bookmarked'; };
+    const read=el('button','btn alt','Read up to here');
+    read.onclick=()=>{ store('qdone',verseIndex(n,k)); store('qlast',{n,a:k}); read.textContent='\u2713 Saved'; };
+    card.append(q,en,mark,read); box.append(card);
+  });
+  if(!a) store('qlast',{n,a:1});
+  const target = a ? $('ay-'+a) : $('qRead');
+  if(target) target.scrollIntoView({block:'start'});
+}
+function resumeQuran(){ const l=load('qlast'); if(l) openSurah(l.n,l.a); }
+function setQSize(v){ $('qRead').style.setProperty('--qsize',v+'px'); store('qsize',v); }
+function setQTrans(on){ store('qtrans',on); document.querySelectorAll('.qen').forEach(e=>e.hidden=!on); }
+/* Upcoming Islamic dates */
+const EVENTS=[[9,1,'Ramadan begins'],[10,1,'Eid al-Fitr'],[12,9,'Day of Arafah'],[12,10,'Eid al-Adha'],[1,1,'Islamic New Year'],[1,10,'Ashura']];
+function renderEvents(){
+  try{
+    const left=EVENTS.slice(), found=[];
+    for(let i=0;i<=400&&left.length;i++){
+      const day=dayAt(i), x=hijriAdj(day), at=left.findIndex(e=>e[0]===x.m&&e[1]===x.d);
+      if(at>=0){ found.push({name:left[at][2],i,day}); left.splice(at,1); }
+    }
+    $('events').innerHTML=found.map(f=>'<div class="tot"><span>'+f.name+'<br><span class="label">'+f.day.toLocaleDateString(undefined,{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})+'</span></span><span>'+(f.i===0?'Today':f.i===1?'Tomorrow':f.i+' days')+'</span></div>').join('');
+  }catch(e){ $('events').textContent='Hijri calendar unavailable.'; }
+}
+/* Prayer reminders (Android app only; the app provides HidayaApp) */
+function reminderList(){
+  const out=[], now=Date.now();
+  for(let i=0;i<14;i++){
+    const day=dayAt(i), {tz,t}=timesFor(day), base=Date.UTC(day.getUTCFullYear(),day.getUTCMonth(),day.getUTCDate());
+    PRAYERS.forEach(([n,k])=>{ if(isFinite(t[k])){ const at=base+Math.round((t[k]-tz)*60)*60000; if(at>now) out.push({at,name:n,time:hm(t[k])}); } });
+  }
+  return out.sort((a,b)=>a.at-b.at);
+}
+let lastSent='';
+function syncReminders(){
+  if(!window.HidayaApp) return;
+  const on=load('remind')===true;
+  const json=JSON.stringify(on&&validLoc(cur)?reminderList():[]);
+  if(json!==lastSent){ lastSent=json; HidayaApp.schedule(json); }
+  $('remindStatus').textContent = !on ? 'Off.' : !validLoc(cur) ? 'Set your location to start reminders.' : !HidayaApp.canNotify() ? 'Allow notifications for Hidaya Toolkit in your phone settings.' : 'On for the next 14 days. Open the app at least every two weeks to renew. Battery saving can delay reminders. The sound is your phone\'s notification sound, not the adhan.';
+}
+function setReminders(on){ store('remind',on); if(on&&window.HidayaApp) HidayaApp.askPermission(); lastSent=''; syncReminders(); }
+function initReminders(){
+  if(!window.HidayaApp){ $('remind').disabled=true; $('remindStatus').textContent='Available in the Android app.'; return; }
+  $('remind').checked=load('remind')===true; syncReminders();
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncReminders(); });
+}
+function initQuran(){
+  const d=load('qdays'); if(d) $('qDays').value=d;
+  const z=load('qsize'); if(z){ $('qSize').value=z; setQSize(z); }
+  if(load('qtrans')===false) $('qTrans').checked=false;
 }
 
 /* Safar */
@@ -860,7 +1006,7 @@ function timesFor(day){
 }
 const PRAYERS=[['Fajr','fajr'],['Dhuhr','dhuhr'],['Asr','asr'],['Maghrib','maghrib'],['Isha','isha']];
 function renderPrayer(){
-  store('pmethod2',$('pmethod').value);
+  store('pmethod2',$('pmethod').value); syncReminders();
   $('asrNote').textContent = 'Asr uses the '+(asrFactor()===2?'Hanafi (2x shadow)':'standard (1x shadow)')+' calculation for your madhab.';
   $('month').hidden=true;
   if(!validLoc(cur)){ $('ptimes').innerHTML='<p class="hint">Set your location in Settings to see prayer times.</p>'; $('countdownBox').hidden=true; return; }
@@ -937,7 +1083,7 @@ function renderHijri(){
   }
 }
 
-function refreshAll(){ renderToday(); drawLog(); calc(); renderSafar(); renderQibla(); renderPrayer(); renderHijri(); }
+function refreshAll(){ renderEvents(); syncReminders(); renderToday(); drawLog(); calc(); renderSafar(); renderQibla(); renderPrayer(); renderHijri(); }
 function onTzChange(){ store('tz',zone()); refreshAll(); }
 function setTz(z){
   if(![...$('tz').options].some(o=>o.value===z)){ const o=document.createElement('option'); o.value=z; o.textContent=z.replace(/_/g,' '); $('tz').appendChild(o); }
@@ -963,6 +1109,7 @@ function setTz(z){
   renderHawl();
   setInterval(()=>{ if(!$('month').hidden) return; renderPrayer(); }, 30000);
   setInterval(tick, 1000);
+  initReminders();
 })();
 </script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});</script>
