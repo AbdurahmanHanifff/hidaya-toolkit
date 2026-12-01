@@ -1836,6 +1836,7 @@ function openBook(k,num){
     const opt=(v,t)=>{ const o=el('option','',t); o.value=v; return o; };
     $('bkSection').append(opt('','All chapters'),...[...used].sort((a,b)=>a-b).map(s=>opt(s,d.sections[s]||'Chapter not listed in the data')));
     $('bkAbout').textContent = k==='bukhari'||k==='muslim' ? d.rows.length+' entries.'+(k==='muslim'?' The book\'s introduction is left out.':'') : 'Showing '+d.rows.length+' of '+d.total+'. The rest are left out because a listed grader did not call them Sahih or Hasan, or no grade was given.';
+    const damaged=d.rows.filter(r=>!r[2]).length; if(damaged) $('bkAbout').textContent+=' '+damaged+' have damaged text in the source data and show a link instead.';
     drawBook();
   }).catch(()=>{ if(ticket===bTicket) $('bkStatus').textContent='Could not open this book. Connect to the internet and try again.'; });
 }
@@ -1860,13 +1861,13 @@ function drawBook(){
 function bookCard(r,read){
   const [n,sec,text,grades]=r, d=window['HB_'+bookKey], k=bookKey, card=el('div','card bcard'); card.dataset.n=n;
   card.append(el('strong','',d.name+' '+n), el('span','tags', grades ? grades : 'In '+d.name));
-  const a=el('p','harabic',text); a.lang='ar'; a.dir='rtl'; card.append(a);
+  const a=el('p',text?'harabic':'no',text||'The text of this hadith is damaged in the data source, so it is not shown here. Use the English button to read it on Sunnah.com.'); if(text){ a.lang='ar'; a.dir='rtl'; } card.append(a);
   const isMark=()=>hbMarks().some(m=>m.k===k&&m.n===n);
   const mark=button('act',isMark()?'\u2605 Saved':'\u2606 Bookmark',()=>{ const had=isMark(), l=hbMarks().filter(m=>!(m.k===k&&m.n===n)); if(!had) l.unshift({k,n}); store('hbmarks',l); mark.textContent=had?'\u2606 Bookmark':'\u2605 Saved'; });
   const done=button('act',read.has(n)?'\u2713 Read':'Mark as read',()=>{ const all=readSet(), s=new Set(all[k]||[]); if(s.has(n)) s.delete(n); else s.add(n); all[k]=[...s]; store('hbread',all); done.textContent=s.has(n)?'\u2713 Read':'Mark as read'; });
   const en=button('act','English \u2197',()=>openExternal(sunnahLink(k,r)));
   const sh=button('act','\u2197 Share',()=>shareText(text+'\n\n'+d.name+' '+n+(grades?'\nGrades: '+grades:'')+'\n'+sunnahLink(k,r),sh));
-  const bar=el('div','vbar'); bar.append(en,mark,done,sh); card.append(bar);
+  const bar=el('div','vbar'); bar.append(en,mark,done); if(text) bar.append(sh); card.append(bar);
   return card;
 }
 function moreBook(){ bShown+=20; drawBook(); }
