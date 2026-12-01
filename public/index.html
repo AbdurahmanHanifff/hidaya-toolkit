@@ -295,6 +295,14 @@
   .popular .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow);transition:transform .14s,background .2s}
   .popular .chip:active{transform:scale(.96)}
   .popular .chip small{color:var(--muted);margin-inline-start:6px}
+  #tab-mushaf.hub>:not(#mStart){display:none!important}
+  #tab-mushaf:not(.hub) #mStart{display:none}
+  .popular.wrap{flex-wrap:wrap;overflow:visible;margin-bottom:12px}
+  .recent{display:flex;flex-direction:column;gap:8px}
+  .recent button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;transition:transform .14s,background .2s}
+  .recent button:active{transform:scale(.98)}
+  .recent small{color:var(--muted);display:block}
+  .recent .ar{font-family:"QuranFont",var(--display);font-size:1.15rem}
   #mScroll{display:flex;flex-direction:column;gap:18px}
   #mScroll .sheetpage{min-height:0}
   #tab-mushaf.scrollmode #mBook,#tab-mushaf.scrollmode .mnav .btn{display:none}
@@ -656,8 +664,12 @@
     <p class="note">These are map search results, not checked by this app. Confirm halal status and prayer times with the business or mosque.</p>
   </div>
 
-  <div class="tab" id="tab-mushaf">
-    <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" id="mModeBtn" onclick="setMMode(!scrollMode)">Book view</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
+  <div class="tab hub" id="tab-mushaf">
+    <div id="mStart">
+      <div class="card"><h2>Where you left off</h2><p class="hint" id="mRecentNone">Nothing yet. Pick a surah below to start, and your last 10 places will appear here.</p><div class="recent" id="mRecent"></div></div>
+      <div class="card"><h2>Recommended surahs</h2><div class="popular wrap" id="mPop2" aria-label="Recommended surahs"></div><button class="btn alt" onclick="openReader(1)">Start from the first page</button></div>
+    </div>
+    <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" onclick="showHub()">&#9776; Recent &amp; surahs</button><button class="act" id="mModeBtn" onclick="setMMode(!scrollMode)">Book view</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
     <button class="act" id="exitFull" onclick="setFull(false)" hidden>Exit full screen</button>
     <div class="popular" id="mPop" aria-label="Popular surahs"></div>
     <div class="book" id="mBook" dir="rtl"><div class="sheetpage" id="mSheet"><div class="mhead" dir="rtl"><span id="mSurah" lang="ar"></span><span id="mJuz"></span></div><div class="mtext" id="mText" lang="ar">Loading...</div><div class="mfoot" id="mNum"></div></div><div class="sheetpage" id="mSheet2"><div class="mhead" dir="rtl"><span id="mSurah2" lang="ar"></span><span id="mJuz2"></span></div><div class="mtext" id="mText2" lang="ar"></div><div class="mfoot" id="mNum2"></div></div></div>
@@ -1654,6 +1666,7 @@ function fillInto(p,surahEl,juzEl,numEl,body){
   body.classList.toggle('opening',p<=2);
 }
 function drawMushaf(turn){
+  if($('tab-mushaf').classList.contains('hub')) return;
   if(scrollMode){ renderScroll(mPage); return; }
   const pages=shownPages(), [s0,a0]=versesOn(mPage)[0];
   $('mBook').classList.toggle('spread',pages.length>1);
@@ -1661,7 +1674,7 @@ function drawMushaf(turn){
   fillSheet(pages[0],'');
   if(pages[1]) fillSheet(pages[1],'2'); else $('mText2').replaceChildren();
   $('mGo').value=mPage; $('mSurahSel').value=s0; $('mJuzSel').value=juzOf(s0,a0);
-  closeVerse(); store('mpage',mPage);
+  closeVerse(); store('mpage',mPage); recordSpot(mPage);
   if(turn) [$('mSheet'),$('mSheet2')].forEach(sheet=>{ sheet.classList.remove('turn-next','turn-prev'); void sheet.offsetWidth; sheet.classList.add(turn>0?'turn-next':'turn-prev'); });
   markPlaying();
 }
@@ -1671,8 +1684,34 @@ function showMushaf(){
       QURAN.forEach(s=>{ const o=el('option','',s.n+'. '+s.en); o.value=s.n; $('mSurahSel').append(o); });
       JUZ.forEach((x,i)=>{ const o=el('option','','Juz '+(i+1)); o.value=i+1; $('mJuzSel').append(o); });
     }
-    drawMushaf();
+    if($('tab-mushaf').classList.contains('hub')) drawHub(); else drawMushaf();
   }).catch(()=>{ $('mText').textContent='Could not load the Quran text.'; });
+}
+/* Where you left off: the last 10 reading spots, and the start screen */
+let mSid=0;
+const spots=()=>{ const l=load('mrecent'); return Array.isArray(l)?l.filter(x=>x&&x.p>=1&&x.p<=604):[]; };
+function recordSpot(p){
+  if(!mSid) return;
+  let l=spots().filter(x=>x.sid===mSid?false:x.p!==p);
+  l.unshift({p,t:Date.now(),sid:mSid}); store('mrecent',l.slice(0,10));
+}
+function ago(t){ const m=Math.round((Date.now()-t)/60000); if(m<2) return 'just now'; if(m<60) return m+' min ago'; const h=Math.round(m/60); if(h<24) return h+' h ago'; const d=Math.round(h/24); return d===1?'yesterday':d+' days ago'; }
+function drawHub(){
+  const box=$('mRecent'); box.replaceChildren();
+  let l=spots(); if(!l.length&&load('mpage')>=1) l=[{p:+load('mpage'),t:0}];
+  $('mRecentNone').hidden=l.length>0;
+  l.forEach(x=>{
+    const vs=versesOn(x.p), [s,a]=vs.find(v=>v[1]===1)||vs[0], b=el('button'); b.type='button';
+    const left=el('span'); left.append(el('strong','',QURAN[s-1].en+' ('+s+':'+a+')'),el('small','','Page '+x.p+' \u00b7 Juz '+juzOf(s,a)+(x.t?' \u00b7 '+ago(x.t):'')));
+    b.append(left,el('span','ar',QURAN[s-1].ar)); b.onclick=()=>openReader(x.p); box.append(b);
+  });
+}
+function showHub(){ if(window.QURAN&&$('mSurahSel').options.length) drawHub(); $('tab-mushaf').classList.add('hub'); scrollTo({top:0}); }
+function openReader(p){
+  $('tab-mushaf').classList.remove('hub'); mSid=Date.now();
+  if(!(window.QURAN&&$('mSurahSel').options.length)){ mPage=p; showMushaf(); return; }
+  goPage(p); recordSpot(mPage);
+  if(!scrollMode) scrollTo({top:0});
 }
 /* Popular surahs: one tap to jump */
 const POPULAR=[[1,1,'Al-Fatihah'],[36,1,'Ya-Sin'],[18,1,'Al-Kahf'],[67,1,'Al-Mulk'],[2,255,'Ayat al-Kursi'],[55,1,'Ar-Rahman'],[56,1,'Al-Waqi\u02bfah'],[32,1,'As-Sajdah'],[112,1,'Al-Ikhlas'],[113,1,'Al-Falaq'],[114,1,'An-Nas'],[93,1,'Ad-Duha'],[19,1,'Maryam'],[12,1,'Yusuf'],[2,1,'Al-Baqarah'],[2,285,'End of Al-Baqarah'],[78,1,'An-Naba']];
@@ -1683,6 +1722,7 @@ function drawPopular(box,pick){
 function initPopular(){
   drawPopular($('qPop'),(s,a)=>loadQuran().then(()=>openSurah(s,a)));
   drawPopular($('mPop'),(s,a)=>loadQuran().then(()=>goPage(pageOf(s,a))));
+  drawPopular($('mPop2'),(s,a)=>loadQuran().then(()=>{ if($('tab-mushaf').classList.contains('hub')) openReader(pageOf(s,a)); else goPage(pageOf(s,a)); }));
 }
 /* Endless scroll: pages are added below and above as you read */
 let scrollMode=true, sObs=null, sTop=null, sBot=null;
@@ -1725,7 +1765,7 @@ function addAbove(){
 }
 function syncMushafUi(p){
   const [s0,a0]=versesOn(p)[0];
-  $('mGo').value=p; $('mSurahSel').value=s0; $('mJuzSel').value=juzOf(s0,a0); store('mpage',p);
+  $('mGo').value=p; $('mSurahSel').value=s0; $('mJuzSel').value=juzOf(s0,a0); store('mpage',p); recordSpot(p);
 }
 function setMMode(on){
   scrollMode=!!on; store('mmode',scrollMode?'scroll':'book');
@@ -1735,6 +1775,7 @@ function setMMode(on){
   if(window.QURAN&&$('mSurahSel').options.length) { drawMushaf(); scrollTo({top:0}); }
 }
 function showVerseSheet(p,s,a){
+  if($('tab-mushaf').classList.contains('hub')){ openReader(p); return; }
   if(!scrollMode){ if(!shownPages().includes(p)) goPage(p); return; }
   const node=document.querySelector('#mScroll .mv[data-s="'+s+'"][data-a="'+a+'"]');
   if(node) node.scrollIntoView({block:'center',behavior:'smooth'}); else { renderScroll(p); scrollTo({top:0}); }
@@ -2088,7 +2129,7 @@ function show(name){
   $('backBtn').hidden=name==='home';
   $('pageTitle').textContent=PAGES[name][0]; $('pageSub').textContent=PAGES[name][1]; $('pageSub').hidden=!PAGES[name][1];
   if(name==='quran'){ stopAudio(); $('qRead').hidden=true; $('qHome').hidden=false; }
-  if(name==='mushaf') showMushaf();
+  if(name==='mushaf'){ $('tab-mushaf').classList.add('hub'); mSid=0; showMushaf(); }
   if(name==='hadith') drawHadith();
   if(name==='books') showBookHome();
   if(name==='quiz'&&!$('quizOpts').children.length) nextQuestion();
