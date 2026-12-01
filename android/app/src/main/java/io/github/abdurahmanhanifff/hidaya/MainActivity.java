@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        scheduleDailyPrices();
         web = new WebView(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(14, 107, 80));
@@ -287,6 +288,12 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** The latest prices saved by the daily background job, or an empty string. */
+        @JavascriptInterface
+        public String market() {
+            return getSharedPreferences(PriceJob.PREFS, MODE_PRIVATE).getString("data", "");
+        }
+
         /** Sets or saves a wallpaper picture that the bundled page drew. Returns false if it fails. */
         @JavascriptInterface
         public boolean wallpaper(String base64Png, String where) {
@@ -325,6 +332,15 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 2));
             }
         }
+    }
+
+    private void scheduleDailyPrices() {
+        android.app.job.JobScheduler js = (android.app.job.JobScheduler) getSystemService(JOB_SCHEDULER_SERVICE);
+        if (js == null || js.getPendingJob(7001) != null) return;
+        js.schedule(new android.app.job.JobInfo.Builder(7001, new android.content.ComponentName(this, PriceJob.class))
+                .setPeriodic(24L * 60 * 60 * 1000)
+                .setRequiredNetworkType(android.app.job.JobInfo.NETWORK_TYPE_ANY)
+                .build());
     }
 
     private boolean savePicture(byte[] png) throws IOException {
