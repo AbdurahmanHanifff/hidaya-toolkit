@@ -22,9 +22,33 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.window.OnBackInvokedDispatcher;
 import android.widget.FrameLayout;
+import android.app.WallpaperManager;
+import android.content.ContentValues;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.util.Base64;
+import java.io.OutputStream;
 import java.io.IOException;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends Activity {
+    private static final java.util.Set<String> BUNDLED = new java.util.HashSet<>(java.util.Arrays.asList(
+            "/index.html",
+            "/quran.js",
+            "/tajweed.js",
+            "/faraid.js",
+            "/hadith.js",
+            "/quran-font.woff2",
+            "/fonts/amiri-arabic-400.woff2",
+            "/fonts/amiri-arabic-700.woff2",
+            "/fonts/amiri-latin-400.woff2",
+            "/fonts/amiri-latin-700.woff2",
+            "/fonts/source-400.woff2",
+            "/fonts/source-600.woff2",
+            "/fonts/source-700.woff2"));
     // Reserved Android domain. The page is read from inside the app, not the internet.
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
@@ -61,12 +85,12 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (!HOST.equals(u.getHost())) return null;
                 String path = u.getPath();
+                if (path != null && path.startsWith("/cdn-audio/")) return fetchAudio(path.substring(11));
+                if (path == null || !BUNDLED.contains(path)) return null;
                 String type;
-                if ("/index.html".equals(path)) type = "text/html";
-                else if ("/tajweed.js".equals(path)) type = "text/javascript";
-                else if ("/quran.js".equals(path)) type = "text/javascript";
-                else if ("/quran-font.woff2".equals(path)) type = "font/woff2";
-                else return null;
+                if (path.endsWith(".html")) type = "text/html";
+                else if (path.endsWith(".js")) type = "text/javascript";
+                else type = "font/woff2";
                 try {
                     return new WebResourceResponse(type, "utf-8", getAssets().open(path.substring(1)));
                 } catch (IOException e) {
@@ -115,6 +139,22 @@ public class MainActivity extends Activity {
         web.loadUrl("https://" + HOST + "/index.html");
     }
 
+    /** Downloads one recitation file for offline listening. Only this audio folder can be reached. */
+    private static WebResourceResponse fetchAudio(String file) {
+        if (!file.matches("quran/audio/128/ar\\.[a-z]+/[0-9]{1,4}\\.mp3")) return null;
+        try {
+            HttpURLConnection c = (HttpURLConnection) new URL("https://cdn.islamic.network/" + file).openConnection();
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            if (c.getResponseCode() == 200) {
+                return new WebResourceResponse("audio/mpeg", null, c.getInputStream());
+            }
+            c.disconnect();
+        } catch (IOException ignored) { }
+        return new WebResourceResponse("text/plain", "utf-8", 502, "Download failed",
+                java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
+    }
+
     /** The phone's Back button goes back one screen, and leaves the app from the main menu. */
     private void handleBack() {
         web.evaluateJavascript("window.appBack ? appBack() : false", result -> {
@@ -129,6 +169,22 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Sets or saves a wallpaper picture that the bundled page drew. Returns false if it fails. */
+        @JavascriptInterface
+        public boolean wallpaper(String base64Png, String where) {
+            try {
+                byte[] png = Base64.decode(base64Png, Base64.DEFAULT);
+                if ("save".equals(where)) return savePicture(png);
+                Bitmap picture = BitmapFactory.decodeByteArray(png, 0, png.length);
+                if (picture == null) return false;
+                int target = "lock".equals(where) ? WallpaperManager.FLAG_LOCK : WallpaperManager.FLAG_SYSTEM;
+                return WallpaperManager.getInstance(getApplicationContext())
+                        .setBitmap(picture, null, true, target) != 0;
+            } catch (IOException | RuntimeException e) {
+                return false;
+            }
+        }
+
         @JavascriptInterface
         public void share(String text) {
             Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
@@ -151,6 +207,21 @@ public class MainActivity extends Activity {
                 runOnUiThread(() -> requestPermissions(new String[] {Manifest.permission.POST_NOTIFICATIONS}, 2));
             }
         }
+    }
+
+    private boolean savePicture(byte[] png) throws IOException {
+        if (Build.VERSION.SDK_INT < 29) return false; // would need a storage permission
+        ContentValues info = new ContentValues();
+        info.put(MediaStore.Images.Media.DISPLAY_NAME, "islam-wallpaper-" + System.currentTimeMillis() + ".png");
+        info.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+        info.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/IslamAllInOne");
+        Uri target = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, info);
+        if (target == null) return false;
+        try (OutputStream out = getContentResolver().openOutputStream(target)) {
+            if (out == null) return false;
+            out.write(png);
+        }
+        return true;
     }
 
     private boolean hasLocation() {

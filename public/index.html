@@ -4,16 +4,23 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0e6b50">
-<meta name="description" content="Zakat, travel status, Qibla, prayer times and the Hijri calendar.">
+<meta name="description" content="Prayer times, Quran, hadith, Zakat, inheritance, Qibla and more.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
 </head>
 <body>
-<title>Hidaya Toolkit</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<title>Islam All in One</title>
 <style>
+  @font-face{font-family:"Amiri";font-weight:400;src:url("fonts/amiri-arabic-400.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFF;font-display:swap}
+  @font-face{font-family:"Amiri";font-weight:400;src:url("fonts/amiri-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2122,U+2212;font-display:swap}
+  @font-face{font-family:"Amiri";font-weight:700;src:url("fonts/amiri-arabic-700.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFF;font-display:swap}
+  @font-face{font-family:"Amiri";font-weight:700;src:url("fonts/amiri-latin-700.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2122,U+2212;font-display:swap}
+  @font-face{font-family:"Source Sans 3";font-weight:400;src:url("fonts/source-400.woff2") format("woff2");font-display:swap}
+  @font-face{font-family:"Source Sans 3";font-weight:600;src:url("fonts/source-600.woff2") format("woff2");font-display:swap}
+  @font-face{font-family:"Source Sans 3";font-weight:700;src:url("fonts/source-700.woff2") format("woff2");font-display:swap}
+
   /* Layout: single column, pill tabs, one result panel per tool */
   :root{
     --bg:#f6f4ee; --card:#fffefa; --ink:#1d2a26; --muted:#66716c;
@@ -224,12 +231,96 @@
     @keyframes slideback{from{opacity:0;translate:-40px 0}to{opacity:1;translate:0 0}}
     @keyframes tilein{from{opacity:0;translate:0 22px;scale:.9}to{opacity:1;translate:0 0;scale:1}}
   }
+  /* Version 2 */
+  input[type=search],input[type=url]{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:.95rem;min-width:0}
+  input[type=search].wide,input[type=url].wide,#tab-rulings input[type=text].wide{display:block;width:100%;margin-bottom:10px}
+  .gsearch{width:100%;margin:0 0 12px;padding:13px 16px!important;border-radius:16px!important;background:var(--card)!important;box-shadow:var(--shadow);font-size:1rem!important}
+  .slist .htitle{display:block}
+  .fxrow{display:grid;grid-template-columns:90px 1fr 40px;gap:8px;margin-bottom:12px}
+  .fxrow input,.fxrow select{width:100%;min-width:0}
+  .fxrow input:last-of-type{grid-column:1/-1}
+  .fxrow .hint{grid-column:1/-1;margin:0}
+  .stepper{display:flex;align-items:center;gap:4px}
+  .stepper .count{min-width:34px}
+  .heir{padding:6px 0 10px}.heir .tot span:last-child{white-space:nowrap}
+  .hadith summary{list-style:none}.hadith>summary::-webkit-details-marker{display:none}
+  .htitle{display:block;font-weight:600;line-height:1.4}
+  .tags{display:block;margin-top:6px;font-size:.76rem;font-weight:600;color:var(--accent)}
+  .harabic{font-family:var(--display);font-size:1.35rem;line-height:2;text-align:right}
+  .pre{white-space:pre-line;overflow-wrap:anywhere}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  textarea.wide{width:100%;min-height:90px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:.8rem;margin-bottom:10px}
+  .cds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+  .cd{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:12px 4px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow)}
+  .cd b{font-family:var(--display);font-size:1.9rem;line-height:1.1;color:var(--accent)}
+  .cd span{font-weight:700;font-size:.84rem;line-height:1.25}.cd small{font-size:.72rem;opacity:.75}
+  #wCanvas{display:block;width:min(72%,300px);height:auto;margin:0 auto 14px;border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow)}
+  #tab-rulings input.wide{margin-bottom:10px}
+  /* Mushaf book */
+  :root{--msize:25px;--paper:#fbf5e3;--paper-ink:#1c1a12;--frame:#a8894a}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--paper:#17150f;--paper-ink:#efe8d4;--frame:#8d7440} }
+  :root[data-theme="dark"]{--paper:#17150f;--paper-ink:#efe8d4;--frame:#8d7440}
+  .book{perspective:1400px}
+  .sheetpage{background:radial-gradient(ellipse at center,var(--paper) 70%,color-mix(in srgb,var(--paper) 90%,var(--frame)));color:var(--paper-ink);border:2px solid var(--frame);outline:1px solid var(--frame);outline-offset:-7px;border-radius:10px;padding:14px 15px 12px;box-shadow:0 2px 0 var(--paper),0 4px 0 var(--frame),0 22px 34px -18px rgba(0,0,0,.6);touch-action:pan-y;min-height:64vh;display:flex;flex-direction:column}
+  .mhead{display:flex;justify-content:space-between;font-family:"QuranFont",var(--display);font-size:.9rem;color:var(--frame);border-bottom:1px solid var(--frame);padding:0 3px 5px;margin-bottom:6px}
+  .mtext{flex:1;direction:rtl;font-family:"QuranFont",var(--display);font-size:calc(var(--msize) * var(--mscale,1));line-height:2.25}
+  .mpara{margin:0;text-align:justify;text-align-last:center}
+  .mtext.opening{display:flex;flex-direction:column;justify-content:center;text-align:center}
+  .mtext.opening .mpara{text-align:center}
+  .sbanner{margin:8px 0 4px;padding:2px 8px;text-align:center;border:3px double var(--frame);border-radius:8px;background:color-mix(in srgb,var(--frame) 14%,transparent);font-size:.9em}
+  .mbas{text-align:center}
+  .mv{cursor:pointer;border-radius:6px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  .mv.sel{background:color-mix(in srgb,var(--frame) 28%,transparent)}
+  .mv.playing{background:color-mix(in srgb,var(--accent) 26%,transparent)}
+  .vend{color:var(--frame)}
+  body.practice .mv:not(.shown){color:transparent;text-shadow:none;background:color-mix(in srgb,var(--frame) 20%,transparent)}
+  body.practice .mv:not(.shown) span{color:transparent}
+  .mfoot{text-align:center;border-top:1px solid var(--frame);padding-top:4px;color:var(--frame);font-family:var(--display)}
+  .mnav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;margin:14px 0 8px}
+  .mnav .btn{margin:0}
+  .mtools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .vsheet{position:fixed;left:0;right:0;bottom:0;z-index:18;max-width:680px;max-height:55vh;overflow-y:auto;margin:0 auto;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--card);border:1px solid var(--line);border-radius:22px 22px 0 0;box-shadow:0 -14px 30px -12px rgba(0,0,0,.5)}
+  body.immersive .appbar,body.immersive footer,body.immersive .mtools,body.immersive .mextra{display:none!important}
+  body.immersive .sheetpage{min-height:calc(100vh - 100px);margin-top:10px}
+  #exitFull{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;translate:-50% 0;z-index:17;opacity:.85}
+  @media (prefers-reduced-motion: no-preference){
+    .sheetpage.turn-next{animation:turnnext .45s ease both}
+    .sheetpage.turn-prev{animation:turnprev .45s ease both}
+    .vsheet:not([hidden]){animation:up .3s cubic-bezier(.2,.8,.2,1) both}
+    @keyframes turnnext{from{opacity:.2;transform:rotateY(-28deg);transform-origin:right center}to{opacity:1;transform:none;transform-origin:right center}}
+    @keyframes turnprev{from{opacity:.2;transform:rotateY(28deg);transform-origin:left center}to{opacity:1;transform:none;transform-origin:left center}}
+  }
+  /* Tablets */
+  @media (min-width:700px) and (min-height:600px){
+    html{font-size:17.5px}
+    body{font-size:17px;padding-inline:max(26px,env(safe-area-inset-left,0px)) max(26px,env(safe-area-inset-right,0px))}
+    .wrap{max-width:960px}
+    .row input[type=number],.row input[type=text]{width:220px}
+    .row select{width:260px}
+    .tab:not(#tab-home,#tab-mushaf){max-width:780px;margin-inline:auto}
+    #tab-hadith,#tab-duas,#tab-quran,#tab-search,#tab-saved{max-width:none!important}
+    #qRead{max-width:820px;margin-inline:auto}
+    #qList,#juzList,#duaList,#hList,#searchOut,#sList,#heirs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px;align-items:start}
+    #hList>details[open],#duaList>details[open],#sList>details[open]{grid-column:1/-1}
+    .grid{gap:16px}.tile{min-height:132px;padding:18px;font-size:1.05rem}
+    .cd{padding:18px 8px}.cd b{font-size:2.5rem}
+    .book:not(.spread){--mscale:1.3;max-width:780px;margin:0 auto}
+    #wCanvas{width:auto;max-width:100%;max-height:62vh}
+  }
+  @media (min-width:900px) and (min-height:600px) and (orientation:landscape){
+    .book.spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;max-width:1320px;margin:0 auto;--mscale:.96}
+    .wrap:has(#tab-mushaf.active){max-width:1320px}
+    .book.spread .sheetpage{padding-inline:18px}
+    #qList,#juzList{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .mnav{max-width:640px;margin-inline:auto}
+  }
+  .sheetpage[hidden]{display:none}
 </style>
 
 <div class="wrap">
   <header class="appbar">
     <button class="back" id="backBtn" onclick="goBack()" aria-label="Back" hidden>&#8592;</button>
-    <div class="titles"><h1 id="pageTitle" tabindex="-1">Hidaya Toolkit</h1><div class="sub" id="pageSub">Your daily Islamic companion</div></div>
+    <div class="titles"><h1 id="pageTitle" tabindex="-1">Islam All in One</h1><div class="sub" id="pageSub">Your daily Islamic companion</div></div>
     <button class="gear" id="gear" onclick="toggleSettings()" aria-expanded="false" aria-controls="settings" aria-label="Settings">&#9881;</button>
   </header>
   <div class="overlay" id="settings" hidden onclick="if(event.target===this) closeSettings()">
@@ -278,12 +369,17 @@
         <div class="ringtext"><div class="rname" id="heroName">Welcome</div><div class="rtime" id="heroLeft">--</div><div class="rsub" id="heroAt"></div></div></div>
       <button class="btn herobtn" id="heroSet" onclick="openSettings()">Set my location</button>
     </div>
+    <input type="search" id="gSearch" class="gsearch" placeholder="Search everything: Quran, hadith, features..." aria-label="Search everything" autocomplete="off" oninput="queueGlobal()">
+    <div id="gOut" hidden></div>
+    <div id="menu">
     <button class="continue" id="homeResume" onclick="homeResume()" hidden></button>
     <h2 class="group">Worship</h2><div class="grid"><button class="tile" data-go="prayer" style="--c:#0f8a66;--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span>Prayer Times</span></button><button class="tile" data-go="today" style="--c:#d08411;--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>My Day</span></button><button class="tile" data-go="qibla" style="--c:#2563b8;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg></span><span>Qibla</span></button><button class="tile" data-go="duas" style="--c:#b8447a;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z"/></svg></span><span>Quranic Duas</span></button></div>
-    <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="quran" style="--c:#12755a;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Read &amp; Listen</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button></div>
-    <h2 class="group">Calendar</h2><div class="grid"><button class="tile" data-go="hijri" style="--c:#4a5fc1;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span>Hijri Calendar</span></button><button class="tile" data-go="ramadan" style="--c:#7a3f9d;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/><path d="M17 3v4M15 5h4"/></svg></span><span>Ramadan</span></button></div>
-    <h2 class="group">Tools</h2><div class="grid"><button class="tile" data-go="zakat" style="--c:#9a7d0a;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>Zakat</span></button><button class="tile" data-go="safar" style="--c:#c2542d;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span>Safar</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="places" style="--c:#a83b4c;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></span><span>Mosques &amp; Halal</span></button></div>
+    <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="mushaf" style="--c:#8a6a1f;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/><path d="M7 8h2M15 8h2M7 11h2M15 11h2"/></svg></span><span>Mushaf Book</span></button><button class="tile" data-go="quran" style="--c:#12755a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Read &amp; Listen</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button></div>
+    <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith Search</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button></div>
+    <h2 class="group">Calendar</h2><div class="grid"><button class="tile" data-go="hijri" style="--c:#4a5fc1;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span>Hijri Calendar</span></button><button class="tile" data-go="ramadan" style="--c:#7a3f9d;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/><path d="M17 3v4M15 5h4"/></svg></span><span>Ramadan</span></button></div>
+    <h2 class="group">Tools</h2><div class="grid"><button class="tile" data-go="zakat" style="--c:#9a7d0a;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>Zakat</span></button><button class="tile" data-go="inherit" style="--c:#7a5230;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500V12M5 16.500V12h14v4.500M12 12v4.500"/><circle cx="12" cy="19" r="2.500"/></svg></span><span>Inheritance</span></button><button class="tile" data-go="safar" style="--c:#c2542d;--i:15"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span>Safar</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="places" style="--c:#a83b4c;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></span><span>Mosques &amp; Halal</span></button><button class="tile" data-go="wallpaper" style="--c:#8a3f6d;--i:18"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2.500"/><path d="M12 7l1.400 2.800 2.800 1.400-2.800 1.400L12 15.400l-1.400-2.800-2.800-1.400 2.800-1.400z"/></svg></span><span>Islamic Wallpapers</span></button><button class="tile" data-go="backup" style="--c:#51606b;--i:19"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.500-1.500A4.500 4.500 0 0 1 17.500 18M12 12v8M9 15l3-3 3 3"/></svg></span><span>Backup &amp; Restore</span></button></div>
     
+    </div>
   </div>
 
   <div class="tab" id="tab-today">
@@ -302,8 +398,8 @@
       <div class="row" id="customSymbolRow" hidden><label for="currencySymbol">Custom symbol</label><input type="text" id="currencySymbol" value="$" maxlength="6" oninput="calc()"></div>
       <div class="row"><label for="goldPrice">Pure (24K) gold price per gram</label><input type="number" id="goldPrice" min="0" step="0.01" placeholder="Required" oninput="onPriceEdit()"></div>
       <div class="row"><label for="silverPrice">Pure silver price per gram</label><input type="number" id="silverPrice" min="0" step="0.01" placeholder="Required" oninput="onPriceEdit()"></div>
-      <button class="btn alt" id="priceBtn" onclick="fetchPrices()">Get today's market prices</button>
-      <p class="hint" id="priceStatus">Enter prices per gram in your own currency, from a local dealer or with the button above.</p>
+      <button class="btn alt" id="priceBtn" onclick="autoPrices(true)">Update today's prices now</button>
+      <p class="hint" id="priceStatus">Prices update automatically when you are online. You can also type your own.</p>
       <p class="hint">Market prices: <a href="https://gold-api.com" target="_blank" rel="noopener">gold-api.com</a>. <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a>.</p>
     </div>
     <div class="card"><h2>Cash and savings</h2>
@@ -311,6 +407,7 @@
       <div class="row"><label for="bank">Bank accounts</label><input type="number" id="bank" value="0" oninput="calc()"></div>
       <div class="row"><label for="receivables">Money owed to you (recoverable)</label><input type="number" id="receivables" value="0" oninput="calc()"></div>
     </div>
+    <div class="card"><h2>Savings in other currencies</h2><p class="hint">Cash or bank money held in other currencies. Do not enter it twice. Saved on this device.</p><div id="fxList"></div><button class="btn alt" onclick="addFx()">+ Add a currency</button></div>
     <div class="card"><h2>Gold and silver</h2>
       <p class="hint">Enter all the gold and silver you own.</p>
       <div class="row"><label for="goldGrams">Gold coins and bars (grams)</label><input type="number" id="goldGrams" value="0" min="0" oninput="calc()"></div>
@@ -410,8 +507,8 @@
     <div class="result">
       <div class="big" id="hijriToday">-</div>
       <div class="label" id="gregToday"></div>
-      <div id="ramadanCount" style="margin-top:10px"></div>
     </div>
+    <div class="cds" id="countdowns"></div>
     <div class="card"><div class="calhead"><button class="step" onclick="moveMonth(-1)" aria-label="Previous month">&#8249;</button><strong id="calTitle"></strong><button class="step" onclick="moveMonth(1)" aria-label="Next month">&#8250;</button></div><div class="cal" id="cal"></div><div id="calInfo" class="hint" style="margin:10px 0 0">Tap a day for details. A dot marks a special day.</div></div>
     <div class="card"><h2>Coming up</h2><div id="events"></div><p class="hint" style="margin:8px 0 0">Calculated dates. Moon sighting may move them.</p></div>
     <div class="card"><h2>Moon sighting adjustment</h2>
@@ -447,7 +544,8 @@
         <div class="row"><label for="reciter">Reciter</label><select id="reciter" onchange="onReciter()"><option value="ar.alafasy">Mishary Alafasy</option><option value="ar.husary">Mahmoud Al-Husary</option><option value="ar.minshawi">Mohamed Al-Minshawi</option></select></div>
         <div class="row"><label for="repeat">Play each verse</label><select id="repeat" onchange="store('repeat',this.value)"><option value="1">Once</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></div>
         <div class="row"><label for="autoNext">Then continue to the next verse</label><input type="checkbox" class="switch" id="autoNext" checked onchange="store('autonext',this.checked)"></div>
-        <p class="hint">Audio needs internet. It streams from <a href="https://alquran.cloud/cdn" target="_blank" rel="noopener">Islamic Network</a>; recitations belong to their reciters.</p>
+        <button class="act" onclick="downloadSurah(openN,$('dlStatus'))">&#8595; Download this surah's audio</button> <button class="act" onclick="deleteAudio()">Remove all downloads</button><p class="hint" id="dlStatus" style="margin-top:8px"></p>
+        <p class="hint">Audio that is not downloaded needs internet. It comes from <a href="https://alquran.cloud/cdn" target="_blank" rel="noopener">Islamic Network</a>; recitations belong to their reciters.</p>
         </details>
         <details id="legendBox"><summary>What the colours mean</summary><div id="legend"></div><p class="hint">Colours are a reading aid, not a replacement for learning tajweed with a teacher. A colour may cover more than the one letter being pronounced differently.</p></details>
         <p class="hint" id="tjStatus"></p>
@@ -496,6 +594,61 @@
     <p class="note">These are map search results, not checked by this app. Confirm halal status and prayer times with the business or mosque.</p>
   </div>
 
+  <div class="tab" id="tab-mushaf">
+    <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
+    <button class="act" id="exitFull" onclick="setFull(false)" hidden>Exit full screen</button>
+    <div class="book" id="mBook" dir="rtl"><div class="sheetpage" id="mSheet"><div class="mhead" dir="rtl"><span id="mSurah" lang="ar"></span><span id="mJuz"></span></div><div class="mtext" id="mText" lang="ar">Loading...</div><div class="mfoot" id="mNum"></div></div><div class="sheetpage" id="mSheet2"><div class="mhead" dir="rtl"><span id="mSurah2" lang="ar"></span><span id="mJuz2"></span></div><div class="mtext" id="mText2" lang="ar"></div><div class="mfoot" id="mNum2"></div></div></div>
+    <div class="mnav"><button class="btn" onclick="turnPage(1)">&#8249; Next page</button><input type="number" id="mGo" min="1" max="604" aria-label="Page number" onchange="goPage(this.value)" style="width:76px;text-align:center"><button class="btn alt" onclick="turnPage(-1)">Previous &#8250;</button></div>
+    <div class="mextra">
+    <div class="card"><div class="row"><label for="mSurahSel">Go to surah</label><select id="mSurahSel" onchange="goPage(pageOf(+this.value,1))"></select></div><div class="row"><label for="mJuzSel">Go to juz</label><select id="mJuzSel" onchange="goPage(pageOf(...JUZ[this.value-1]))"></select></div>
+      <div class="row"><label for="mTj">Tajweed colours</label><input type="checkbox" class="switch" id="mTj" checked onchange="setMTj(this.checked)"></div>
+      <div class="row"><label for="mHide">Memory practice: hide verses, tap to reveal</label><input type="checkbox" class="switch" id="mHide" onchange="setPractice(this.checked)"></div></div>
+    <p class="note">Swipe right for the next page, as in an Arabic book. Tap a verse for its meaning and audio. Each page has the same verses as the 604-page Madinah mushaf, but the line breaks differ from the printed book, so use your printed copy for line-by-line memorisation. The app does not listen to or check your recitation.</p>
+    </div>
+    <div class="vsheet" id="vsheet" hidden><strong id="vsRef"></strong><p id="vsText"></p><button class="act" onclick="vsPlay()">&#9654; Play from here</button> <button class="act" id="vsMark" onclick="vsBookmark()"></button> <button class="act" onclick="vsOpen()">Verse view</button> <button class="act" onclick="closeVerse()">Close</button></div>
+  </div>
+
+  <div class="tab" id="tab-hadith">
+    <div class="card"><input type="search" id="hSearch" class="wide" placeholder="Search in English or Arabic" aria-label="Search hadith" oninput="queueHadith()"><p class="hint" id="hStatus" style="margin:0"></p></div>
+    <div id="hList"></div><button class="btn wide" id="hMore" onclick="moreHadith()" hidden>Show more</button>
+    <p class="note">From the Encyclopedia of Translated Prophetic Hadiths, <a href="https://hadeethenc.com/en" target="_blank" rel="noopener">HadeethEnc.com</a>. Only entries it grades Sahih or Hasan are included, and their text is not edited. Grades, translations and explanations are the source's. This is a selection, not the complete Bukhari or Muslim collections. Report translation notes to HadeethEnc.com.</p>
+    <details class="card"><summary>Source version information</summary><p class="pre hint" id="hInfo" dir="ltr"></p></details>
+  </div>
+
+  <div class="tab" id="tab-rulings">
+    <div class="card"><h2>Search rulings</h2><input type="search" id="rSearch" class="wide" placeholder="e.g. zakat on jewellery" aria-label="Search rulings" onkeydown="if(event.key==='Enter') searchRulings()"><button class="btn wide" onclick="searchRulings()">Find answers on IslamQA.org &#8599;</button><button class="btn alt" onclick="openExternal('https://islamqa.org/')">Open IslamQA.org &#8599;</button><p class="hint" id="rStatus">Needs internet. Opens a Google search limited to IslamQA.org in your browser, so your search words go to Google.</p></div>
+    <div class="card"><h2>Common topics</h2><div class="chips" id="rTopics"></div></div>
+    <div class="card"><h2>My saved rulings (works offline)</h2><input type="search" id="sFind" class="wide" placeholder="Search your saved rulings" aria-label="Search saved rulings" oninput="drawRulings()"><p class="hint" id="sCount" style="margin:0"></p></div>
+    <div id="sList"></div>
+    <details class="card" id="sAdd"><summary>+ Save a ruling I am reading</summary><p class="hint">On IslamQA.org, copy the page link, then the title and the answer text, and paste them here. Your copy is for your own reading and stays on this device (and in your backups).</p><input type="url" id="sUrl" class="wide" placeholder="https://islamqa.org/..." aria-label="IslamQA.org page link"><input type="text" id="sTitle" class="wide" placeholder="Title" aria-label="Ruling title"><textarea class="wide" id="sText" placeholder="Answer text, including who answered it" aria-label="Answer text"></textarea><button class="btn" onclick="saveRuling()">Save</button><p class="hint" id="sStatus" style="margin:0"></p></details>
+    <p class="note"><a href="https://islamqa.org/" target="_blank" rel="noopener">IslamQA.org</a> gathers answers from many scholars' websites. Most of them are Hanafi, with fewer Shafi'i, Maliki and Hanbali answers, so check which school and scholar each answer comes from. It is a different website from IslamQA.info. This app does not copy, check or endorse the answers. For your own situation, ask a qualified scholar.</p>
+  </div>
+
+  <div class="tab" id="tab-inherit">
+    <p class="note"><strong>An estimate to learn and plan with, not a ruling.</strong> Have a qualified scholar, and where needed a lawyer, confirm before anything is divided. Your country's inheritance law also applies.</p>
+    <div class="card"><h2>The estate</h2><div class="row"><label for="estate">Everything the person owned (value)</label><input type="number" id="estate" min="0" value="0" oninput="calcInherit()"></div><div class="row"><label for="funeral">Funeral costs</label><input type="number" id="funeral" min="0" value="0" oninput="calcInherit()"></div><div class="row"><label for="estDebts">Debts, including any owed Zakat or unpaid mahr</label><input type="number" id="estDebts" min="0" value="0" oninput="calcInherit()"></div><div class="row"><label for="bequest">Bequest (wasiyyah) to people who do not inherit</label><input type="number" id="bequest" min="0" value="0" oninput="calcInherit()"></div><p class="hint" style="margin:0">Count only what the person owned. A bequest to an heir needs the other heirs' consent, so leave it out here. Currency follows your Zakat country.</p></div>
+    <div class="card"><div class="row"><label for="inhSchool">School</label><select id="inhSchool" onchange="onSchool()"><option value="hanafi">Hanafi</option><option value="shafii">Shafi'i</option><option value="maliki">Maliki</option><option value="hanbali">Hanbali</option><option value="general">General / not sure</option></select></div>
+      <p class="hint" style="margin:0">Count only relatives alive when the person died. Leave out anyone of a different religion, and anyone who unlawfully caused the death. Adopted and step-children do not inherit by this route (a bequest may be possible).</p></div>
+    <div id="heirs"></div><button class="btn alt" onclick="clearHeirs()">Clear relatives</button>
+    <div id="inhOut" aria-live="polite"></div>
+    <p class="note"><strong>Not covered:</strong> an unborn child, a missing person, heirs who die before the estate is divided, relatives not listed (such as a daughter's children or aunts), more distant male lines, and cases of uncertain parentage or sex. If any apply, do not rely on this result.</p>
+    <div class="card src"><h2>Sources</h2><ul><li>Shares of children, parents, spouses and siblings: <button class="act" onclick="readVerse(4,11)">Quran 4:11</button> <button class="act" onclick="readVerse(4,12)">4:12</button> <button class="act" onclick="readVerse(4,176)">4:176</button></li><li>Fixed shares first, then the nearest male relative: <a href="https://sunnah.com/bukhari:6732" target="_blank" rel="noopener">Sahih al-Bukhari 6732</a></li><li>Daughter, son's daughter and sister together: <a href="https://sunnah.com/bukhari:6736" target="_blank" rel="noopener">Sahih al-Bukhari 6736</a></li><li>No inheritance between a Muslim and a non-Muslim: <a href="https://sunnah.com/bukhari:6764" target="_blank" rel="noopener">Sahih al-Bukhari 6764</a></li><li>Bequest limited to a third: <a href="https://sunnah.com/bukhari:2742" target="_blank" rel="noopener">Sahih al-Bukhari 2742</a></li></ul><p class="hint" style="margin:0">Summaries are paraphrased. Many rules, including 'awl, radd and grandmothers' shares, rest on juristic reasoning and consensus or differ between schools.</p></div>
+  </div>
+
+  <div class="tab" id="tab-wallpaper">
+    <div class="card"><div class="row"><label for="wShape">Screen</label><select id="wShape" onchange="drawWall()"><option value="1080x2340">Phone</option><option value="1600x2560">Tablet, upright</option><option value="2560x1600">Tablet, sideways</option></select></div><div class="row"><label for="wStyle">Design</label><select id="wStyle" onchange="drawWall()"></select></div><div class="row"><label for="wColor">Colours</label><select id="wColor" onchange="drawWall()"></select></div><div class="row"><label for="wVerse">Quran verse</label><select id="wVerse" onchange="drawWall()"></select></div></div>
+    <canvas id="wCanvas" role="img" aria-label="Wallpaper preview"></canvas>
+    <button class="btn wide" onclick="saveWall()">Save image</button>
+    <div id="wPhone" hidden><button class="btn wide" onclick="setWall('home')">Set as home screen</button><button class="btn alt wide" onclick="setWall('lock')">Set as lock screen</button></div>
+    <p class="hint" id="wStatus" aria-live="polite"></p>
+    <p class="note">Patterns are drawn by this app and work offline. A picture with a Quran verse carries the words of Allah, so treat it with respect, or choose "No words". Your phone may crop the edges.</p>
+  </div>
+
+  <div class="tab" id="tab-backup">
+    <div class="card"><h2>Back up my data</h2><p class="hint">Bookmarks, notes, saved rulings, trackers, progress, currencies and settings. It includes your saved location and any amounts in other currencies, so keep it private. Downloaded audio is not included.</p><button class="btn" onclick="makeBackup()">Create backup</button><button class="btn alt" onclick="shareBackup(this)">Share or copy</button><textarea class="wide" id="backupBox" readonly aria-label="Backup text"></textarea></div>
+    <div class="card"><h2>Restore</h2><textarea class="wide" id="restoreBox" placeholder="Paste your backup text here" aria-label="Paste backup text"></textarea><button class="btn" onclick="restoreBackup()">Restore</button><p class="hint" id="backupStatus" style="margin:0"></p></div>
+  </div>
+
   <div class="tab" id="tab-qada">
     <div class="card"><h2>Prayers and fasts to make up</h2><p class="hint">Tap + to add what you owe and &minus; each time you make one up. Saved only on this device; uninstalling the app or clearing its data erases it.</p><div id="qadaRows"></div></div>
     <p class="note">Prayers missed during menstruation are not made up, but missed fasts are. For prayers left deliberately, scholars differ, so ask a scholar. Fasting rules for illness, pregnancy and long-term inability vary too.</p>
@@ -507,6 +660,7 @@
   <footer>General guidance only, not a fatwa. For a ruling on your situation, ask a qualified scholar.</footer>
 </div>
 
+<script src="faraid.js"></script>
 <script>
 /* World Magnetic Model 2025 code from the "geomagnetism" package, Apache-2.0 */
 (()=>{var b=(t,h)=>()=>{try{return h||t((h={exports:{}}).exports,h),h.exports}catch(e){throw h=0,e}};var S=b((ot,C)=>{var A=q();C.exports=I;function I(t){this.x=t.x,this.y=t.y,this.z=t.z}I.prototype.toGeodetic=function(t){var h=this.z<0?-t.b:t.b,e=this.x,i=this.y,a=this.z,c=Math.sqr(e*e+i*i),r=(h*a-(t.a*t.a-h*h))/(t.a*c),d=(h*a+(t.a*t.a-h*h))/(t.a*c),s=4/3*(r*d+1),f=2*(r*r+d*d),l=s*s*s+f*f,o;l>0?o=Math.pow(Math.sqrt(l)-f,1/3)-Math.pow(Math.sqrt(l)+f,1/3):o=2*Math.sqrt(-s)*Math.cos(Math.acos(f/(s*Math.sqrt(-s)))/3),o*o<Math.abs(s)&&(o=-(o*o*o+2*f)/3*s);var n=(Math.sqrt(r*r+o)+r)/2,_=Math.sqrt(n*n+(d-o*n)/(2*n-r))-n,v=Math.atan(t.a*(1-_*_)/(2*h*_)),m=Math.atan2(i,e);m<0&&(m+=2*Math.PI);var M=(c-t.a*_)*Math.cos(v)+(a-h)*Math.sin(v),u=m*Math.PI/180;return u>180&&(u-=360),new A({lambda:u,phi:v*Math.PI/180,height_above_ellipsoid:M,ellipsoid:t})}});var E=b((dt,D)=>{D.exports=B;function B(t,h){var e=Math.sin(Math.PI/180*t.phig),i;h<=16||1-Math.abs(e)<1e-10?i=J(e,h):i=K(e,h),this.pcup=i.pcup,this.dpcup=i.dpcup}function J(t,h){var e,i,a,c,r,d,s,f,l=[1],o=[1],n=[0];for(i=Math.sqrt((1-t)*(1+t)),f=(h+1)*(h+2)/2,a=1;a<=h;a++)for(c=0;c<=a;c++)r=a*(a+1)/2+c,a==c?(d=(a-1)*a/2+c-1,o[r]=i*o[d],n[r]=i*n[d]+t*o[d]):a==1&&c==0?(d=(a-1)*a/2+c,o[r]=t*o[d],n[r]=t*n[d]-i*o[d]):a>1&&a!=c&&(d=(a-2)*(a-1)/2+c,s=(a-1)*a/2+c,c>a-2?(o[r]=t*o[s],n[r]=t*n[s]-i*o[s]):(e=((a-1)*(a-1)-c*c)/((2*a-1)*(2*a-3)),o[r]=t*o[s]-e*o[d],n[r]=t*n[s]-i*o[s]-e*n[d]));for(a=1;a<=h;a++)for(r=a*(a+1)/2,d=(a-1)*a/2,l[r]=l[d]*(2*a-1)/a,c=1;c<=a;c++)r=a*(a+1)/2+c,d=a*(a+1)/2+c-1,l[r]=l[d]*Math.sqrt((a-c+1)*(c==1?2:1)/(a+c));for(a=1;a<=h;a++)for(c=0;c<=a;c++)r=a*(a+1)/2+c,o[r]*=l[r],n[r]*=-l[r];return{pcup:o,dpcup:n}}function K(t,h){if(Math.abs(t)==1)throw new Error("Error in PcupHigh: derivative cannot be calculated at poles");var e,i,a,c=(h+1)*(h+2)/2,r=[],d=[],s=[],f=1e-280;for(e=0;e<=2*h+1;++e)s[e]=Math.sqrt(e);for(a=2,e=0;e<=h;e++){for(a++,r[a]=(2*e-1)/e,d[a]=(e-1)/e,i=1;i<=e-2;i++)a++,r[a]=(2*e-1)/s[e+i]/s[e-i],d[a]=s[e-i-1]*s[e+i-1]/s[e+i]/s[e-i];a+=2}var l=Math.sqrt((1-t)*(1+t)),o,n=t,_=1,v=[1,n],m=[0,l];if(h==0)throw new Error("Error in PcupHigh: n_max must be greater than 0");for(a=1,e=2;e<=h;e++)a=a+e,o=r[a]*t*n-d[a]*_,v[a]=o,m[a]=e*(n-t*o)/l,_=n,n=o;for(var M=s[2]*f,u=1/f,p=0,i=1;i<=h-1;++i)for(u*=l,p=p+i+1,M=M*s[2*i+1]/s[2*i],v[p]=M*u/s[2*i+1],m[p]=-(i*t*v[p]/l),_=M/s[2*i+1],a=p+i+1,n=t*s[2*i+1]*_,v[a]=n*u,m[a]=(_*u*s[2*i+1]-t*(i+1)*v[a])/l,e=i+2;e<=h;++e)a=a+e,o=t*r[a]*n-d[a]*_,v[a]=o*u,m[a]=(s[e+i]*s[e-i]*n*u-e*t*v[a])/l,_=n,n=o;return u=u*l,p=p+i+1,M=M/s[2*h],v[p]=M*u,m[p]=-h*t*v[p]/l,{pcup:v,dpcup:m}}});var V=b((ct,G)=>{var N=S(),Q=E();G.exports=z;function z(t){this.lambda=t.lambda,this.phig=t.phig,this.r=t.r}z.prototype.toCartesian=function(){var t=this.phig*Math.PI/180,h=this.lambda*Math.PI/180;return new N({x:this.r*cos(t)*cos(h),y:this.r*cos(t)*sin(h),z:this.r*sin(t)})};z.prototype.toGeodetic=function(t){return this.toCartesian().toGeodetic(t)};z.prototype.getHarmonicVariables=function(t,h){var e,i,a=Math.cos(Math.PI/180*this.lambda),c=Math.sin(Math.PI/180*this.lambda),r=[1,a],d=[0,c],s=[t.re/this.r*(t.re/this.r)];for(i=1;i<=h;i++)s[i]=s[i-1]*(t.re/this.r);for(e=2;e<=h;e++)r[e]=r[e-1]*a-d[e-1]*c,d[e]=r[e-1]*c+d[e-1]*a;return{relative_radius_power:s,cos_mlambda:r,sin_mlambda:d}};z.prototype.getLegendreFunction=function(t){return new Q(this,t)}});var F=b((nt,T)=>{T.exports=R;function R(t){t=t||{a:6378.137,b:6356.7523142,fla:1/298.257223563,re:6371.2},this.a=t.a,this.b=t.b,this.fla=t.fla,this.re=t.re,this.eps=Math.sqrt(1-this.b*this.b/(this.a*this.a)),this.epssq=this.eps*this.eps}});var q=b((lt,H)=>{var X=V(),$=F();H.exports=x;function x(t){this.options=t,this.lambda=t.lambda||t.lon,this.phi=t.phi||t.lat,this.height_above_ellipsoid=t.height_above_ellipsoid||0,this.ellipsoid=t.ellipsoid||new $}x.prototype.toSpherical=function(){var t=this.ellipsoid,h=Math.cos(this.phi*Math.PI/180),e=Math.sin(this.phi*Math.PI/180),i=t.a/Math.sqrt(1-t.epssq*e*e),a=(i+this.height_above_ellipsoid)*h,c=(i*(1-t.epssq)+this.height_above_ellipsoid)*e,r=Math.sqrt(a*a+c*c);return new X({r,phig:180/Math.PI*Math.asin(c/r),lambda:this.lambda})};x.prototype.clone=function(){return new x(this.options)}});var k=b((vt,L)=>{L.exports=g;function g(t){this.x=t.x,this.y=t.y,this.z=t.z,this.h=t.h,this.f=t.f,this.incl=t.incl,this.decl=t.decl,this.gv=t.gv,this.xdot=t.xdot,this.ydot=t.ydot,this.zdot=t.zdot,this.hdot=t.hdot,this.fdot=t.fdot,this.incldot=t.incldot,this.decldot=t.decldot,this.gvdot=t.gvdot}g.prototype.clone=function(){return new g(this)};g.prototype.scale=function(t){return new g({x:this.x*t,y:this.y*t,z:this.z*t,h:this.h*t,f:this.f*t,incl:this.incl*t,decl:this.decl*t,gv:this.gv*t,xdot:this.xdot*t,ydot:this.ydot*t,zdot:this.zdot*t,hdot:this.hdot*t,fdot:this.fdot*t,incldot:this.incldot*t,decldot:this.decldot*t,gvdot:this.gvdot*t})};g.prototype.subtract=function(t){return new g({x:this.x-t.x,y:this.y-t.y,z:this.z-t.z,h:this.h-t.h,f:this.f-t.f,incl:this.incl-t.incl,decl:this.decl-t.decl,gv:this.gv-t.gv,xdot:this.xdot-t.xdot,ydot:this.ydot-t.ydot,zdot:this.zdot-t.zdot,hdot:this.hdot-t.hdot,fdot:this.fdot-t.fdot,incldot:this.incldot-t.incldot,decldot:this.decldot-t.decldot,gvdot:this.gvdot-t.gvdot})};g.fromGeoMagneticVector=function(t){var h=t.bx,e=t.by,i=t.bz,a=Math.sqrt(h*h+e*e);return new g({x:h,y:e,z:i,h:a,f:Math.sqrt(a*a+i*i),decl:180/Math.PI*Math.atan2(e,h),incl:180/Math.PI*Math.atan2(i,a)})};g.fromSecularVariationVector=function(t){var h=t.bx,e=t.by,i=t.bz;return new g({xdot:h,ydot:e,zdot:i,hdot:(this.x*h+this.y*e)/this.h,fdot:(this.x*h+this.y*e+this.z*i)/this.f,decldot:180/Math.PI*(this.x*this.ydot-this.y*this.xdot)/(this.h*this.h),incldot:180/Math.PI*(this.h*this.zdot-this.z*this.hdot)/(this.f*this.f),gvdot:this.decldot})}});var Z=b((ft,U)=>{U.exports=P;function P(t){this.bx=t.bx,this.by=t.by,this.bz=t.bz}P.prototype.rotate=function(t,h){var e=Math.PI/180*(t.phig-h.phi);return new P({bz:this.bx*Math.sin(e)+this.bz*Math.cos(e),bx:this.bx*Math.cos(e)-this.bz*Math.sin(e),by:this.by})}});var W=b((_t,O)=>{var tt=q(),at=k(),et=Z();O.exports=w;function w(t){this.epoch=t.epoch,this.start_date=new Date(t.start_date),this.end_date=new Date(t.end_date),this.name=t.name||"",this.main_field_coeff_g=t.main_field_coeff_g||[0],this.main_field_coeff_h=t.main_field_coeff_h||[0],this.secular_var_coeff_g=t.secular_var_coeff_g||[0],this.secular_var_coeff_h=t.secular_var_coeff_h||[0],this.n_max=t.n_max||0,this.n_max_sec_var=t.n_max_sec_var||0,this.num_terms=this.n_max*(this.n_max+1)/2+this.n_max}w.prototype.getTimedModel=function(t,h=!1){var e=t.getUTCFullYear(),i=(t.valueOf()-Date.UTC(e))/(1e3*3600*24*365),a=e+i,c=a-this.epoch;if(t<this.start_date||t>this.end_date)if(h)console.error("Model is only valid from "+this.start_date.toDateString()+" to "+this.end_date.toDateString());else throw new Error("Model is only valid from "+this.start_date.toDateString()+" to "+this.end_date.toDateString());for(var r=new w({epoch:this.epoch,n_max:this.n_max,n_max_sec_var:this.n_max_sec_var,name:this.name,start_date:this.start_date,end_date:this.end_date}),d=r.n_max_sec_var,s=d*(d+1)/2+d,f=1;f<=this.n_max;f++)for(var l=0;l<=f;l++){var o=f*(f+1)/2+l,n=this.main_field_coeff_h[o],_=this.main_field_coeff_g[o],v=this.secular_var_coeff_h[o],m=this.secular_var_coeff_g[o];o<=s?(r.main_field_coeff_h[o]=n+c*v,r.main_field_coeff_g[o]=_+c*m,r.secular_var_coeff_h[o]=v,r.secular_var_coeff_g[o]=m):(r.main_field_coeff_h[o]=n,r.main_field_coeff_g[o]=_)}return r};w.prototype.getSummation=function(t,h,e){var i=0,a=0,c=0,r,d,s,f,l=h.relative_radius_power,o=h.cos_mlambda,n=h.sin_mlambda,_=this.main_field_coeff_g,v=this.main_field_coeff_h;for(r=1;r<=this.n_max;r++)for(d=0;d<=r;d++)s=r*(r+1)/2+d,c-=l[r]*(_[s]*o[d]+v[s]*n[d])*(r+1)*t.pcup[s],a+=l[r]*(_[s]*n[d]-v[s]*o[d])*d*t.pcup[s],i-=l[r]*(_[s]*o[d]+v[s]*n[d])*t.dpcup[s];var m=Math.cos(Math.PI/180*e.phig);if(Math.abs(m)>1e-10)a=a/m;else{a=0;var M=1,u,p,y=[1],j=Math.sin(Math.PI/180*e.phig);for(r=1;r<=this.n_max;r++)s=r*(r+1)/2+1,u=M*(2*r-1)/r,p=u*Math.sqrt(2*r/(r+1)),M=u,r==1?y[r]=y[r-1]:(f=((r-1)*(r-1)-1)/((2*r-1)*(2*r-3)),y[r]=j*y[r-1]-f*y[r-2]),a+=l[r]*(_[s]*n[1]-v[s]*o[1])*y[r]*p}return new et({bx:i,by:a,bz:c})};w.prototype.point=function(t){var h=t.length>2&&typeof t[2]=="number"?t[2]:0,e=new tt({lat:t[0],lon:t[1],height_above_ellipsoid:h}),i=e.toSpherical(),a=i.getLegendreFunction(this.n_max),c=i.getHarmonicVariables(e.ellipsoid,this.n_max),r=this.getSummation(a,c,i),d=r.rotate(i,e);return at.fromGeoMagneticVector(d)}});var Y=b((ut,rt)=>{rt.exports={main_field_coeff_g:[0,-29351.8,-1410.8,-2556.6,2951.1,1649.3,1361,-2404.1,1243.8,453.6,895,799.5,55.7,-281.1,12.1,-233.2,368.9,187.2,-138.7,-142,20.9,64.4,63.8,76.9,-115.7,-40.9,14.9,-60.7,79.5,-77,-8.8,59.3,15.8,2.5,-11.1,14.2,23.2,10.8,-17.5,2,-21.7,16.9,15,-16.8,.9,4.6,7.8,3,-.2,-2.5,-13.1,2.4,8.6,-8.7,-12.9,-1.3,-6.4,.2,2,-1,-.6,-.9,1.5,.9,-2.7,-3.9,2.9,-1.5,-2.5,2.4,-.6,-.1,-.6,-.1,1.1,-1,-.2,2.6,-2,-.2,.3,1.2,-1.3,.6,.6,.5,-.1,-.4,-.2,-1.3,-.7],main_field_coeff_h:[0,0,4545.4,0,-3133.6,-815.1,0,-56.6,237.5,-549.5,0,278.6,-133.9,212,-375.6,0,45.4,220.2,-122.9,43,106.1,0,-18.4,16.8,48.8,-59.8,10.9,72.7,0,-48.9,-14.4,-1,23.4,-7.4,-25.1,-2.3,0,7.1,-12.6,11.4,-9.7,12.7,.7,-5.2,3.9,0,-24.8,12.2,8.3,-3.3,-5.2,7.2,-.6,.8,10,0,3.3,0,2.4,5.3,-9.1,.4,-4.2,-3.8,.9,-9.1,0,0,2.9,-.6,.2,.5,-.3,-1.2,-1.7,-2.9,-1.8,-2.3,0,-1.3,.7,1,-1.4,0,.6,-.1,.8,.1,-1,.1,.2],secular_var_coeff_g:[0,12,9.7,-11.6,-5.2,-8,-1.3,-4.2,.4,-15.6,-1.6,-2.4,-6,5.6,-7,.6,1.4,0,.6,2.2,.9,-.2,-.4,.9,1.2,-.9,.3,.9,0,-.1,-.1,.5,-.1,-.8,-.8,.8,-.1,.2,0,.5,-.1,.3,.2,0,.2,0,-.1,.1,.3,-.3,0,.3,-.1,.1,-.1,.1,0,.1,.1,0,-.3,0,-.1,-.1,0,0,0,0,0,0,0,-.1,0,0,-.1,-.1,-.1,-.1,0,0,0,0,0,0,.1,0,0,0,-.1,0,-.1],secular_var_coeff_h:[0,0,-21.5,0,-27.7,-12.1,0,4,-.3,-4.1,0,-1.1,4.1,1.6,-4.4,0,-.5,2.2,.4,1.7,1.9,0,.3,-1.6,-.4,.9,.7,.9,0,.6,.5,-.8,0,-1,.6,-.2,0,-.2,.5,-.4,.4,-.5,-.6,.3,.2,0,-.3,.3,-.3,.3,.2,-.1,-.2,.4,.1,0,0,0,-.2,.1,-.1,.1,0,-.1,.2,0,0,0,.1,0,.1,0,0,.1,0,0,0,0,0,0,0,-.1,.1,0,0,0,0,0,0,0,-.1],n_max:12,n_max_sec_var:12,epoch:2025,name:"WMM-2025",start_date:"2024-11-13T03:00:00.000Z",end_date:"2029-11-13T03:00:00.000Z"}});var it=W(),ht=Y();window.magDeclination=(t,h,e)=>{try{return new it(ht).getTimedModel(e||new Date).point([t,h]).decl}catch{return null}};})();
@@ -540,6 +694,7 @@ function setNisab(mode){
 function onStdChange(){ store('nisabStd',$('nisabStd').value); calc(); }
 function onMadhabChange(byUser){
   const m = $('madhab').value;
+  if(byUser){ $('inhSchool').value=m; calcInherit(); }
   $('madhabNote').textContent = madhabNotes[m];
   nisabMode = m==='hanafi' ? 'silver' : 'gold';
   $('nisabStd').value = m==='hanafi' ? 'trad' : 'common';
@@ -663,7 +818,8 @@ function applyCurrency(code){
   $('currencyConfirm').textContent = known ? 'Currency: '+code+' ('+currencySymbolFor(code)+')' : 'Enter a custom currency symbol below.';
   calc();
 }
-function onCountryPick(){
+function onCountryPick(){ onCountryPickOnly(); currencyChanged(); }
+function onCountryPickOnly(){
   const t = $('countrySearch').value.trim().toLowerCase();
   const m = COUNTRY_CURRENCY.find(([c])=>c.toLowerCase()===t);
   if(m) applyCurrency(m[1]); else if(t==='custom / other') applyCurrency('CUSTOM');
@@ -682,13 +838,15 @@ function calc(){
   const need=[];
   if((nisabMode==='gold'||gg>0) && !(gp>0)) need.push('gold');
   if((nisabMode==='silver'||sg>0) && !(sp>0)) need.push('silver');
+  const other=fxTotal();
+  if(other.missing.length) need.push('exchange rate for '+other.missing.join(', '));
   if(need.length){
     ['nisabVal','netVal','zakatAmount'].forEach(i=>$(i).textContent='-');
-    $('statusMsg').innerHTML='<span class="no">Enter the '+need.join(' and ')+' price per gram to calculate.</span>';
+    $('statusMsg').innerHTML='<span class="no">Needed to calculate: '+need.map(x=>x==='gold'||x==='silver'?x+' price per gram':x).join(', ')+'.</span>';
     return;
   }
   const nisab = nisabMode==='silver' ? w.s*sp : w.g*gp;
-  const assets = ['cash','bank','receivables','stocks','inventory','crypto','retirement'].reduce((a,i)=>a+num(i),0) + gg*gp + sg*sp;
+  const assets = ['cash','bank','receivables','stocks','inventory','crypto','retirement'].reduce((a,i)=>a+num(i),0) + gg*gp + sg*sp + other.total;
   const net = assets - num('debts');
   const due = net>=nisab;
   $('nisabVal').textContent = fmt(nisab);
@@ -696,25 +854,7 @@ function calc(){
   $('zakatAmount').textContent = fmt(due ? net*0.025 : 0);
   $('statusMsg').innerHTML = due ? '<span class="ok">At or above Nisab. Zakat is due once a lunar year has passed.</span>' : '<span class="no">Below Nisab. No Zakat is due now.</span>';
 }
-function onPriceEdit(){ $('priceStatus').textContent='Using the prices you entered.'; calc(); }
-async function fetchPrices(){
-  const st=$('priceStatus'), btn=$('priceBtn'), code=currentCode;
-  if(code==='CUSTOM'){ st.textContent='Choose a listed country first, or type prices yourself.'; return; }
-  btn.disabled=true; st.textContent='Getting prices...';
-  try{
-    const get=async u=>{ const c=new AbortController(), t=setTimeout(()=>c.abort(),10000); try{ const r=await fetch(u,{signal:c.signal}); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ clearTimeout(t); } };
-    const [au,ag,fx]=await Promise.all([get('https://api.gold-api.com/price/XAU'),get('https://api.gold-api.com/price/XAG'),code==='USD'?{rates:{USD:1}}:get('https://open.er-api.com/v6/latest/USD')]);
-    const rate=fx.rates && fx.rates[code];
-    /* sanity limits, USD per troy ounce */
-    if(!(au.price>500&&au.price<50000&&ag.price>5&&ag.price<2000&&ag.price<au.price&&rate>0)) throw new Error('unexpected data');
-    if(code!==currentCode) return;
-    $('goldPrice').value=(au.price/31.1034768*rate).toFixed(2);
-    $('silverPrice').value=(ag.price/31.1034768*rate).toFixed(2);
-    st.textContent='Market (spot) prices fetched '+new Date().toLocaleString()+' in '+code+'. Local buying and selling prices, and the street exchange rate, can differ. Check them against a local dealer.';
-    calc();
-  }catch(e){ st.textContent='Could not get prices here (the preview page blocks this, or the service is down). Type them in from a local dealer.'; }
-  finally{ btn.disabled=false; }
-}
+function onPriceEdit(){ priceManual=true; $('priceStatus').textContent='Using the prices you entered.'; calc(); }
 function renderHawl(){
   const v=$('hawlStart').value, out=$('hawlOut');
   store('hawl',v);
@@ -740,7 +880,8 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initMoney(); initWall();
+  $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Halal food','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
 /* Settings menu */
@@ -979,21 +1120,28 @@ function setQSize(v){ document.documentElement.style.setProperty('--qsize',v+'px
 function setQTrans(on){ store('qtrans',on); document.querySelectorAll('#qVerses .qen').forEach(e=>e.hidden=!on); }
 
 /* Audio recitation (streamed) */
-const player=new Audio(); const audio={n:0,a:0,times:0};
+const player=new Audio(); const audio={n:0,a:0,times:0,ticket:0,url:''};
 function ayahUrl(n,a){ return 'https://cdn.islamic.network/quran/audio/128/'+$('reciter').value+'/'+verseIndex(n,a)+'.mp3'; }
-function markPlaying(){ document.querySelectorAll('.ayah.playing').forEach(c=>c.classList.remove('playing')); const c=audio.n===openN&&$('ay-'+audio.a); if(c) c.classList.add('playing'); return c; }
+function markPlaying(){ document.querySelectorAll('.ayah.playing,.mv.playing').forEach(c=>c.classList.remove('playing')); const c = page==='mushaf' ? document.querySelector('.mv[data-s="'+audio.n+'"][data-a="'+audio.a+'"]') : audio.n===openN&&$('ay-'+audio.a); if(c) c.classList.add('playing'); return c; }
 function playVerse(n,a,keepCount){
   audio.n=n; audio.a=a; if(!keepCount) audio.times=0;
   $('player').hidden=false; document.body.classList.add('has-player');
   $('pTitle').textContent=QURAN[n-1].en+' '+n+':'+a; $('pSub').textContent='Loading...';
-  player.src=ayahUrl(n,a); startPlayer();
+  const ticket=++audio.ticket; player.pause();
+  if(page==='mushaf'){ const p=pageOf(n,a); if(!shownPages().includes(p)) goPage(p); }
+  savedAudio(n,a).then(blob=>{
+    if(ticket!==audio.ticket||!audio.n) return;
+    if(audio.url){ URL.revokeObjectURL(audio.url); audio.url=''; }
+    if(blob) audio.url=URL.createObjectURL(blob);
+    player.src=audio.url||ayahUrl(n,a); startPlayer();
+  });
   const c=markPlaying(); if(c) c.scrollIntoView({block:'center',behavior:'smooth'});
 }
 function startPlayer(){ const r=player.play(); if(r) r.catch(e=>{ if(e&&e.name!=='AbortError') audioFailed(); }); }
 function audioFailed(){ if(audio.n) $('pSub').textContent='Could not play. Check your internet connection.'; }
 function togglePlay(){ if(player.paused) startPlayer(); else player.pause(); }
 function stepAudio(d){ if(audio.n&&exists(audio.n,audio.a+d)) playVerse(audio.n,audio.a+d); else stopAudio(); }
-function stopAudio(){ audio.n=0; player.pause(); player.removeAttribute('src'); $('player').hidden=true; document.body.classList.remove('has-player'); document.querySelectorAll('.ayah.playing').forEach(c=>c.classList.remove('playing')); }
+function stopAudio(){ audio.n=0; audio.ticket++; player.pause(); player.removeAttribute('src'); $('player').hidden=true; document.body.classList.remove('has-player'); document.querySelectorAll('.ayah.playing,.mv.playing').forEach(c=>c.classList.remove('playing')); }
 function onReciter(){ store('reciter',$('reciter').value); if(audio.n) playVerse(audio.n,audio.a); }
 function setPlayIcon(){ $('playBtn').textContent=player.paused?'▶':'❚❚'; $('playBtn').setAttribute('aria-label',player.paused?'Play':'Pause'); }
 player.addEventListener('playing',()=>{ $('pSub').textContent=$('reciter').selectedOptions[0].textContent; setPlayIcon(); });
@@ -1004,6 +1152,7 @@ player.addEventListener('ended',()=>{
   audio.times++;
   if(audio.times<Number($('repeat').value)){ player.currentTime=0; startPlayer(); }
   else if($('autoNext').checked&&exists(audio.n,audio.a+1)) playVerse(audio.n,audio.a+1);
+  else if($('autoNext').checked&&page==='mushaf'&&exists(audio.n+1,1)) playVerse(audio.n+1,1);
   else stopAudio();
 });
 
@@ -1016,8 +1165,11 @@ function resultCard(n,a,text,q){
   if(at<0) p.textContent=text; else p.append(text.slice(0,at), el('mark','',text.slice(at,at+q.length)), text.slice(at+q.length));
   card.append(p); return card;
 }
+/* Everyday words, mapped to the wording of the Pickthall translation */
+const OLD_WORDS={zakat:'poor-due',zakah:'poor-due',zakaat:'poor-due',salah:'worship',salat:'worship',namaz:'worship',hajj:'pilgrimage',sawm:'fasting',roza:'fasting',jannah:'paradise',jahannam:'hell',sabr:'steadfast',tawbah:'repent',dua:'supplicat'};
+const quranTerm = q => Object.prototype.hasOwnProperty.call(OLD_WORDS,q) ? OLD_WORDS[q] : q;
 function runSearch(){
-  const raw=$('vSearch').value.trim(), q=raw.toLowerCase(), out=$('searchOut'), status=$('searchStatus');
+  const raw=$('vSearch').value.trim(), typed=raw.toLowerCase(), q=quranTerm(typed), out=$('searchOut'), status=$('searchStatus');
   out.replaceChildren();
   const ref=raw.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);
   if(!ref&&q.length<3){ status.textContent='Searches the Pickthall English meaning. Type at least 3 letters.'; return; }
@@ -1026,7 +1178,7 @@ function runSearch(){
     out.replaceChildren();
     if(ref){ const n=+ref[1], a=+ref[2]; if(exists(n,a)){ out.append(resultCard(n,a,QURAN[n-1].v[a-1][1])); status.textContent='1 verse'; } else status.textContent='There is no verse '+n+':'+a+'.'; return; }
     const hits=[]; QURAN.forEach(s=>s.v.forEach((v,i)=>{ if(v[1].toLowerCase().includes(q)) hits.push([s.n,i+1,v[1]]); }));
-    status.textContent = hits.length ? hits.length+(hits.length===1?' verse':' verses')+(hits.length>100?'. Showing the first 100.':'') : 'No verses found. Pickthall uses older English, such as "thee" and "hath".';
+    status.textContent = hits.length ? (q!==typed?'Pickthall\'s wording is "'+q+'". ':'')+hits.length+(hits.length===1?' verse':' verses')+(hits.length>100?'. Showing the first 100.':'') : 'No verses found. Pickthall uses older English, such as "thee" and "hath".';
     out.append(...hits.slice(0,100).map(x=>resultCard(x[0],x[1],x[2],q)));
   }).catch(()=>{ status.textContent='Could not load the Quran text.'; });
 }
@@ -1069,7 +1221,7 @@ function drawCalendar(){
     box.replaceChildren(...['S','M','T','W','T','F','S'].map(d=>el('b','',d)));
     for(let b=0;b<dayAt(list[0]).getUTCDay();b++) box.append(el('span'));
     list.forEach(i=>{
-      const day=dayAt(i), hd=hijriAdj(day), special=(hd.m===12&&hd.d>=9&&hd.d<=13)||(hd.m===1&&(hd.d===9||hd.d===10))||(hd.m===10&&hd.d===1)||(hd.m===9&&hd.d===1)||(hd.m!==9&&hd.d>=13&&hd.d<=15);
+      const day=dayAt(i), hd=hijriAdj(day), special=(hd.m===12&&hd.d>=8&&hd.d<=13)||(hd.m===1&&(hd.d===9||hd.d===10))||(hd.m===10&&hd.d===1)||(hd.m===9&&hd.d===1)||(hd.m!==9&&hd.d>=13&&hd.d<=15);
       const b=button((i===0?'today ':'')+(special?'special':''),'',()=>{
         box.querySelectorAll('.sel').forEach(e=>e.classList.remove('sel')); b.classList.add('sel');
         $('calInfo').innerHTML='<strong>'+hd.d+' '+HM[hd.m-1]+'</strong> · '+day.toLocaleDateString(undefined,{timeZone:'UTC',weekday:'long',day:'numeric',month:'long',year:'numeric'})+hintHTML(hintsFor(hd,day.getUTCDay()));
@@ -1112,13 +1264,506 @@ function findPlaces(what){
   if(window.HidayaApp) location.href=url; else window.open(url,'_blank','noopener');
 }
 
+/* Today's metal prices and exchange rates, saved for offline use */
+const MARKET_MAX_AGE=6*3600e3;
+let priceManual=false, marketBusy=null;
+const market = () => { const m=load('market'); return m&&m.au>0&&m.ag>0&&m.rates ? m : null; };
+async function getJSON(u){ const c=new AbortController(), t=setTimeout(()=>c.abort(),12000); try{ const r=await fetch(u,{signal:c.signal,cache:'no-store'}); if(!r.ok) throw new Error(r.status); return await r.json(); } finally{ clearTimeout(t); } }
+function refreshMarket(force){
+  const m=market();
+  if(!force&&m&&Date.now()-m.t<MARKET_MAX_AGE&&new Date(m.t).toDateString()===new Date().toDateString()) return Promise.resolve(true);
+  if(!marketBusy) marketBusy=(async()=>{
+    try{
+      const [au,ag,fx]=await Promise.all([getJSON('https://api.gold-api.com/price/XAU'),getJSON('https://api.gold-api.com/price/XAG'),getJSON('https://open.er-api.com/v6/latest/USD')]);
+      /* sanity limits, USD per troy ounce */
+      if(!(au.price>500&&au.price<50000&&ag.price>5&&ag.price<2000&&ag.price<au.price&&fx.rates&&fx.rates.USD===1)) throw new Error('unexpected data');
+      store('market',{t:Date.now(),au:au.price,ag:ag.price,rates:fx.rates});
+      return true;
+    }catch(e){ return false; }
+    finally{ marketBusy=null; }
+  })();
+  return marketBusy;
+}
+function applyMarket(failed){
+  const m=market(), st=$('priceStatus');
+  drawFx();
+  if(priceManual){ st.textContent='Using the prices you entered. Tap the button to go back to market prices.'; calc(); return; }
+  const rate = m && currentCode!=='CUSTOM' ? m.rates[currentCode] : 0;
+  if(rate>0){
+    $('goldPrice').value=(m.au/31.1034768*rate).toFixed(2); $('silverPrice').value=(m.ag/31.1034768*rate).toFixed(2);
+    const old=new Date(m.t).toDateString()!==new Date().toDateString();
+    st.textContent=(old||failed?'Could not update. Showing saved prices from ':'Market (spot) prices in '+currentCode+', updated ')+new Date(m.t).toLocaleString()+'. Local buying and selling prices, and the street exchange rate, can differ.';
+  } else {
+    $('goldPrice').value=''; $('silverPrice').value='';
+    st.textContent = currentCode==='CUSTOM' ? 'For a custom currency, type the prices per gram.' : 'No market price yet. Connect to the internet once, or type prices per gram.';
+  }
+  calc();
+}
+function autoPrices(force){
+  if(force){ priceManual=false; $('priceStatus').textContent='Getting prices...'; }
+  applyMarket();
+  return refreshMarket(force).then(ok=>applyMarket(!ok));
+}
+
+/* Savings held in other currencies */
+let fxRows=[];
+function codes(){ return [...new Set(COUNTRY_CURRENCY.map(x=>x[1]))].sort(); }
+function fxRate(row){
+  if(row.rate>0) return Number(row.rate);
+  if(row.code===currentCode) return 1;
+  const m=market(); return m&&m.rates[row.code]>0&&m.rates[currentCode]>0 ? m.rates[currentCode]/m.rates[row.code] : 0;
+}
+function fxTotal(){
+  let total=0; const missing=[];
+  fxRows.forEach(r=>{ const a=Math.max(0,parseFloat(r.amount)||0); if(!a) return; const x=fxRate(r); if(x>0) total+=a*x; else missing.push(r.code); });
+  return {total,missing};
+}
+function saveFx(){ store('fxrows',fxRows); calc(); fxNotes(); }
+function fxNotes(){
+  document.querySelectorAll('#fxList .fxrow').forEach((box,i)=>{
+    const r=fxRows[i], x=fxRate(r), a=Math.max(0,parseFloat(r.amount)||0);
+    box.querySelector('.hint').textContent = x>0 ? '= '+fmt(a*x)+'  (1 '+r.code+' = '+Number(x.toPrecision(6))+' '+currentCode+(r.rate>0?', your rate':'')+')' : 'No exchange rate saved. Type your own rate.';
+  });
+}
+function drawFx(){
+  const list=$('fxList');
+  if(list.contains(document.activeElement)){ fxNotes(); return; }
+  list.replaceChildren(...fxRows.map((r,i)=>{
+    const box=el('div','fxrow'), sel=el('select'), amt=el('input'), rate=el('input');
+    codes().forEach(c=>{ const o=el('option','',c); o.value=c; sel.append(o); }); sel.value=r.code; sel.setAttribute('aria-label','Currency');
+    sel.onchange=()=>{ r.code=sel.value; r.rate=''; rate.value=''; saveFx(); };
+    amt.type=rate.type='number'; amt.min=rate.min='0'; amt.step=rate.step='any';
+    amt.value=r.amount||''; amt.placeholder='Amount'; amt.setAttribute('aria-label','Amount in this currency'); amt.oninput=()=>{ r.amount=amt.value; saveFx(); };
+    rate.value=r.rate||''; rate.placeholder='Own rate (optional)'; rate.setAttribute('aria-label','Your own exchange rate for 1 unit'); rate.oninput=()=>{ r.rate=rate.value; saveFx(); };
+    const del=button('step','\u2715',()=>{ fxRows.splice(i,1); document.activeElement.blur(); saveFx(); drawFx(); }); del.setAttribute('aria-label','Remove currency');
+    box.append(sel,amt,del,rate,el('p','hint'));
+    return box;
+  }));
+  fxNotes();
+}
+function addFx(){ fxRows.push({code:currentCode==='USD'?'GYD':'USD',amount:'',rate:''}); store('fxrows',fxRows); document.activeElement.blur(); drawFx(); calc(); }
+let lastCode='';
+function currencyChanged(){
+  if(currentCode===lastCode) return;
+  lastCode=currentCode; priceManual=false;
+  fxRows.forEach(r=>r.rate=''); /* own rates were per old currency */
+  store('country',$('countrySearch').value);
+  autoPrices(false);
+}
+function initMoney(){
+  const c=load('country'); if(c){ $('countrySearch').value=c; onCountryPickOnly(); }
+  lastCode=currentCode;
+  const f=load('fxrows'); if(Array.isArray(f)) fxRows=f.filter(r=>r&&codes().includes(r.code));
+  autoPrices(false);
+  addEventListener('online',()=>autoPrices(false));
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) autoPrices(false); });
+}
+
+/* Inheritance */
+const HEIR_GROUPS=[
+ ['Spouse and children',[['husband','Husband',1],['wife','Wives',4],['son','Sons'],['daughter','Daughters'],['grandson','Son\'s sons'],['granddaughter','Son\'s daughters']]],
+ ['Parents and grandparents',[['father','Father',1],['mother','Mother',1],['grandfather','Father\'s father',1],['paternal_grandmother','Father\'s mother',1],['maternal_grandmother','Mother\'s mother',1]]],
+ ['Brothers and sisters',[['full_brother','Full brothers'],['full_sister','Full sisters'],['paternal_brother','Half-brothers (same father)'],['paternal_sister','Half-sisters (same father)'],['maternal_brother','Half-brothers (same mother)'],['maternal_sister','Half-sisters (same mother)']]],
+ ['Other male relatives on the father\'s side',[['full_nephew','Full brother\'s sons'],['paternal_nephew','Paternal half-brother\'s sons'],['full_uncle','Father\'s full brothers'],['paternal_uncle','Father\'s paternal half-brothers'],['full_cousin','Full uncle\'s sons'],['paternal_cousin','Paternal half-uncle\'s sons']]]];
+const heirCount={};
+const heirName = h => HEIR_GROUPS.flatMap(g=>g[1]).find(x=>x[0]===h)[1];
+function buildHeirs(){
+  $('heirs').replaceChildren(...HEIR_GROUPS.map(([title,list],gi)=>{
+    const d=el('details','card'); d.open=gi<2; d.append(el('summary','',title));
+    list.forEach(([key,label,max])=>{
+      const row=el('div','row'), ctl=el('span','stepper'), val=el('span','count','0'); val.id='h-'+key;
+      const bump=by=>{ let v=Math.max(0,Math.min(max||30,(heirCount[key]||0)+by)); heirCount[key]=v; val.textContent=v; if(v&&key==='husband'){ heirCount.wife=0; $('h-wife').textContent=0; } if(v&&key==='wife'){ heirCount.husband=0; $('h-husband').textContent=0; } calcInherit(); };
+      const minus=button('step','\u2212',()=>bump(-1)), plus=button('step','+',()=>bump(1)); minus.setAttribute('aria-label','Fewer: '+label); plus.setAttribute('aria-label','More: '+label);
+      ctl.append(minus,val,plus); row.append(el('label','',label),ctl); d.append(row);
+    });
+    return d;
+  }));
+}
+function clearHeirs(){ Object.keys(heirCount).forEach(k=>delete heirCount[k]); document.querySelectorAll('#heirs .count').forEach(e=>e.textContent='0'); calcInherit(); }
+const frac = f => f.d===1n ? String(f.n) : f.n+'/'+f.d;
+const fnum = f => Number(f.n)/Number(f.d);
+function calcInherit(){
+  const out=$('inhOut'), pos=id=>Math.max(0,num(id));
+  const gross=pos('estate'), first=pos('funeral')+pos('estDebts'), afterDebts=Math.max(0,gross-first);
+  const asked=pos('bequest'), allowed=Math.min(asked,afterDebts/3), net=afterDebts-allowed;
+  const money=v=>(currentCode==='CUSTOM'?$('currencySymbol').value:currentCode)+' '+v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+  out.replaceChildren();
+  const box=el('div','card'); out.append(box);
+  if(gross>0){
+    box.append(el('p','', 'To share among heirs: '+money(net)));
+    if(first>gross) box.append(el('p','no','Funeral costs and debts are more than the estate, so nothing is left to inherit.'));
+    if(asked>allowed+0.005) box.append(el('p','no','The bequest is limited here to one third ('+money(allowed)+'). Anything more needs the consent of the heirs.'));
+  }
+  const school=$('inhSchool').value, r=FARAID.calculate(heirCount,school);
+  if(r.error){ box.append(el('p','hint',r.error)); return; }
+  if(r.refer){ box.append(el('p','no',r.refer)); return; }
+  r.rows.forEach(x=>{
+    const item=el('div','heir'), top=el('div','tot'), pct=fnum(x.total)*100;
+    top.append(el('span','',heirName(x.heir)+(x.count>1?' ('+x.count+')':'')), el('span','',frac(x.total)+'  \u00B7  '+(+pct.toFixed(2))+'%'));
+    item.append(top);
+    if(gross>0) item.append(el('div','', money(net*fnum(x.total))+(x.count>1?' in total, '+money(net*fnum(x.each))+' each':'')));
+    else if(x.count>1) item.append(el('div','','Each: '+frac(x.each)));
+    item.append(el('div','label',x.why)); box.append(item);
+  });
+  if(r.unallocated.n>0n) box.append(el('p','no','Not allotted: '+frac(r.unallocated)+(gross>0?' ('+money(net*fnum(r.unallocated))+')':'')));
+  r.notes.forEach(t=>box.append(el('p','hint',t)));
+}
+function onSchool(){ calcInherit(); }
+function initInherit(){ buildHeirs(); const m=$('madhab').value; $('inhSchool').value=m; }
+
+/* Hadith */
+const loadHadith=()=>loadScript('hadith.js','HADITH');
+const normAr = s => s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,'').replace(/[\u0622\u0623\u0625\u0671]/g,'\u0627').replace(/\u0649/g,'\u064A').replace(/\u0629/g,'\u0647');
+const normEn = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u2018\u2019'`\u02BF\u02BE]/g,'');
+let hIndex=null;
+function hadithMatches(q){
+  if(!hIndex) hIndex=HADITH.rows.map(r=>({t:normEn(r[1]),b:normEn(r[1]+' '+r[2]+' '+r[5]),a:normAr(r[3])}));
+  const arabic=/[\u0600-\u06FF]/.test(q), words=(arabic?normAr(q):normEn(q)).split(/\s+/).filter(Boolean);
+  if(!words.length) return HADITH.rows;
+  const first=[], rest=[];
+  HADITH.rows.forEach((r,i)=>{ const x=hIndex[i]; if(arabic){ if(words.every(w=>x.a.includes(w))) first.push(r); } else if(words.every(w=>x.t.includes(w))) first.push(r); else if(words.every(w=>x.b.includes(w))) rest.push(r); });
+  return first.concat(rest);
+}
+function hadithCard(r){
+  const [id,title,text,arabic,grade,attr,ref,expl,benefits]=r;
+  const d=el('details','card hadith'); d.dataset.id=id;
+  const s=el('summary'); s.append(el('span','htitle',title), el('span','tags',grade.replace(/[\[\]]/g,'')+' \u00B7 '+attr.replace(/[\[\]]/g,''))); d.append(s);
+  d.addEventListener('toggle',()=>{
+    if(!d.open||d.dataset.done) return; d.dataset.done=1;
+    const a=el('p','harabic',arabic); a.lang='ar'; a.dir='rtl';
+    d.append(a, el('p','pre',text));
+    const sec=(name,body,rtl)=>{ if(!body) return; const x=el('details'); x.append(el('summary','',name)); const p=el('p','pre',body); if(rtl) p.dir='rtl'; x.append(p); d.append(x); };
+    sec('Explanation',expl); sec('Benefits',benefits); sec('Source references (Arabic, with numbers)',ref,true);
+    const link=el('a','','HadeethEnc.com, entry '+id); link.href='https://hadeethenc.com/en/browse/hadith/'+encodeURIComponent(id); link.target='_blank'; link.rel='noopener';
+    const p=el('p','hint'); p.append('Source: ',link,', English version '+HADITH.version+'.'); d.append(p);
+    const sh=button('act','\u2197 Share',()=>shareText(arabic+'\n\n'+text+'\n\n'+grade+' '+attr+'\nSource: HadeethEnc.com (v'+HADITH.version+') https://hadeethenc.com/en/browse/hadith/'+id,sh));
+    d.append(sh);
+  });
+  return d;
+}
+let hShown=20, hTimer=0;
+function queueHadith(){ clearTimeout(hTimer); hTimer=setTimeout(()=>{ hShown=20; drawHadith(); },250); }
+function drawHadith(){
+  const status=$('hStatus');
+  if(!window.HADITH) status.textContent='Loading hadith...';
+  loadHadith().then(()=>{
+    const q=$('hSearch').value.trim(), found=hadithMatches(q);
+    status.textContent=(q?found.length+(found.length===1?' result':' results'):found.length+' entries graded Sahih or Hasan')+'.';
+    const keep={}; $('hList').querySelectorAll('details.hadith[open]').forEach(d=>keep[d.dataset.id]=d);
+    $('hList').replaceChildren(...found.slice(0,hShown).map(r=>keep[r[0]]||hadithCard(r)));
+    $('hMore').hidden=found.length<=hShown; $('hInfo').textContent=HADITH.info;
+  }).catch(()=>{ status.textContent='Could not load the hadith. Connect to the internet and try again.'; });
+}
+function moreHadith(){ hShown+=20; drawHadith(); }
+
+/* Rulings: opens IslamQA.org; its answers are not copied into this app */
+function searchRulings(q){
+  q=(q===undefined?$('rSearch').value:q).trim();
+  if(!q){ $('rStatus').textContent='Type a question or topic first.'; return; }
+  if(navigator.onLine===false){ $('rStatus').textContent='You are offline. Rulings need an internet connection.'; return; }
+  $('rStatus').textContent='';
+  openExternal('https://www.google.com/search?q='+encodeURIComponent('site:islamqa.org '+q));
+}
+function openExternal(url){ if(window.HidayaApp) location.href=url; else window.open(url,'_blank','noopener'); }
+function shareText(text,btn){
+  const label=btn.textContent, done=m=>{ btn.textContent=m; setTimeout(()=>btn.textContent=label,2000); };
+  if(window.HidayaApp&&HidayaApp.share){ HidayaApp.share(text); return; }
+  if(navigator.share){ navigator.share({text}).catch(()=>{}); return; }
+  (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>done('\u2713 Copied'),()=>done('Could not copy'));
+}
+
+/* Search everything, on the main menu */
+let gTimer=0;
+function queueGlobal(){ clearTimeout(gTimer); const on=$('gSearch').value.trim().length>0; $('menu').hidden=on; $('gOut').hidden=!on; if(on) gTimer=setTimeout(globalSearch,220); }
+const FEATURE_WORDS={prayer:'salah salat namaz times fajr dhuhr asr maghrib isha adhan',today:'checklist tracker streak fasting',qibla:'compass kaaba direction',duas:'dua supplication',mushaf:'book page recite recitation hifz memorise memorize',quran:'read listen audio surah juz tajweed',search:'verse ayah',saved:'bookmark note',plan:'khatm progress',hadith:'sunnah prophet bukhari muslim',rulings:'fatwa ruling halal haram question islamqa',hijri:'calendar date eid',ramadan:'suhoor iftar fast sawm',zakat:'gold silver nisab money currency',inherit:'inheritance faraid estate will heirs',safar:'travel qasr journey',qada:'missed makeup qadha',places:'mosque masjid halal restaurant',backup:'restore export save data',wallpaper:'background picture lock screen'};
+function globalSearch(){
+  const raw=$('gSearch').value.trim(), q=normEn(raw), out=$('gOut'); if(!raw) return;
+  const section=(title,nodes)=>{ if(!nodes.length) return null; const d=el('div','card'); d.append(el('h2','',title)); const l=el('div','slist'); l.append(...nodes); d.append(l); return d; };
+  const draw=()=>{
+    if($('gSearch').value.trim()!==raw) return;
+    const parts=[];
+    const feats=Object.keys(FEATURE_WORDS).filter(k=>normEn(PAGES[k][0]+' '+FEATURE_WORDS[k]).split(/\s+/).some(w=>w.startsWith(q))||normEn(PAGES[k][0]).includes(q));
+    parts.push(section('Features',feats.map(k=>listButton(PAGES[k][0],'Open',()=>go(k)))));
+    if(window.QURAN){
+      const p=plain(raw);
+      parts.push(section('Surahs',QURAN.filter(s=>(p&&plain(s.en).includes(p))||String(s.n)===raw||(/[\u0600-\u06FF]/.test(raw)&&normAr(s.ar).includes(normAr(raw)))).slice(0,6).map(s=>listButton(s.n+'. '+s.en,s.ar,()=>readVerse(s.n,1),'sar'))));
+      const ref=raw.match(/^(\d{1,3})\s*[:.]\s*(\d{1,3})$/);
+      if(ref&&exists(+ref[1],+ref[2])) parts.push(section('Verse',[resultCard(+ref[1],+ref[2],QURAN[ref[1]-1].v[ref[2]-1][1])]));
+      else if(raw.length>=3){
+        const term=quranTerm(raw.toLowerCase()), hits=[]; QURAN.forEach(s=>s.v.forEach((v,i)=>{ if(v[1].toLowerCase().includes(term)) hits.push([s.n,i+1,v[1]]); }));
+        const nodes=hits.slice(0,4).map(x=>resultCard(x[0],x[1],x[2],term));
+        if(hits.length>4) nodes.push(listButton('See all '+hits.length+' verses','\u2192',()=>{ $('vSearch').value=raw; go('search'); runSearch(); }));
+        parts.push(section('Quran',nodes));
+      }
+      parts.push(section('Quranic duas',raw.length>=3?DUAS.filter(d=>normEn(d[0]).includes(q)).slice(0,4).map(d=>listButton(d[0],d[1]+':'+d[2],()=>readVerse(d[1],d[2]))):[]));
+    }
+    if(window.HADITH&&raw.length>=3){
+      const found=hadithMatches(raw);
+      const nodes=found.slice(0,4).map(r=>listButton(r[1],r[4].replace(/[\[\]]/g,''),()=>openHadith(raw,r[0])));
+      if(found.length>4) nodes.push(listButton('See all '+found.length+' hadith','\u2192',()=>openHadith(raw)));
+      parts.push(section('Hadith',nodes));
+    }
+    const mine=rulingMatches(raw).slice(0,4).map(x=>listButton(x.r.title,'Saved',()=>openSavedRuling(x.i)));
+    parts.push(section('My saved rulings',mine));
+    parts.push(section('Rulings (needs internet)',[listButton('Search IslamQA.org for "'+raw+'"','\u2197',()=>searchRulings(raw))]));
+    out.replaceChildren(...parts.filter(Boolean));
+  };
+  draw();
+  loadQuran().then(draw).catch(()=>{});
+  if(raw.length>=3) loadHadith().then(draw).catch(()=>{});
+}
+function openHadith(q,id){
+  $('hSearch').value=q; hShown=20; go('hadith');
+  loadHadith().then(()=>{ drawHadith(); if(id) setTimeout(()=>{ let d=$('hList').querySelector('details[data-id="'+id+'"]'); if(!d){ d=hadithCard(HADITH.rows.find(r=>r[0]===id)); $('hList').prepend(d); } d.open=true; d.scrollIntoView({block:'start'}); },80); });
+}
+
+/* Mushaf: the 604 pages of the Madinah layout (same verses per page; line breaks differ) */
+const PAGE_START=[[1,1],[2,1],[2,6],[2,17],[2,25],[2,30],[2,38],[2,49],[2,58],[2,62],[2,70],[2,77],[2,84],[2,89],[2,94],[2,102],[2,106],[2,113],[2,120],[2,127],[2,135],[2,142],[2,146],[2,154],[2,164],[2,170],[2,177],[2,182],[2,187],[2,191],[2,197],[2,203],[2,211],[2,216],[2,220],[2,225],[2,231],[2,234],[2,238],[2,246],[2,249],[2,253],[2,257],[2,260],[2,265],[2,270],[2,275],[2,282],[2,283],[3,1],[3,10],[3,16],[3,23],[3,30],[3,38],[3,46],[3,53],[3,62],[3,71],[3,78],[3,84],[3,92],[3,101],[3,109],[3,116],[3,122],[3,133],[3,141],[3,149],[3,154],[3,158],[3,166],[3,174],[3,181],[3,187],[3,195],[4,1],[4,7],[4,12],[4,15],[4,20],[4,24],[4,27],[4,34],[4,38],[4,45],[4,52],[4,60],[4,66],[4,75],[4,80],[4,87],[4,92],[4,95],[4,102],[4,106],[4,114],[4,122],[4,128],[4,135],[4,141],[4,148],[4,155],[4,163],[4,171],[4,176],[5,3],[5,6],[5,10],[5,14],[5,18],[5,24],[5,32],[5,37],[5,42],[5,46],[5,51],[5,58],[5,65],[5,71],[5,77],[5,83],[5,90],[5,96],[5,104],[5,109],[5,114],[6,1],[6,9],[6,19],[6,28],[6,36],[6,45],[6,53],[6,60],[6,69],[6,74],[6,82],[6,91],[6,95],[6,102],[6,111],[6,119],[6,125],[6,132],[6,138],[6,143],[6,147],[6,152],[6,158],[7,1],[7,12],[7,23],[7,31],[7,38],[7,44],[7,52],[7,58],[7,68],[7,74],[7,82],[7,88],[7,96],[7,105],[7,121],[7,131],[7,138],[7,144],[7,150],[7,156],[7,160],[7,164],[7,171],[7,179],[7,188],[7,196],[8,1],[8,9],[8,17],[8,26],[8,34],[8,41],[8,46],[8,53],[8,62],[8,70],[9,1],[9,7],[9,14],[9,21],[9,27],[9,32],[9,37],[9,41],[9,48],[9,55],[9,62],[9,69],[9,73],[9,80],[9,87],[9,94],[9,100],[9,107],[9,112],[9,118],[9,123],[10,1],[10,7],[10,15],[10,21],[10,26],[10,34],[10,43],[10,54],[10,62],[10,71],[10,79],[10,89],[10,98],[10,107],[11,6],[11,13],[11,20],[11,29],[11,38],[11,46],[11,54],[11,63],[11,72],[11,82],[11,89],[11,98],[11,109],[11,118],[12,5],[12,15],[12,23],[12,31],[12,38],[12,44],[12,53],[12,64],[12,70],[12,79],[12,87],[12,96],[12,104],[13,1],[13,6],[13,14],[13,19],[13,29],[13,35],[13,43],[14,6],[14,11],[14,19],[14,25],[14,34],[14,43],[15,1],[15,16],[15,32],[15,52],[15,71],[15,91],[16,7],[16,15],[16,27],[16,35],[16,43],[16,55],[16,65],[16,73],[16,80],[16,88],[16,94],[16,103],[16,111],[16,119],[17,1],[17,8],[17,18],[17,28],[17,39],[17,50],[17,59],[17,67],[17,76],[17,87],[17,97],[17,105],[18,5],[18,16],[18,21],[18,28],[18,35],[18,46],[18,54],[18,62],[18,75],[18,84],[18,98],[19,1],[19,12],[19,26],[19,39],[19,52],[19,65],[19,77],[19,96],[20,13],[20,38],[20,52],[20,65],[20,77],[20,88],[20,99],[20,114],[20,126],[21,1],[21,11],[21,25],[21,36],[21,45],[21,58],[21,73],[21,82],[21,91],[21,102],[22,1],[22,6],[22,16],[22,24],[22,31],[22,39],[22,47],[22,56],[22,65],[22,73],[23,1],[23,18],[23,28],[23,43],[23,60],[23,75],[23,90],[23,105],[24,1],[24,11],[24,21],[24,28],[24,32],[24,37],[24,44],[24,54],[24,59],[24,62],[25,3],[25,12],[25,21],[25,33],[25,44],[25,56],[25,68],[26,1],[26,20],[26,40],[26,61],[26,84],[26,112],[26,137],[26,160],[26,184],[26,207],[27,1],[27,14],[27,23],[27,36],[27,45],[27,56],[27,64],[27,77],[27,89],[28,6],[28,14],[28,22],[28,29],[28,36],[28,44],[28,51],[28,60],[28,71],[28,78],[28,85],[29,7],[29,15],[29,24],[29,31],[29,39],[29,46],[29,53],[29,64],[30,6],[30,16],[30,25],[30,33],[30,42],[30,51],[31,1],[31,12],[31,20],[31,29],[32,1],[32,12],[32,21],[33,1],[33,7],[33,16],[33,23],[33,31],[33,36],[33,44],[33,51],[33,55],[33,63],[34,1],[34,8],[34,15],[34,23],[34,32],[34,40],[34,49],[35,4],[35,12],[35,19],[35,31],[35,39],[35,45],[36,13],[36,28],[36,41],[36,55],[36,71],[37,1],[37,25],[37,52],[37,77],[37,103],[37,127],[37,154],[38,1],[38,17],[38,27],[38,43],[38,62],[38,84],[39,6],[39,11],[39,22],[39,32],[39,41],[39,48],[39,57],[39,68],[39,75],[40,8],[40,17],[40,26],[40,34],[40,41],[40,50],[40,59],[40,67],[40,78],[41,1],[41,12],[41,21],[41,30],[41,39],[41,47],[42,1],[42,11],[42,16],[42,23],[42,32],[42,45],[42,52],[43,11],[43,23],[43,34],[43,48],[43,61],[43,74],[44,1],[44,19],[44,40],[45,1],[45,14],[45,23],[45,33],[46,6],[46,15],[46,21],[46,29],[47,1],[47,12],[47,20],[47,30],[48,1],[48,10],[48,16],[48,24],[48,29],[49,5],[49,12],[50,1],[50,16],[50,36],[51,7],[51,31],[51,52],[52,15],[52,32],[53,1],[53,27],[53,45],[54,7],[54,28],[54,50],[55,17],[55,41],[55,68],[56,17],[56,51],[56,77],[57,4],[57,12],[57,19],[57,25],[58,1],[58,7],[58,12],[58,22],[59,4],[59,10],[59,17],[60,1],[60,6],[60,12],[61,6],[62,1],[62,9],[63,5],[64,1],[64,10],[65,1],[65,6],[66,1],[66,8],[67,1],[67,13],[67,27],[68,16],[68,43],[69,9],[69,35],[70,11],[70,40],[71,11],[72,1],[72,14],[73,1],[73,20],[74,18],[74,48],[75,20],[76,6],[76,26],[77,20],[78,1],[78,31],[79,16],[80,1],[81,1],[82,1],[83,7],[83,35],[85,1],[86,1],[87,16],[89,1],[89,24],[91,1],[92,15],[95,1],[97,1],[98,8],[100,10],[103,1],[106,1],[109,1],[112,1]];
+let mPage=1, mSel=null;
+function versesOn(p){
+  const list=[]; let [s,a]=PAGE_START[p-1]; const end=PAGE_START[p]||[115,1];
+  while(s<end[0]||(s===end[0]&&a<end[1])){ list.push([s,a]); a++; if(a>QURAN[s-1].v.length){ s++; a=1; } }
+  return list;
+}
+function pageOf(s,a){ let p=603; while(p>0&&(PAGE_START[p][0]>s||(PAGE_START[p][0]===s&&PAGE_START[p][1]>a))) p--; return p+1; }
+const juzOf=(s,a)=>{ let j=29; while(j>0&&(JUZ[j][0]>s||(JUZ[j][0]===s&&JUZ[j][1]>a))) j--; return j+1; };
+function fillVerse(node,s,a){
+  node.replaceChildren();
+  if($('mTj').checked&&window.TAJWEED) TAJWEED[s-1][a-1].forEach(seg=>{ if(typeof seg==='string') node.append(seg); else node.append(el('span',TJ[seg[1]][0],seg[0])); });
+  else node.append(QURAN[s-1].v[a-1][0]);
+  node.append(el('span','vend',' \u06DD'+arNum(a)+' '));
+}
+/* A wide screen held sideways shows two facing pages, with the odd page on the right */
+const wide=matchMedia('(min-width:900px) and (min-height:600px) and (orientation:landscape)');
+function shownPages(){ if(!wide.matches) return [mPage]; const first=mPage%2?mPage:mPage-1; return [first,first+1]; }
+function fillSheet(p,k){
+  const list=versesOn(p), [s0,a0]=list[0];
+  $('mSurah'+k).textContent=QURAN[s0-1].ar; $('mJuz'+k).textContent='Juz '+juzOf(s0,a0); $('mNum'+k).textContent=arNum(p);
+  const body=$('mText'+k); body.replaceChildren();
+  const bas=QURAN[0].v[0][0]; let para=null;
+  list.forEach(([s,a])=>{
+    if(a===1){
+      body.append(el('div','sbanner','\u0633\u064F\u0648\u0631\u064E\u0629\u064F '+QURAN[s-1].ar));
+      if(s!==1&&s!==9&&!QURAN[s-1].v[0][0].startsWith(bas)) body.append(el('div','mbas',bas));
+      para=null;
+    }
+    if(!para){ para=el('p','mpara'); body.append(para); }
+    const v=el('span','mv'); v.dataset.s=s; v.dataset.a=a; v.tabIndex=0; v.setAttribute('role','button'); v.setAttribute('aria-label','Verse '+s+':'+a);
+    fillVerse(v,s,a); v.onclick=()=>tapVerse(v,s,a); v.onkeydown=e=>{ if(e.key==='Enter') tapVerse(v,s,a); }; para.append(v);
+  });
+  body.classList.toggle('opening',p<=2);
+}
+function drawMushaf(turn){
+  const pages=shownPages(), [s0,a0]=versesOn(mPage)[0];
+  $('mBook').classList.toggle('spread',pages.length>1);
+  $('mSheet2').hidden=pages.length<2;
+  fillSheet(pages[0],'');
+  if(pages[1]) fillSheet(pages[1],'2'); else $('mText2').replaceChildren();
+  $('mGo').value=mPage; $('mSurahSel').value=s0; $('mJuzSel').value=juzOf(s0,a0);
+  closeVerse(); store('mpage',mPage);
+  if(turn) [$('mSheet'),$('mSheet2')].forEach(sheet=>{ sheet.classList.remove('turn-next','turn-prev'); void sheet.offsetWidth; sheet.classList.add(turn>0?'turn-next':'turn-prev'); });
+  markPlaying();
+}
+function showMushaf(){
+  Promise.all([loadQuran(),loadTajweed().catch(()=>{})]).then(()=>{
+    if(!$('mSurahSel').options.length){
+      QURAN.forEach(s=>{ const o=el('option','',s.n+'. '+s.en); o.value=s.n; $('mSurahSel').append(o); });
+      JUZ.forEach((x,i)=>{ const o=el('option','','Juz '+(i+1)); o.value=i+1; $('mJuzSel').append(o); });
+    }
+    drawMushaf();
+  }).catch(()=>{ $('mText').textContent='Could not load the Quran text.'; });
+}
+function turnPage(d){
+  const pages=shownPages(), p=Math.max(1,Math.min(604,pages[0]+d*pages.length));
+  if(pages.includes(p)) return;
+  mPage=p; drawMushaf(d); scrollTo({top:0});
+}
+function goPage(p,turn){ p=Math.round(Number(p)); if(!(p>=1&&p<=604)) { $('mGo').value=mPage; return; } const d=p>mPage?1:-1; mPage=p; drawMushaf(turn===false?0:d); }
+function tapVerse(node,s,a){
+  if($('mHide').checked&&!node.classList.contains('shown')){ node.classList.add('shown'); return; }
+  mSel=[s,a]; document.querySelectorAll('.mv.sel').forEach(e=>e.classList.remove('sel')); node.classList.add('sel');
+  $('vsRef').textContent=QURAN[s-1].en+' '+s+':'+a; $('vsText').textContent=QURAN[s-1].v[a-1][1];
+  $('vsMark').textContent=getMarks().some(m=>m.n===s&&m.a===a)?'\u2605 Saved':'\u2606 Bookmark';
+  $('vsheet').hidden=false;
+}
+function closeVerse(){ $('vsheet').hidden=true; mSel=null; document.querySelectorAll('.mv.sel').forEach(e=>e.classList.remove('sel')); }
+function vsPlay(){ const [s,a]=mSel; closeVerse(); playVerse(s,a); }
+function vsBookmark(){ const [s,a]=mSel, had=getMarks().some(m=>m.n===s&&m.a===a), list=getMarks().filter(m=>!(m.n===s&&m.a===a)); if(!had) list.unshift({n:s,a}); store('qmarks',list); $('vsMark').textContent=had?'\u2606 Bookmark':'\u2605 Saved'; }
+function vsOpen(){ const [s,a]=mSel; readVerse(s,a); }
+function playPage(){ const [s,a]=versesOn(shownPages()[0])[0]; playVerse(s,a); }
+function setPractice(on){ document.body.classList.toggle('practice',on); document.querySelectorAll('.mv.shown').forEach(e=>e.classList.remove('shown')); }
+function setMSize(d){ const v=Math.max(18,Math.min(42,(parseInt(load('msize'),10)||25)+d)); store('msize',v); document.documentElement.style.setProperty('--msize',v+'px'); }
+function setMTj(on){ store('mtj',on); drawMushaf(); }
+function setFull(on){ document.body.classList.toggle('immersive',on); $('exitFull').hidden=!on; }
+function initMushaf(){
+  const p=parseInt(load('mpage'),10); if(p>=1&&p<=604) mPage=p;
+  if(load('mtj')===false) $('mTj').checked=false;
+  setMSize(0);
+  let x=null,y=null;
+  $('mBook').addEventListener('touchstart',e=>{ x=e.touches[0].clientX; y=e.touches[0].clientY; },{passive:true});
+  $('mBook').addEventListener('touchend',e=>{ if(x===null) return; const dx=e.changedTouches[0].clientX-x, dy=e.changedTouches[0].clientY-y; x=null; if(Math.abs(dx)>60&&Math.abs(dx)>1.5*Math.abs(dy)) turnPage(dx>0?1:-1); },{passive:true}); /* Arabic book: swipe right for the next page */
+  wide.addEventListener('change',()=>{ if(window.QURAN&&$('mSurahSel').options.length) drawMushaf(); });
+  document.addEventListener('keydown',e=>{ if(page!=='mushaf'||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) return; if(e.key==='ArrowLeft') turnPage(1); if(e.key==='ArrowRight') turnPage(-1); });
+}
+
+/* Downloaded recitation, kept in the phone's database */
+let audioDb=null;
+function db(){ if(!audioDb) audioDb=new Promise((ok,no)=>{ const r=indexedDB.open('islam-audio',1); r.onupgradeneeded=()=>r.result.createObjectStore('a'); r.onsuccess=()=>ok(r.result); r.onerror=()=>no(r.error); }).catch(e=>{ audioDb=null; throw e; }); return audioDb; }
+function idb(mode,fn){ return db().then(d=>new Promise((ok,no)=>{ const t=d.transaction('a',mode), r=fn(t.objectStore('a')); t.oncomplete=()=>ok(r&&r.result); t.onerror=t.onabort=()=>no(t.error); })); }
+const audioKey=(n,a)=>$('reciter').value+'/'+verseIndex(n,a);
+const savedAudio=(n,a)=>idb('readonly',s=>s.get(audioKey(n,a))).catch(()=>null);
+let downloading=false;
+async function downloadSurah(n,status){
+  if(downloading){ downloading=false; return; }
+  downloading=true; const total=QURAN[n-1].v.length, reciter=$('reciter').value;
+  try{
+    for(let a=1;a<=total;a++){
+      if(!downloading||reciter!==$('reciter').value){ status.textContent='Download stopped.'; return; }
+      status.textContent='Downloading '+QURAN[n-1].en+': '+a+' of '+total+'. Tap again to stop.';
+      const key=audioKey(n,a);
+      if(await idb('readonly',s=>s.count(key))) continue;
+      /* the Android app fetches these itself, so browser cross-site rules do not apply */
+      const url=window.HidayaApp?ayahUrl(n,a).replace('https://cdn.islamic.network/','/cdn-audio/'):ayahUrl(n,a);
+      const r=await fetch(url); if(!r.ok) throw new Error(r.status);
+      const blob=await r.blob(); await idb('readwrite',s=>s.put(blob,key));
+    }
+    status.textContent='\u2713 '+QURAN[n-1].en+' is saved for offline listening with this reciter.';
+  }catch(e){ status.textContent='Download failed. Check your internet connection and free storage. (The preview page cannot download audio.)'; }
+  finally{ downloading=false; }
+}
+function deleteAudio(){ idb('readwrite',s=>s.clear()).then(()=>$('dlStatus').textContent='All downloaded audio was removed.').catch(()=>$('dlStatus').textContent='Could not remove downloads.'); }
+
+/* Backup and restore */
+const BACKUP_KEYS=['madhab','nisabMode','nisabStd','country','fxrows','home','cur','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','mpage','msize','mtj'];
+function backupText(){ const data={}; BACKUP_KEYS.forEach(k=>{ const v=load(k); if(v!==null) data[k]=v; }); return JSON.stringify({app:'islam-all-in-one',version:1,made:new Date().toISOString(),data}); }
+function makeBackup(){ $('backupBox').value=backupText(); $('backupStatus').textContent='Backup created below. Use Share or Copy and keep it somewhere outside this app, such as an email to yourself.'; }
+function shareBackup(btn){ makeBackup(); shareText($('backupBox').value,btn); }
+let restoreArmed=0;
+function restoreBackup(){
+  const st=$('backupStatus'); let b;
+  try{ b=JSON.parse($('restoreBox').value.trim()); if(b.app!=='islam-all-in-one'||!b.data||typeof b.data!=='object') throw 0; }
+  catch(e){ st.textContent='That is not a complete backup from this app. Paste the whole text.'; return; }
+  if(Date.now()-restoreArmed>5000){ restoreArmed=Date.now(); st.textContent='This replaces matching data on this device. Tap Restore again to confirm.'; return; }
+  BACKUP_KEYS.forEach(k=>{ if(Object.prototype.hasOwnProperty.call(b.data,k)) store(k,b.data[k]); });
+  st.textContent='Restored. Reloading...'; setTimeout(()=>location.reload(),600);
+}
+
+/* Countdowns on the calendar */
+const COUNTDOWNS=[['Ramadan',d=>d.m===9,'Ramadan'],['Hajj',d=>d.m===12&&d.d>=8&&d.d<=13,'8 Dhul Hijjah'],['Islamic New Year',d=>d.m===1&&d.d===1,'1 Muharram']];
+function drawCountdowns(){
+  try{
+    const days=[]; for(let i=0;i<=400;i++) days.push(hijriAdj(dayAt(i)));
+    $('countdowns').replaceChildren(...COUNTDOWNS.map(([name,match,when])=>{
+      const i=days.findIndex(match), box=el('div','cd');
+      if(i<0){ box.append(el('b','','-'),el('span','',name)); return box; }
+      const date=dayAt(i).toLocaleDateString(undefined,{timeZone:'UTC',day:'numeric',month:'short',year:'numeric'});
+      box.append(el('b','',i===0?'Now':String(i)), el('small','',i===0?when:(i===1?'day until':'days until')), el('span','',name), el('small','',i===0?'':'about '+date));
+      return box;
+    }));
+  }catch(e){ $('countdowns').textContent='Countdowns unavailable.'; }
+}
+
+/* My saved rulings: your own copies from IslamQA.org, kept on this device */
+const getRulings=()=>{ const l=load('rulings'); return Array.isArray(l)?l.filter(r=>r&&typeof r.title==='string'&&islamqaUrl(r.url)):[]; };
+function islamqaUrl(u){ try{ const x=new URL(String(u).trim()); return x.protocol==='https:'&&(x.hostname==='islamqa.org'||x.hostname==='www.islamqa.org')?x.href:''; }catch(e){ return ''; } }
+let editRuling=-1;
+function saveRuling(){
+  const title=$('sTitle').value.trim(), url=islamqaUrl($('sUrl').value), text=$('sText').value.trim(), st=$('sStatus');
+  if(!url){ st.textContent='Paste the page link. It must start with https://islamqa.org/'; return; }
+  if(!title){ st.textContent='Add a title so you can find it again.'; return; }
+  const list=getRulings(), at=editRuling>=0?editRuling:list.findIndex(r=>r.url===url), item={title,url,text,saved:Date.now()};
+  if(at>=0&&list[at]) list[at]=item; else list.unshift(item);
+  store('rulings',list);
+  if(!getRulings().some(r=>r.url===url)){ st.textContent='Could not save. The device storage may be full.'; return; }
+  editRuling=-1; $('sTitle').value=$('sUrl').value=$('sText').value=''; st.textContent='Saved for offline reading.'; $('sFind').value=''; drawRulings();
+}
+const rulingMatches=q=>{ const w=normEn(q).split(/\s+/).filter(Boolean); return getRulings().map((r,i)=>({r,i})).filter(x=>w.every(k=>normEn(x.r.title+' '+x.r.text).includes(k))); };
+function drawRulings(){
+  const found=rulingMatches($('sFind').value), total=getRulings().length;
+  $('sCount').textContent = !total ? 'None saved yet.' : found.length+' of '+total+' shown.';
+  $('sList').replaceChildren(...found.map(({r,i})=>{
+    const d=el('details','card'); d.dataset.i=i; d.append(el('summary','',r.title));
+    if(r.text) d.append(el('p','pre',r.text));
+    const a=el('a','','Open the original on IslamQA.org'); a.href=r.url; a.target='_blank'; a.rel='noopener';
+    const p=el('p','hint'); p.append(a,'. Saved '+new Date(r.saved).toLocaleDateString()+'. The original may have changed since.'); d.append(p);
+    const edit=button('act','Edit',()=>{ editRuling=i; $('sTitle').value=r.title; $('sUrl').value=r.url; $('sText').value=r.text; $('sAdd').open=true; $('sAdd').scrollIntoView(); });
+    let armed=false;
+    const del=button('act','Delete',()=>{ if(!armed){ armed=true; del.textContent='Tap again to delete'; return; } const l=getRulings(); l.splice(i,1); editRuling=-1; store('rulings',l); drawRulings(); });
+    d.append(edit,' ',del); return d;
+  }));
+}
+function openSavedRuling(i){ $('sFind').value=''; go('rulings'); drawRulings(); setTimeout(()=>{ const d=$('sList').querySelector('details[data-i="'+i+'"]'); if(d){ d.open=true; d.scrollIntoView({block:'start'}); } },80); }
+
+/* Wallpapers: original patterns drawn by this app */
+const WALL_STYLES=[['star','Eight-point stars'],['rosette','Circle rosettes'],['hex','Six-point lattice'],['night','Mosque at night'],['arch','Mihrab arch']];
+const WALL_COLORS=[['Emerald','#0b3d2e','#0f5c43','#d9b866'],['Midnight','#0a1230','#1c2a5e','#c9d4ff'],['Desert','#f1e3c3','#e2c995','#7a5a24'],['Burgundy','#3a0d18','#651a2b','#e8c48a'],['Black and gold','#050505','#17140c','#cfa94a'],['Teal','#06363f','#0e6672','#bfeee6']];
+const WALL_VERSES=[['','No words'],['1:1','Bismillah (1:1)'],['94:5','With hardship, ease (94:5)'],['94:6','94:6'],['3:173','Allah is sufficient for us (3:173)'],['20:114','Increase me in knowledge (20:114)'],['13:28','Hearts find rest (13:28)']];
+function star8(c,x,y,r){ c.beginPath(); for(let i=0;i<16;i++){ const a=i*Math.PI/8, k=i%2?r*0.7654:r; c[i?'lineTo':'moveTo'](x+k*Math.cos(a),y+k*Math.sin(a)); } c.closePath(); c.stroke(); }
+function paintWall(canvas,style,colour,verse,shape){
+  const [W,H]=(shape||'1080x2340').split('x').map(Number); canvas.width=W; canvas.height=H;
+  const c=canvas.getContext('2d'), [,dark,mid,line]=WALL_COLORS[colour];
+  const g=c.createLinearGradient(0,0,0,H); g.addColorStop(0,dark); g.addColorStop(0.55,mid); g.addColorStop(1,dark); c.fillStyle=g; c.fillRect(0,0,W,H);
+  c.strokeStyle=c.fillStyle=line; c.lineWidth=3; c.globalAlpha=0.42;
+  if(style==='star'){ const s=216; for(let y=0;y<=H+s;y+=s) for(let x=0;x<=W+s;x+=s){ star8(c,x,y,s*0.5); star8(c,x,y,s*0.26); c.save(); c.translate(x+s/2,y+s/2); c.rotate(Math.PI/4); c.strokeRect(-s*0.14,-s*0.14,s*0.28,s*0.28); c.restore(); } }
+  if(style==='rosette'){ const r=135, dy=r*Math.sqrt(3)/2; c.globalAlpha=0.3; for(let j=0,y=0;y<=H+r;j++,y+=dy) for(let x=(j%2)*r/2;x<=W+r;x+=r){ c.beginPath(); c.arc(x,y,r,0,7); c.stroke(); } }
+  if(style==='hex'){ const s=180, h=s*Math.sqrt(3)/2; for(let j=0,y=0;y<=H+s;j++,y+=h) for(let x=(j%2)*s/2;x<=W+s;x+=s){ for(const turn of [0,Math.PI/3]){ c.beginPath(); for(let i=0;i<3;i++){ const a=turn-Math.PI/2+i*2*Math.PI/3; c[i?'lineTo':'moveTo'](x+s*0.5*Math.cos(a),y+s*0.5*Math.sin(a)); } c.closePath(); c.stroke(); } } }
+  if(style==='night'){
+    let n=7; const rnd=()=>(n=(n*16807)%2147483647)/2147483647;
+    for(let i=0;i<240;i++){ c.globalAlpha=0.2+rnd()*0.7; c.beginPath(); c.arc(rnd()*W,rnd()*H*0.75,1+rnd()*2.5,0,7); c.fill(); }
+    const moon=document.createElement('canvas'); moon.width=moon.height=300; const m=moon.getContext('2d'); m.fillStyle=line; m.beginPath(); m.arc(150,150,120,0,7); m.fill(); m.globalCompositeOperation='destination-out'; m.beginPath(); m.arc(200,120,108,0,7); m.fill(); c.globalAlpha=1; c.drawImage(moon,W/2+100,H*0.13);
+    c.fillStyle='#000'; c.globalAlpha=0.62; const base=H-260;
+    c.fillRect(0,base,W,H-base); c.save(); c.translate((W-1080)/2,0); c.fillRect(300,base-190,480,190);
+    const dome=(x,y,r)=>{ c.beginPath(); c.moveTo(x-r,y); c.bezierCurveTo(x-r*1.18,y-r*0.8,x-r*0.2,y-r,x,y-r*1.45); c.bezierCurveTo(x+r*0.2,y-r,x+r*1.18,y-r*0.8,x+r,y); c.closePath(); c.fill(); c.fillRect(x-4,y-r*1.45-60,8,64); };
+    dome(540,base-190,175); dome(260,base,110); dome(820,base,110);
+    for(const x of [100,980]){ c.fillRect(x-28,base-560,56,560); c.fillRect(x-48,base-400,96,26); dome(x,base-560,42); }
+    c.restore();
+  }
+  if(style==='arch'){
+    c.globalAlpha=0.9; const aw=Math.max(Math.min(W,H*0.6),Math.min(W,1300)), left=(W-aw)/2; for(let k=0;k<3;k++){ const m=70+k*38, top=H*0.18+k*52, bot=H-170-k*38; c.lineWidth=k===1?3:7; c.beginPath(); c.moveTo(left+m,bot); c.lineTo(left+m,top+Math.min(470,H*0.2)); c.bezierCurveTo(left+m,top+180,left+aw*0.36,top+170,W/2,top); c.bezierCurveTo(left+aw*0.64,top+170,left+aw-m,top+180,left+aw-m,top+Math.min(470,H*0.2)); c.lineTo(left+aw-m,bot); c.closePath(); c.stroke(); }
+    c.lineWidth=3; c.globalAlpha=0.55; for(let x=90;x<W;x+=180){ star8(c,x,150,62); star8(c,x,H-80,46); }
+  }
+  c.globalAlpha=1;
+  if(verse&&window.QURAN){
+    const [s,a]=verse.split(':').map(Number), size=76; c.font=size+'px "QuranFont","Amiri",serif'; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
+    const lines=[]; let cur_=''; QURAN[s-1].v[a-1][0].split(' ').forEach(w=>{ const t=cur_?cur_+' '+w:w; if(cur_&&c.measureText(t).width>Math.min(W,1300)-300){ lines.push(cur_); cur_=w; } else cur_=t; }); lines.push(cur_);
+    const lh=size*1.9, tall=lines.length*lh+150, top=H*(W>H?0.56:0.47)-tall/2, bw=Math.min(W,1300)-220, bx=(W-bw)/2;
+    c.globalAlpha=0.86; c.fillStyle=dark; c.beginPath(); c.roundRect?c.roundRect(bx,top,bw,tall,48):c.rect(bx,top,bw,tall); c.fill(); c.globalAlpha=1; c.lineWidth=3; c.stroke();
+    c.fillStyle=line; lines.forEach((t,i)=>c.fillText(t,W/2,top+55+lh*(i+0.5)));
+    c.direction='ltr'; c.font='40px "Source Sans 3",sans-serif'; c.fillText('Quran '+verse,W/2,top+tall-48);
+  }
+}
+let wallTicket=0;
+function drawWall(){
+  const ticket=++wallTicket, verse=$('wVerse').value;
+  const draw=()=>{ if(ticket===wallTicket) paintWall($('wCanvas'),$('wStyle').value,+$('wColor').value,verse,$('wShape').value); };
+  draw(); $('wStatus').textContent='';
+  if(verse) loadQuran().then(()=>Promise.all([document.fonts.load('76px "QuranFont"',QURAN[0].v[0][0]),document.fonts.load('40px "Source Sans 3"','Quran')])).then(draw).catch(()=>{ $('wStatus').textContent='Could not load the verse.'; });
+}
+function initWall(){
+  const fill=(id,list)=>$(id).append(...list.map(([v,n])=>{ const o=el('option','',n); o.value=v; return o; }));
+  if(Math.min(screen.width,screen.height)>=600) $('wShape').value=screen.width>screen.height?'2560x1600':'1600x2560';
+  fill('wStyle',WALL_STYLES); fill('wColor',WALL_COLORS.map((x,i)=>[i,x[0]])); fill('wVerse',WALL_VERSES);
+  if(window.HidayaApp&&HidayaApp.wallpaper) $('wPhone').hidden=false;
+}
+function saveWall(){
+  const st=$('wStatus');
+  if(window.HidayaApp&&HidayaApp.wallpaper){ setWall('save'); return; }
+  $('wCanvas').toBlob(b=>{ if(!b){ st.textContent='Could not create the image.'; return; } const a=el('a'); a.href=URL.createObjectURL(b); a.download='islam-wallpaper.png'; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),60000); st.textContent='If nothing downloaded, press and hold the picture to save it, or use the Android app.'; },'image/png');
+}
+function setWall(where){
+  const st=$('wStatus'); st.textContent='Working...';
+  setTimeout(()=>{ const ok=HidayaApp.wallpaper($('wCanvas').toDataURL('image/png').split(',')[1],where);
+    st.textContent = ok ? (where==='save'?'Saved to your photos, in Pictures/IslamAllInOne.':'Wallpaper set.') : (where==='save'?'Could not save. On older phones, set it as wallpaper instead.':'Your phone did not allow setting the wallpaper. Try Save image.'); },60);
+}
+
 /* Screens and navigation */
-const PAGES={home:['Hidaya Toolkit','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques & Halal','']};
+const PAGES={mushaf:['Mushaf Book',''],hadith:['Hadith Search',''],rulings:['Ruling Search',''],inherit:['Inheritance',''],backup:['Backup & Restore',''],wallpaper:['Islamic Wallpapers',''],home:['Islam All in One','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques & Halal','']};
 let page='home', depth=0;
 const reading = () => page==='quran' && !$('qRead').hidden;
 function show(name){
   if(!PAGES[name]) name='home';
-  if(page==='quran'&&name!=='quran') stopAudio();
+  if((page==='quran'||page==='mushaf')&&name!==page) stopAudio();
+  if(page==='mushaf'){ setFull(false); closeVerse(); $('mHide').checked=false; setPractice(false); }
   const back = name==='home';
   page=name;
   document.body.dataset.page=name;
@@ -1126,6 +1771,12 @@ function show(name){
   $('backBtn').hidden=name==='home';
   $('pageTitle').textContent=PAGES[name][0]; $('pageSub').textContent=PAGES[name][1]; $('pageSub').hidden=!PAGES[name][1];
   if(name==='quran'){ stopAudio(); $('qRead').hidden=true; $('qHome').hidden=false; }
+  if(name==='mushaf') showMushaf();
+  if(name==='hadith') drawHadith();
+  if(name==='rulings') drawRulings();
+  if(name==='wallpaper') drawWall();
+  if(name==='zakat') autoPrices(false);
+  if(name==='inherit') calcInherit();
   scrollTo(0,0);
   refreshAll();
 }
@@ -1152,7 +1803,10 @@ function go(name){
 /* One step back: settings, then the open surah, then the previous screen. */
 function appBack(){
   if(!$('settings').hidden){ closeSettings(); return true; }
+  if(page==='mushaf'&&!$('vsheet').hidden){ closeVerse(); return true; }
+  if(page==='mushaf'&&document.body.classList.contains('immersive')){ setFull(false); return true; }
   if(reading()){ showQuranHome(); scrollTo(0,0); return true; }
+  if(page==='home'&&$('gSearch').value){ $('gSearch').value=''; queueGlobal(); return true; }
   if(page==='home') return false;
   let used=false; if(depth>0){ try{ history.back(); used=true; }catch(e){} }
   if(!used){ depth=0; show('home'); }
@@ -1178,7 +1832,7 @@ function initQuran(){
 }
 
 /* Upcoming Islamic dates */
-const EVENTS=[[9,1,'Ramadan begins'],[10,1,'Eid al-Fitr'],[12,9,'Day of Arafah'],[12,10,'Eid al-Adha'],[1,1,'Islamic New Year'],[1,10,'Ashura']];
+const EVENTS=[[9,1,'Ramadan begins'],[12,8,'Hajj begins'],[10,1,'Eid al-Fitr'],[12,9,'Day of Arafah'],[12,10,'Eid al-Adha'],[1,1,'Islamic New Year'],[1,10,'Ashura']];
 function renderEvents(){
   try{
     const left=EVENTS.slice(), found=[];
@@ -1204,7 +1858,7 @@ function syncReminders(){
   const on=load('remind')===true;
   const json=JSON.stringify(on&&validLoc(cur)?reminderList():[]);
   if(json!==lastSent){ lastSent=json; HidayaApp.schedule(json); }
-  $('remindStatus').textContent = !on ? 'Off.' : !validLoc(cur) ? 'Set your location to start reminders.' : !HidayaApp.canNotify() ? 'Allow notifications for Hidaya Toolkit in your phone settings.' : 'On for the next 14 days. Open the app at least every two weeks to renew. Battery saving can delay reminders. The sound is your phone\'s notification sound, not the adhan.';
+  $('remindStatus').textContent = !on ? 'Off.' : !validLoc(cur) ? 'Set your location to start reminders.' : !HidayaApp.canNotify() ? 'Allow notifications for Islam All in One in your phone settings.' : 'On for the next 14 days. Open the app at least every two weeks to renew. Battery saving can delay reminders. The sound is your phone\'s notification sound, not the adhan.';
 }
 function setReminders(on){ store('remind',on); if(on&&window.HidayaApp) HidayaApp.askPermission(); lastSent=''; syncReminders(); }
 function initReminders(){
@@ -1463,13 +2117,7 @@ function renderHijri(){
     const today=dayAt(0), h=hijriAdj(today);
     $('hijriToday').textContent=h.d+' '+HM[h.m-1]+' '+h.y+' AH';
     $('gregToday').textContent=today.toLocaleDateString(undefined,{timeZone:'UTC',weekday:'long',year:'numeric',month:'long',day:'numeric'})+'. The next Islamic day begins at Maghrib.';
-    if(h.m===9){
-      $('ramadanCount').innerHTML='<span class="ok">Ramadan, day '+h.d+'</span>';
-    } else {
-      let days=null;
-      for(let i=1;i<=400;i++){ if(hijriAdj(dayAt(i)).m===9){ days=i; break; } }
-      $('ramadanCount').innerHTML = days!==null ? 'About <b>'+days+'</b> days until Ramadan' : '';
-    }
+    drawCountdowns();
     $('fastingHints').innerHTML = hintHTML(hintsFor(h,today.getUTCDay()));
     const tm=dayAt(1);
     $('fastingTomorrow').innerHTML = hintHTML(hintsFor(hijriAdj(tm),tm.getUTCDay()));

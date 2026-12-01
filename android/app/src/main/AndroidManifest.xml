@@ -8,9 +8,11 @@
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-permission android:name="android.permission.SET_WALLPAPER" />
+
     <application
         android:enableOnBackInvokedCallback="true"
-        android:label="Hidaya Toolkit"
+        android:label="Islam All in One"
         android:icon="@drawable/app_icon"
         android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">

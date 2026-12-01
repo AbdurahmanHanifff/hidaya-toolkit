@@ -1,12 +1,24 @@
-# Hidaya Toolkit
+# Islam All in One
 
-A daily prayer screen, prayer times, Qibla, Zakat, Safar (travel status), Hijri calendar and a make-up tracker. One page, no accounts, no build step.
+An Islamic app for phones and tablets. No accounts, no ads, no build step.
+
+- Prayer times, Qibla, daily tracker, make-up prayers, Safar
+- Quran reader with tajweed colours and recitation, 604-page Mushaf book view (two facing pages on tablets held sideways), search, bookmarks, notes, reading plan
+- Hadith search (entries graded Sahih or Hasan), ruling search on IslamQA.org, and your own saved rulings for offline reading
+- Hijri calendar with Ramadan, Hajj and Islamic New Year countdowns, Ramadan page
+- Zakat with daily gold and silver prices and several currencies, inheritance estimate
+- Islamic wallpapers, backup and restore
+
+Quran text, hadith, calculators, calendar and wallpapers work offline in the Android app. Price updates, ruling searches, maps and audio that has not been downloaded need internet.
 
 ## Credits
 - Quran Arabic: QuranEnc.com Uthmani text, packaged by risan/quran-json (CC BY-SA 4.0). `public/quran.js` combines it with the translation and is shared under the same licence.
 - English: M. M. Pickthall (1930), via fawazahmed0/quran-api.
 - Tajweed-coloured text: Quran.com API data, packaged by react-native-quran-tajweed (MIT, see `public/tajweed-LICENSE.txt`).
 - Recitation audio: streamed from cdn.islamic.network (Islamic Network).
+- Hadith: HadeethEnc.com, English v1.25.0, taken from the unmodified copy at Younes12345698/hadeethenc-mirror. Entries graded Sahih or Hasan only; field text unaltered; see https://hadeethenc.com for the terms.
+- Mushaf page boundaries: quran-meta (MIT).
+- Interface fonts: Amiri and Source Sans 3 (SIL Open Font License, `public/fonts/LICENSE.txt`).
 - Quran font: Amiri Quran (SIL Open Font License, see `public/quran-font-LICENSE.txt`).
 
 ## Run
@@ -17,12 +29,14 @@ Then open http://localhost:3000.
 New Project → Deploy from GitHub repo → pick this repo, then Settings → Networking → Generate Domain.
 
 ## Notes
-- Location and Zakat figures are calculated in the browser. The optional price button contacts gold-api.com and open.er-api.com; fonts load from Google Fonts.
+- Location and Zakat figures are calculated on the device. When online, the app asks gold-api.com and open.er-api.com for current prices and exchange rates. Fonts are bundled.
+- Rulings are not copied into the app. Ruling search opens a Google search limited to islamqa.org.
+- The inheritance calculator is an estimate that has not been reviewed by a scholar.
 - Market metal prices are spot prices converted at a published exchange rate. Local prices can differ.
 - Magnetic declination uses the World Magnetic Model 2025 (code from the `geomagnetism` package, Apache-2.0). Update it before late 2029.
 - General guidance only, not a fatwa.
 
 ## Download for Android
-**[Download the APK](https://github.com/AbdurahmanHanifff/hidaya-toolkit/releases/latest/download/hidaya-toolkit.apk)** · [All releases](https://github.com/AbdurahmanHanifff/hidaya-toolkit/releases)
+**[Download the APK](https://github.com/AbdurahmanHanifff/hidaya-toolkit/releases/latest/download/islam-all-in-one.apk)** · [All releases](https://github.com/AbdurahmanHanifff/hidaya-toolkit/releases)
 
 This is a test build, not a Play Store release.

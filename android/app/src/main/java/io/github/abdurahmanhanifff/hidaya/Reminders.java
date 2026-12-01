@@ -66,7 +66,7 @@ public class Reminders extends BroadcastReceiver {
             PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                     PendingIntent.FLAG_IMMUTABLE);
             String text = intent.getBooleanExtra("last", false)
-                    ? "Open Hidaya Toolkit to renew your reminders."
+                    ? "Open Islam All in One to renew your reminders."
                     : "Calculated time. Check your local mosque timetable.";
             nm.notify(1, new Notification.Builder(c, CHANNEL)
                     .setSmallIcon(android.R.drawable.ic_popup_reminder)
