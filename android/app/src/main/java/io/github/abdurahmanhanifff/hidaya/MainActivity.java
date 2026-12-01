@@ -30,6 +30,10 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import android.util.Base64;
 import java.io.OutputStream;
+import android.text.TextUtils;
+import android.view.Gravity;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -37,6 +41,13 @@ import java.net.URL;
 public class MainActivity extends Activity {
     private static final java.util.Set<String> BUNDLED = new java.util.HashSet<>(java.util.Arrays.asList(
             "/index.html",
+            "/books/bukhari.js",
+            "/books/muslim.js",
+            "/books/abudawud.js",
+            "/books/tirmidhi.js",
+            "/books/nasai.js",
+            "/books/ibnmajah.js",
+            "/books/malik.js",
             "/quran.js",
             "/tajweed.js",
             "/faraid.js",
@@ -54,6 +65,9 @@ public class MainActivity extends Activity {
     private WebView web;
     private String geoOrigin;
     private GeolocationPermissions.Callback geoCallback;
+    private FrameLayout frame;
+    private LinearLayout pagePanel;
+    private WebView pageView;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -72,6 +86,7 @@ public class MainActivity extends Activity {
             });
         }
         setContentView(root);
+        frame = root;
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -103,9 +118,8 @@ public class MainActivity extends Activity {
                 Uri u = r.getUrl();
                 if (HOST.equals(u.getHost())) return false;
                 if ("https".equals(u.getScheme())) {
-                    try {
-                        startActivity(new Intent(Intent.ACTION_VIEW, u));
-                    } catch (ActivityNotFoundException ignored) { }
+                    if (isMap(u)) openOutside(u);
+                    else openPage(u);
                 }
                 return true;
             }
@@ -155,8 +169,112 @@ public class MainActivity extends Activity {
                 java.util.Collections.emptyMap(), new java.io.ByteArrayInputStream(new byte[0]));
     }
 
+    private static boolean isMap(Uri u) {
+        String host = String.valueOf(u.getHost());
+        return host.startsWith("maps.") || (host.endsWith("google.com") && String.valueOf(u.getPath()).startsWith("/maps"));
+    }
+
+    private void openOutside(Uri u) {
+        try {
+            startActivity(new Intent(Intent.ACTION_VIEW, u));
+        } catch (ActivityNotFoundException ignored) { }
+    }
+
+    /**
+     * Shows a web page inside the app. This view deliberately gets no JavaScript bridge,
+     * no file access and no location, so outside websites cannot use anything in the app.
+     */
+    private void openPage(Uri first) {
+        closePage();
+        pagePanel = new LinearLayout(this);
+        pagePanel.setOrientation(LinearLayout.VERTICAL);
+        pagePanel.setBackgroundColor(Color.WHITE);
+        pagePanel.setClickable(true);
+
+        LinearLayout bar = new LinearLayout(this);
+        bar.setBackgroundColor(Color.rgb(14, 107, 80));
+        bar.setGravity(Gravity.CENTER_VERTICAL);
+        TextView close = barButton("\u2715", "Close page");
+        close.setOnClickListener(v -> closePage());
+        TextView address = new TextView(this);
+        address.setTextColor(Color.WHITE);
+        address.setSingleLine(true);
+        address.setEllipsize(TextUtils.TruncateAt.END);
+        address.setText(first.getHost());
+        TextView outside = barButton("Browser \u2197", "Open in your browser");
+        bar.addView(close);
+        bar.addView(address, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        bar.addView(outside);
+
+        final WebView page = new WebView(this);
+        WebSettings s = page.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(false);
+        s.setAllowContentAccess(false);
+        s.setGeolocationEnabled(false);
+        s.setBuiltInZoomControls(true);
+        s.setDisplayZoomControls(false);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        page.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                Uri u = r.getUrl();
+                String scheme = String.valueOf(u.getScheme());
+                if (HOST.equals(u.getHost())) return true;
+                if (isMap(u) || "mailto".equals(scheme) || "tel".equals(scheme) || "geo".equals(scheme)) {
+                    openOutside(u);
+                    return true;
+                }
+                return !"https".equals(scheme);
+            }
+
+            @Override
+            public void onPageStarted(WebView v, String url, Bitmap icon) {
+                address.setText(Uri.parse(url).getHost());
+            }
+        });
+        outside.setOnClickListener(v -> {
+            String now = page.getUrl();
+            openOutside(now == null ? first : Uri.parse(now));
+        });
+
+        pagePanel.addView(bar);
+        pagePanel.addView(page, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        frame.addView(pagePanel, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        pageView = page;
+        page.loadUrl(first.toString());
+    }
+
+    private TextView barButton(String text, String label) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setContentDescription(label);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(16);
+        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+        t.setPadding(pad, pad, pad, pad);
+        return t;
+    }
+
+    private void closePage() {
+        if (pagePanel == null) return;
+        frame.removeView(pagePanel);
+        pagePanel.removeView(pageView);
+        pageView.destroy();
+        pageView = null;
+        pagePanel = null;
+    }
+
     /** The phone's Back button goes back one screen, and leaves the app from the main menu. */
     private void handleBack() {
+        if (pageView != null) {
+            if (pageView.canGoBack()) pageView.goBack();
+            else closePage();
+            return;
+        }
         web.evaluateJavascript("window.appBack ? appBack() : false", result -> {
             if (!"true".equals(result)) finish();
         });
@@ -242,6 +360,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        closePage();
         web.destroy();
         super.onDestroy();
     }

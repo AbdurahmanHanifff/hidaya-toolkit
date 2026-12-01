@@ -4,6 +4,9 @@ An Islamic app for phones and tablets. No accounts, no ads, no build step.
 
 - Prayer times, Qibla, daily tracker, make-up prayers, Safar
 - Quran reader with tajweed colours and recitation, 604-page Mushaf book view (two facing pages on tablets held sideways), search, bookmarks, notes, reading plan
+- Seven hadith books offline in Arabic (Sunan and Muwatta filtered to Sahih/Hasan), three more as web links
+- Quran study tools: page colours, auto-scroll, recitation speed, verse-group repeat; word by word and tafsir open from Quran.com
+- Quran quiz and personal goals; web pages open inside the Android app
 - Hadith search (entries graded Sahih or Hasan), ruling search on IslamQA.org, and your own saved rulings for offline reading
 - Hijri calendar with Ramadan, Hajj and Islamic New Year countdowns, Ramadan page
 - Zakat with daily gold and silver prices and several currencies, inheritance estimate
@@ -17,6 +20,7 @@ Quran text, hadith, calculators, calendar and wallpapers work offline in the And
 - Tajweed-coloured text: Quran.com API data, packaged by react-native-quran-tajweed (MIT, see `public/tajweed-LICENSE.txt`).
 - Recitation audio: streamed from cdn.islamic.network (Islamic Network).
 - Hadith: HadeethEnc.com, English v1.25.0, taken from the unmodified copy at Younes12345698/hadeethenc-mirror. Entries graded Sahih or Hasan only; field text unaltered; see https://hadeethenc.com for the terms.
+- Hadith books: Arabic text and grades from fawazahmed0/hadith-api (released under the Unlicense). No English translations from it are included.
 - Mushaf page boundaries: quran-meta (MIT).
 - Interface fonts: Amiri and Source Sans 3 (SIL Open Font License, `public/fonts/LICENSE.txt`).
 - Quran font: Amiri Quran (SIL Open Font License, see `public/quran-font-LICENSE.txt`).

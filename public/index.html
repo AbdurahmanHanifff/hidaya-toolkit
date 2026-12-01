@@ -290,6 +290,22 @@
     @keyframes turnnext{from{opacity:.2;transform:rotateY(-28deg);transform-origin:right center}to{opacity:1;transform:none;transform-origin:right center}}
     @keyframes turnprev{from{opacity:.2;transform:rotateY(28deg);transform-origin:left center}to{opacity:1;transform:none;transform-origin:left center}}
   }
+  /* Books, study tools, quiz */
+  .bcard .tags{margin:2px 0 4px}
+  .range{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;line-height:2.6;font-size:.9rem}
+  .range input{width:68px}.range select{width:auto}
+  #scrollStop{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:16;background:var(--card);box-shadow:var(--shadow)}
+  body.has-player #scrollStop{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
+  #quizOpts .btn.right{background:#1f7a4d;color:#fff;border-color:#1f7a4d;opacity:1}
+  #quizOpts .btn.wrong{background:#9b3226;color:#fff;border-color:#9b3226;opacity:1}
+  #tab-quran.read-paper #qVerses .card,#tab-quran.read-paper .basmala{background:#f7ecd0;color:#2a2112;border-color:#c9ae72}
+  #tab-quran.read-night #qVerses .card,#tab-quran.read-night .basmala{background:#000;color:#e9e6dc;border-color:#2a2a2a}
+  #tab-quran.read-forest #qVerses .card,#tab-quran.read-forest .basmala{background:#0d2b21;color:#eef3e6;border-color:#285443}
+  #tab-quran.read-night #qVerses,#tab-quran.read-forest #qVerses{--tj-silent:#7f8a86;--tj-m2:#e0b13a;--tj-m246:#ff9a3c;--tj-m45:#ff7a52;--tj-m6:#ff5c6c;--tj-qal:#5cb8ff;--tj-ghu:#55d184;--tj-ikh:#35d0bf;--tj-idg:#b998ff;--tj-idgn:#a5abdc;--tj-iql:#ff7cc6}
+  #tab-quran.read-paper #qVerses{--tj-silent:#8b9591;--tj-m2:#a66f00;--tj-m246:#d1620a;--tj-m45:#c23b0e;--tj-m6:#b3001b;--tj-qal:#0b6fc2;--tj-ghu:#16813f;--tj-ikh:#00857a;--tj-idg:#7440c4;--tj-idgn:#6a6f9c;--tj-iql:#c22a86}
+  #tab-quran[class*="read-"] #qVerses .qen{color:inherit;opacity:.85}
+  #tab-quran[class*="read-"] #qVerses .act{color:inherit;background:transparent}
+  #tab-quran[class*="read-"] #qVerses .vnum{color:inherit}
   /* Tablets */
   @media (min-width:700px) and (min-height:600px){
     html{font-size:17.5px}
@@ -375,9 +391,9 @@
     <button class="continue" id="homeResume" onclick="homeResume()" hidden></button>
     <h2 class="group">Worship</h2><div class="grid"><button class="tile" data-go="prayer" style="--c:#0f8a66;--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span>Prayer Times</span></button><button class="tile" data-go="today" style="--c:#d08411;--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>My Day</span></button><button class="tile" data-go="qibla" style="--c:#2563b8;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg></span><span>Qibla</span></button><button class="tile" data-go="duas" style="--c:#b8447a;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z"/></svg></span><span>Quranic Duas</span></button></div>
     <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="mushaf" style="--c:#8a6a1f;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/><path d="M7 8h2M15 8h2M7 11h2M15 11h2"/></svg></span><span>Mushaf Book</span></button><button class="tile" data-go="quran" style="--c:#12755a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Read &amp; Listen</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button></div>
-    <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith Search</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button></div>
-    <h2 class="group">Calendar</h2><div class="grid"><button class="tile" data-go="hijri" style="--c:#4a5fc1;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span>Hijri Calendar</span></button><button class="tile" data-go="ramadan" style="--c:#7a3f9d;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/><path d="M17 3v4M15 5h4"/></svg></span><span>Ramadan</span></button></div>
-    <h2 class="group">Tools</h2><div class="grid"><button class="tile" data-go="zakat" style="--c:#9a7d0a;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>Zakat</span></button><button class="tile" data-go="inherit" style="--c:#7a5230;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500V12M5 16.500V12h14v4.500M12 12v4.500"/><circle cx="12" cy="19" r="2.500"/></svg></span><span>Inheritance</span></button><button class="tile" data-go="safar" style="--c:#c2542d;--i:15"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span>Safar</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="places" style="--c:#a83b4c;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></span><span>Mosques &amp; Halal</span></button><button class="tile" data-go="wallpaper" style="--c:#8a3f6d;--i:18"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2.500"/><path d="M12 7l1.400 2.800 2.800 1.400-2.800 1.400L12 15.400l-1.400-2.800-2.800-1.400 2.800-1.400z"/></svg></span><span>Islamic Wallpapers</span></button><button class="tile" data-go="backup" style="--c:#51606b;--i:19"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.500-1.500A4.500 4.500 0 0 1 17.500 18M12 12v8M9 15l3-3 3 3"/></svg></span><span>Backup &amp; Restore</span></button></div>
+    <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="books" style="--c:#7a3b2e;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.800-1 3.200 15.500-3.800.800z"/></svg></span><span>Hadith Books</span></button><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith Search</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button></div>
+    <h2 class="group">Calendar</h2><div class="grid"><button class="tile" data-go="hijri" style="--c:#4a5fc1;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span>Hijri Calendar</span></button><button class="tile" data-go="ramadan" style="--c:#7a3f9d;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/><path d="M17 3v4M15 5h4"/></svg></span><span>Ramadan</span></button></div>
+    <h2 class="group">Tools</h2><div class="grid"><button class="tile" data-go="zakat" style="--c:#9a7d0a;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>Zakat</span></button><button class="tile" data-go="inherit" style="--c:#7a5230;--i:15"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500V12M5 16.500V12h14v4.500M12 12v4.500"/><circle cx="12" cy="19" r="2.500"/></svg></span><span>Inheritance</span></button><button class="tile" data-go="safar" style="--c:#c2542d;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span>Safar</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="places" style="--c:#a83b4c;--i:18"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></span><span>Mosques &amp; Halal</span></button><button class="tile" data-go="wallpaper" style="--c:#8a3f6d;--i:19"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2.500"/><path d="M12 7l1.400 2.800 2.800 1.400-2.800 1.400L12 15.400l-1.400-2.800-2.800-1.400 2.800-1.400z"/></svg></span><span>Islamic Wallpapers</span></button><button class="tile" data-go="quiz" style="--c:#2f7d4f;--i:20"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"/></svg></span><span>Quran Quiz</span></button><button class="tile" data-go="goals" style="--c:#b0552a;--i:21"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.500 2 3.500H5"/></svg></span><span>My Goals</span></button><button class="tile" data-go="backup" style="--c:#51606b;--i:22"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.500-1.500A4.500 4.500 0 0 1 17.500 18M12 12v8M9 15l3-3 3 3"/></svg></span><span>Backup &amp; Restore</span></button></div>
     
     </div>
   </div>
@@ -544,12 +560,18 @@
         <div class="row"><label for="reciter">Reciter</label><select id="reciter" onchange="onReciter()"><option value="ar.alafasy">Mishary Alafasy</option><option value="ar.husary">Mahmoud Al-Husary</option><option value="ar.minshawi">Mohamed Al-Minshawi</option></select></div>
         <div class="row"><label for="repeat">Play each verse</label><select id="repeat" onchange="store('repeat',this.value)"><option value="1">Once</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></div>
         <div class="row"><label for="autoNext">Then continue to the next verse</label><input type="checkbox" class="switch" id="autoNext" checked onchange="store('autonext',this.checked)"></div>
+        <div class="row"><label for="qTheme">Page colour</label><select id="qTheme" onchange="setReadTheme(this.value)"><option value="">Same as app</option><option value="paper">Warm paper</option><option value="night">Night black</option><option value="forest">Deep green</option></select></div>
+        <div class="row"><label for="qSpeed">Auto-scroll speed</label><input type="range" id="qSpeed" min="8" max="90" value="28"></div>
+        <div class="row"><button class="act" id="scrollStart" onclick="autoScroll(true)">&#8595; Start auto-scroll</button></div>
+        <div class="row"><label for="qRate">Recitation speed</label><select id="qRate" onchange="setRate(this.value)"><option value="0.75">0.75x</option><option value="1">Normal</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div>
+        <fieldset class="range"><legend>Memorise: repeat a group of verses</legend>From <input type="number" id="rFrom" min="1" value="1" aria-label="From verse"> to <input type="number" id="rTo" min="1" placeholder="end" aria-label="To verse"> <select id="rTimes" aria-label="Times"><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option><option value="20">20 times</option></select> <button class="act" onclick="playRange()">&#9654; Play group</button></fieldset>
         <button class="act" onclick="downloadSurah(openN,$('dlStatus'))">&#8595; Download this surah's audio</button> <button class="act" onclick="deleteAudio()">Remove all downloads</button><p class="hint" id="dlStatus" style="margin-top:8px"></p>
         <p class="hint">Audio that is not downloaded needs internet. It comes from <a href="https://alquran.cloud/cdn" target="_blank" rel="noopener">Islamic Network</a>; recitations belong to their reciters.</p>
         </details>
         <details id="legendBox"><summary>What the colours mean</summary><div id="legend"></div><p class="hint">Colours are a reading aid, not a replacement for learning tajweed with a teacher. A colour may cover more than the one letter being pronounced differently.</p></details>
         <p class="hint" id="tjStatus"></p>
       </div>
+      <button class="act" id="scrollStop" onclick="autoScroll(false)" hidden>&#10073;&#10073; Stop scrolling</button>
       <div id="qVerses"></div>
       <div class="seg"><button id="qPrev" onclick="openSurah(openN-1)">&#8592; Previous surah</button><button id="qNext" onclick="openSurah(openN+1)">Next surah &#8594;</button></div>
     </div>
@@ -605,10 +627,11 @@
       <div class="row"><label for="mHide">Memory practice: hide verses, tap to reveal</label><input type="checkbox" class="switch" id="mHide" onchange="setPractice(this.checked)"></div></div>
     <p class="note">Swipe right for the next page, as in an Arabic book. Tap a verse for its meaning and audio. Each page has the same verses as the 604-page Madinah mushaf, but the line breaks differ from the printed book, so use your printed copy for line-by-line memorisation. The app does not listen to or check your recitation.</p>
     </div>
-    <div class="vsheet" id="vsheet" hidden><strong id="vsRef"></strong><p id="vsText"></p><button class="act" onclick="vsPlay()">&#9654; Play from here</button> <button class="act" id="vsMark" onclick="vsBookmark()"></button> <button class="act" onclick="vsOpen()">Verse view</button> <button class="act" onclick="closeVerse()">Close</button></div>
+    <div class="vsheet" id="vsheet" hidden><strong id="vsRef"></strong><p id="vsText"></p><button class="act" onclick="vsPlay()">&#9654; Play from here</button> <button class="act" id="vsMark" onclick="vsBookmark()"></button> <button class="act" onclick="vsOpen()">Verse view</button> <button class="act" onclick="wordByWord(...mSel)">Word by word &#8599;</button> <button class="act" onclick="tafsir(...mSel)">Tafsir &#8599;</button> <button class="act" onclick="closeVerse()">Close</button></div>
   </div>
 
   <div class="tab" id="tab-hadith">
+    <button class="btn wide" onclick="todaysHadith()">Show today's hadith</button><div id="daily"></div>
     <div class="card"><input type="search" id="hSearch" class="wide" placeholder="Search in English or Arabic" aria-label="Search hadith" oninput="queueHadith()"><p class="hint" id="hStatus" style="margin:0"></p></div>
     <div id="hList"></div><button class="btn wide" id="hMore" onclick="moreHadith()" hidden>Show more</button>
     <p class="note">From the Encyclopedia of Translated Prophetic Hadiths, <a href="https://hadeethenc.com/en" target="_blank" rel="noopener">HadeethEnc.com</a>. Only entries it grades Sahih or Hasan are included, and their text is not edited. Grades, translations and explanations are the source's. This is a selection, not the complete Bukhari or Muslim collections. Report translation notes to HadeethEnc.com.</p>
@@ -642,6 +665,29 @@
     <div id="wPhone" hidden><button class="btn wide" onclick="setWall('home')">Set as home screen</button><button class="btn alt wide" onclick="setWall('lock')">Set as lock screen</button></div>
     <p class="hint" id="wStatus" aria-live="polite"></p>
     <p class="note">Patterns are drawn by this app and work offline. A picture with a Quran verse carries the words of Allah, so treat it with respect, or choose "No words". Your phone may crop the edges.</p>
+  </div>
+
+  <div class="tab" id="tab-books">
+    <div id="bookHome">
+      <div class="card"><h2>Offline, Arabic</h2><div class="slist" id="bookList"></div></div>
+      <div class="card" id="bookMarkCard" hidden><h2>My hadith bookmarks</h2><div class="slist" id="bookMarks"></div></div>
+      <div class="card"><h2>Online only</h2><div class="slist" id="bookOnline"></div><p class="hint" style="margin:8px 0 0">These three include narrations of every strength, and this app has no grades for them. Check a scholar's grade before using any hadith from them.</p></div>
+      <p class="note">There is no single agreed list of the ten most authentic books. Bukhari and Muslim rank first. This list adds the four well-known Sunan, the Muwatta, Musnad Ahmad, ad-Darimi and Ibn Khuzaymah. Offline Arabic text and grades come from the open hadith-api dataset and have not been checked hadith by hadith by this app. Grades are by the named scholars, who sometimes differ. Some entries are sayings of Companions or later scholars (marked Mauquf or Maqtu where graded); Bukhari also contains reports without a full chain. The English button opens Sunnah.com, which may show other narrations of its own grading.</p>
+    </div>
+    <div id="bookRead" hidden>
+      <div class="card"><h2 id="bkTitle"></h2><input type="search" id="bkSearch" class="wide" placeholder="Search in Arabic, or type a hadith number" aria-label="Search this book" oninput="queueBook()"><div class="row"><label for="bkSection">Chapter</label><select id="bkSection" onchange="bShown=20;drawBook()"></select></div><p class="hint" id="bkAbout"></p><p class="hint" id="bkStatus" style="margin:0" aria-live="polite"></p></div>
+      <div id="bkList"></div><button class="btn wide" id="bkMore" onclick="moreBook()" hidden>Show more</button>
+    </div>
+  </div>
+
+  <div class="tab" id="tab-quiz">
+    <div class="card"><h2 id="quizQ"></h2><div id="quizOpts"></div><p id="quizNote" aria-live="polite"></p><button class="btn wide" id="quizNext" onclick="nextQuestion()" hidden>Next question</button></div>
+    <p class="note">Questions are made from the Quran text in this app. Surah numbers and verse counts follow the Hafs text used here.</p>
+  </div>
+
+  <div class="tab" id="tab-goals">
+    <div class="card"><h2>Add a goal</h2><input type="text" id="goalText" class="wide" maxlength="120" placeholder="e.g. Read one page of Quran after Fajr" aria-label="New goal" onkeydown="if(event.key==='Enter') addGoal()"><button class="btn" onclick="addGoal()">Add</button></div>
+    <p class="hint" id="goalNone">No goals yet. Small ones you can keep up work well.</p><div id="goalList"></div>
   </div>
 
   <div class="tab" id="tab-backup">
@@ -880,7 +926,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initMoney(); initWall();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initMoney(); initWall(); initStudy();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Halal food','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -1068,7 +1114,7 @@ function withTajweed(){
 function setTajweed(on){ store('qtj',on); withTajweed(); }
 
 /* Reader */
-function showQuranHome(){ stopAudio(); $('qRead').hidden=true; $('qHome').hidden=false; drawQuranHome(); }
+function showQuranHome(){ autoScroll(false); stopAudio(); $('qRead').hidden=true; $('qHome').hidden=false; drawQuranHome(); }
 function noteEditor(card,n,k,btn){
   const old=card.querySelector('.noted'); if(old){ old.remove(); return; }
   const key=n+':'+k, wrap=el('div','noted'), area=el('textarea'); area.value=getNotes()[key]||''; area.placeholder='Your note on '+key; area.maxLength=2000; area.setAttribute('aria-label','Note on verse '+key);
@@ -1104,7 +1150,7 @@ function renderSurah(n,a){
     const note=button('act',notes[n+':'+k]?'✎ Note •':'✎ Note',()=>noteEditor(card,n,k,note));
     const share=button('act','↗ Share',()=>shareVerse(n,k,share));
     const read=button('act','✓ Read up to here',()=>{ markRead(n,k); read.textContent='✓ Progress saved'; });
-    bar.append(play,mark,note,share,read);
+    bar.append(play,mark,note,share,read,button('act','Word by word \u2197',()=>wordByWord(n,k)),button('act','Tafsir \u2197',()=>tafsir(n,k)),button('act','Picture',()=>versePicture(n,k)));
     card.append(q,en,bar); box.append(card);
   });
   if(!a) store('qlast',{n,a:1});
@@ -1141,7 +1187,7 @@ function startPlayer(){ const r=player.play(); if(r) r.catch(e=>{ if(e&&e.name!=
 function audioFailed(){ if(audio.n) $('pSub').textContent='Could not play. Check your internet connection.'; }
 function togglePlay(){ if(player.paused) startPlayer(); else player.pause(); }
 function stepAudio(d){ if(audio.n&&exists(audio.n,audio.a+d)) playVerse(audio.n,audio.a+d); else stopAudio(); }
-function stopAudio(){ audio.n=0; audio.ticket++; player.pause(); player.removeAttribute('src'); $('player').hidden=true; document.body.classList.remove('has-player'); document.querySelectorAll('.ayah.playing,.mv.playing').forEach(c=>c.classList.remove('playing')); }
+function stopAudio(){ loop=null; audio.n=0; audio.ticket++; player.pause(); player.removeAttribute('src'); $('player').hidden=true; document.body.classList.remove('has-player'); document.querySelectorAll('.ayah.playing,.mv.playing').forEach(c=>c.classList.remove('playing')); }
 function onReciter(){ store('reciter',$('reciter').value); if(audio.n) playVerse(audio.n,audio.a); }
 function setPlayIcon(){ $('playBtn').textContent=player.paused?'▶':'❚❚'; $('playBtn').setAttribute('aria-label',player.paused?'Play':'Pause'); }
 player.addEventListener('playing',()=>{ $('pSub').textContent=$('reciter').selectedOptions[0].textContent; setPlayIcon(); });
@@ -1151,6 +1197,9 @@ player.addEventListener('ended',()=>{
   if(!audio.n) return;
   audio.times++;
   if(audio.times<Number($('repeat').value)){ player.currentTime=0; startPlayer(); }
+  else if(loop&&audio.n===loop.n&&audio.a>=loop.from&&audio.a<=loop.to){
+    if(audio.a<loop.to) playVerse(loop.n,audio.a+1); else if(--loop.left>0) playVerse(loop.n,loop.from); else stopAudio();
+  }
   else if($('autoNext').checked&&exists(audio.n,audio.a+1)) playVerse(audio.n,audio.a+1);
   else if($('autoNext').checked&&page==='mushaf'&&exists(audio.n+1,1)) playVerse(audio.n+1,1);
   else stopAudio();
@@ -1475,7 +1524,7 @@ function shareText(text,btn){
 /* Search everything, on the main menu */
 let gTimer=0;
 function queueGlobal(){ clearTimeout(gTimer); const on=$('gSearch').value.trim().length>0; $('menu').hidden=on; $('gOut').hidden=!on; if(on) gTimer=setTimeout(globalSearch,220); }
-const FEATURE_WORDS={prayer:'salah salat namaz times fajr dhuhr asr maghrib isha adhan',today:'checklist tracker streak fasting',qibla:'compass kaaba direction',duas:'dua supplication',mushaf:'book page recite recitation hifz memorise memorize',quran:'read listen audio surah juz tajweed',search:'verse ayah',saved:'bookmark note',plan:'khatm progress',hadith:'sunnah prophet bukhari muslim',rulings:'fatwa ruling halal haram question islamqa',hijri:'calendar date eid',ramadan:'suhoor iftar fast sawm',zakat:'gold silver nisab money currency',inherit:'inheritance faraid estate will heirs',safar:'travel qasr journey',qada:'missed makeup qadha',places:'mosque masjid halal restaurant',backup:'restore export save data',wallpaper:'background picture lock screen'};
+const FEATURE_WORDS={prayer:'salah salat namaz times fajr dhuhr asr maghrib isha adhan',today:'checklist tracker streak fasting',qibla:'compass kaaba direction',duas:'dua supplication',mushaf:'book page recite recitation hifz memorise memorize',quran:'read listen audio surah juz tajweed',search:'verse ayah',saved:'bookmark note',plan:'khatm progress',hadith:'sunnah prophet bukhari muslim',rulings:'fatwa ruling halal haram question islamqa',hijri:'calendar date eid',ramadan:'suhoor iftar fast sawm',zakat:'gold silver nisab money currency',inherit:'inheritance faraid estate will heirs',safar:'travel qasr journey',qada:'missed makeup qadha',places:'mosque masjid halal restaurant',backup:'restore export save data',books:'bukhari muslim tirmidhi abu dawud nasai ibn majah muwatta ahmad sunan sahih collection',quiz:'game questions test',goals:'habit mission streak plan',wallpaper:'background picture lock screen'};
 function globalSearch(){
   const raw=$('gSearch').value.trim(), q=normEn(raw), out=$('gOut'); if(!raw) return;
   const section=(title,nodes)=>{ if(!nodes.length) return null; const d=el('div','card'); d.append(el('h2','',title)); const l=el('div','slist'); l.append(...nodes); d.append(l); return d; };
@@ -1634,7 +1683,7 @@ async function downloadSurah(n,status){
 function deleteAudio(){ idb('readwrite',s=>s.clear()).then(()=>$('dlStatus').textContent='All downloaded audio was removed.').catch(()=>$('dlStatus').textContent='Could not remove downloads.'); }
 
 /* Backup and restore */
-const BACKUP_KEYS=['madhab','nisabMode','nisabStd','country','fxrows','home','cur','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','mpage','msize','mtj'];
+const BACKUP_KEYS=['madhab','nisabMode','nisabStd','country','fxrows','home','cur','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','hbmarks','hbread','goals','qtheme','qrate','mpage','msize','mtj'];
 function backupText(){ const data={}; BACKUP_KEYS.forEach(k=>{ const v=load(k); if(v!==null) data[k]=v; }); return JSON.stringify({app:'islam-all-in-one',version:1,made:new Date().toISOString(),data}); }
 function makeBackup(){ $('backupBox').value=backupText(); $('backupStatus').textContent='Backup created below. Use Share or Copy and keep it somewhere outside this app, such as an email to yourself.'; }
 function shareBackup(btn){ makeBackup(); shareText($('backupBox').value,btn); }
@@ -1724,11 +1773,13 @@ function paintWall(canvas,style,colour,verse,shape){
   }
   c.globalAlpha=1;
   if(verse&&window.QURAN){
-    const [s,a]=verse.split(':').map(Number), size=76; c.font=size+'px "QuranFont","Amiri",serif'; c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
-    const lines=[]; let cur_=''; QURAN[s-1].v[a-1][0].split(' ').forEach(w=>{ const t=cur_?cur_+' '+w:w; if(cur_&&c.measureText(t).width>Math.min(W,1300)-300){ lines.push(cur_); cur_=w; } else cur_=t; }); lines.push(cur_);
-    const lh=size*1.9, tall=lines.length*lh+150, top=H*(W>H?0.56:0.47)-tall/2, bw=Math.min(W,1300)-220, bx=(W-bw)/2;
+    const [s,a]=verse.split(':').map(Number); let size=76, lines, lh, tall;
+    for(;;size-=4){ c.direction='rtl'; c.textAlign='center'; c.textBaseline='middle';
+    c.font=size+'px "QuranFont","Amiri",serif'; lines=[]; let cur_=''; QURAN[s-1].v[a-1][0].split(' ').forEach(w=>{ const t=cur_?cur_+' '+w:w; if(cur_&&c.measureText(t).width>Math.min(W,1300)-300){ lines.push(cur_); cur_=w; } else cur_=t; }); lines.push(cur_);
+    lh=size*1.9; tall=lines.length*lh+150; if(tall<=H*0.72||size<=26) break; }
+    const top=H*(W>H?0.56:0.47)-tall/2, bw=Math.min(W,1300)-220, bx=(W-bw)/2;
     c.globalAlpha=0.86; c.fillStyle=dark; c.beginPath(); c.roundRect?c.roundRect(bx,top,bw,tall,48):c.rect(bx,top,bw,tall); c.fill(); c.globalAlpha=1; c.lineWidth=3; c.stroke();
-    c.fillStyle=line; lines.forEach((t,i)=>c.fillText(t,W/2,top+55+lh*(i+0.5)));
+    c.fillStyle=line; c.font=size+'px "QuranFont","Amiri",serif'; lines.forEach((t,i)=>c.fillText(t,W/2,top+55+lh*(i+0.5)));
     c.direction='ltr'; c.font='40px "Source Sans 3",sans-serif'; c.fillText('Quran '+verse,W/2,top+tall-48);
   }
 }
@@ -1756,12 +1807,151 @@ function setWall(where){
     st.textContent = ok ? (where==='save'?'Saved to your photos, in Pictures/IslamAllInOne.':'Wallpaper set.') : (where==='save'?'Could not save. On older phones, set it as wallpaper instead.':'Your phone did not allow setting the wallpaper. Try Save image.'); },60);
 }
 
+/* Hadith books: Arabic text offline. The Sunan books and the Muwatta keep only hadith that every listed grader calls Sahih or Hasan. */
+const BOOKS=[['bukhari','Sahih al-Bukhari'],['muslim','Sahih Muslim'],['abudawud','Sunan Abi Dawud'],['tirmidhi',"Jami' at-Tirmidhi"],['nasai',"Sunan an-Nasa'i"],['ibnmajah','Sunan Ibn Majah'],['malik','Muwatta Malik']];
+const ONLINE_BOOKS=[['Musnad Ahmad','https://sunnah.com/ahmad','Sunnah.com (part of the book)'],['Sunan ad-Darimi','https://shamela.ws/book/21795','Al-Maktaba al-Shamila, Arabic'],['Sahih Ibn Khuzaymah','https://shamela.ws/index.php/book/1446','Al-Maktaba al-Shamila, Arabic']];
+const loadBook=k=>loadScript('books/'+k+'.js','HB_'+k);
+let bookKey='bukhari', bShown=20, bTimer=0, bTicket=0;
+const arIndex={};
+const readSet=()=>{ const r=load('hbread'); return r&&typeof r==='object'&&!Array.isArray(r)?r:{}; };
+const hbMarks=()=>{ const m=load('hbmarks'); return Array.isArray(m)?m.filter(x=>x&&BOOKS.some(b=>b[0]===x.k)):[]; };
+const sunnahLink=(k,r)=> k==='malik' ? 'https://sunnah.com/malik/'+r[1] : r[4] ? 'https://sunnah.com/'+k+':'+r[4] : 'https://sunnah.com/'+k;
+function drawBookList(){
+  const read=readSet();
+  $('bookList').replaceChildren(...BOOKS.map(([k,name])=>{ const n=(read[k]||[]).length; return listButton(name,n?n+' read':'Offline',()=>openBook(k)); }));
+  $('bookOnline').replaceChildren(...ONLINE_BOOKS.map(([name,url,where])=>listButton(name,'\u2197 online',()=>openExternal(url))));
+  const marks=hbMarks();
+  $('bookMarks').replaceChildren(...marks.map(m=>listButton(BOOKS.find(b=>b[0]===m.k)[1]+' '+m.n,'\u2605',()=>openBook(m.k,m.n))));
+  $('bookMarkCard').hidden=!marks.length;
+}
+function showBookHome(){ bTicket++; $('bookRead').hidden=true; $('bookHome').hidden=false; drawBookList(); }
+function openBook(k,num){
+  if(page!=='books') go('books');
+  bookKey=k; bShown=20; $('bookHome').hidden=true; $('bookRead').hidden=false;
+  $('bkTitle').textContent=BOOKS.find(b=>b[0]===k)[1]; $('bkSearch').value=num||''; $('bkSection').replaceChildren(); $('bkList').replaceChildren(); $('bkMore').hidden=true; $('bkStatus').textContent='Opening the book...';
+  const ticket=++bTicket;
+  loadBook(k).then(()=>{
+    if(ticket!==bTicket) return;
+    const d=window['HB_'+k], used=new Set(d.rows.map(r=>String(r[1])));
+    const opt=(v,t)=>{ const o=el('option','',t); o.value=v; return o; };
+    $('bkSection').append(opt('','All chapters'),...[...used].sort((a,b)=>a-b).map(s=>opt(s,d.sections[s]||'Chapter not listed in the data')));
+    $('bkAbout').textContent = k==='bukhari'||k==='muslim' ? d.rows.length+' entries.'+(k==='muslim'?' The book\'s introduction is left out.':'') : 'Showing '+d.rows.length+' of '+d.total+'. The rest are left out because a listed grader did not call them Sahih or Hasan, or no grade was given.';
+    drawBook();
+  }).catch(()=>{ if(ticket===bTicket) $('bkStatus').textContent='Could not open this book. Connect to the internet and try again.'; });
+}
+function queueBook(){ clearTimeout(bTimer); bTimer=setTimeout(()=>{ bShown=20; drawBook(); },300); }
+function bookMatches(){
+  const d=window['HB_'+bookKey], q=$('bkSearch').value.trim(), sec=$('bkSection').value;
+  let rows=d.rows;
+  if(sec!=='') rows=rows.filter(r=>String(r[1])===sec);
+  if(!q) return rows;
+  if(/^\d+(\.\d+)?[a-z]?$/i.test(q)){ const n=q.toLowerCase(); return rows.filter(r=>r[0]===n||(bookKey==='muslim'&&r[0].replace(/[a-z]$/,'')===n)); }
+  if(!arIndex[bookKey]) arIndex[bookKey]=new Map(d.rows.map(r=>[r,normAr(r[2].replace(/[\u200c-\u200f]/g,''))]));
+  const words=normAr(q).split(/\s+/).filter(Boolean);
+  return rows.filter(r=>{ const t=arIndex[bookKey].get(r); return words.every(w=>t.includes(w)); });
+}
+function drawBook(){
+  const d=window['HB_'+bookKey]; if(!d) return;
+  const q=$('bkSearch').value.trim(), found=bookMatches(), read=new Set(readSet()[bookKey]||[]);
+  $('bkStatus').textContent = found.length ? found.length+(found.length===1?' hadith':' hadith')+'. You have marked '+read.size+' as read.' : q&&!/[\u0600-\u06FF\d]/.test(q) ? 'These books are searched in Arabic or by number. For English, use Hadith Search or Sunnah.com.' : 'Nothing found.';
+  $('bkList').replaceChildren(...found.slice(0,bShown).map(r=>bookCard(r,read)));
+  $('bkMore').hidden=found.length<=bShown;
+}
+function bookCard(r,read){
+  const [n,sec,text,grades]=r, d=window['HB_'+bookKey], k=bookKey, card=el('div','card bcard'); card.dataset.n=n;
+  card.append(el('strong','',d.name+' '+n), el('span','tags', grades ? grades : 'In '+d.name));
+  const a=el('p','harabic',text); a.lang='ar'; a.dir='rtl'; card.append(a);
+  const isMark=()=>hbMarks().some(m=>m.k===k&&m.n===n);
+  const mark=button('act',isMark()?'\u2605 Saved':'\u2606 Bookmark',()=>{ const had=isMark(), l=hbMarks().filter(m=>!(m.k===k&&m.n===n)); if(!had) l.unshift({k,n}); store('hbmarks',l); mark.textContent=had?'\u2606 Bookmark':'\u2605 Saved'; });
+  const done=button('act',read.has(n)?'\u2713 Read':'Mark as read',()=>{ const all=readSet(), s=new Set(all[k]||[]); if(s.has(n)) s.delete(n); else s.add(n); all[k]=[...s]; store('hbread',all); done.textContent=s.has(n)?'\u2713 Read':'Mark as read'; });
+  const en=button('act','English \u2197',()=>openExternal(sunnahLink(k,r)));
+  const sh=button('act','\u2197 Share',()=>shareText(text+'\n\n'+d.name+' '+n+(grades?'\nGrades: '+grades:'')+'\n'+sunnahLink(k,r),sh));
+  const bar=el('div','vbar'); bar.append(en,mark,done,sh); card.append(bar);
+  return card;
+}
+function moreBook(){ bShown+=20; drawBook(); }
+
+/* Hadith of the day, from the graded HadeethEnc set */
+function todaysHadith(){
+  const box=$('daily'); box.replaceChildren(el('p','hint','Loading...'));
+  loadHadith().then(()=>{ const day=Math.floor(dayAt(0).getTime()/864e5); box.replaceChildren(hadithCard(HADITH.rows[(day*7919)%HADITH.rows.length])); box.firstChild.open=true; }).catch(()=>box.replaceChildren(el('p','hint','Could not load the hadith.')));
+}
+
+/* Quran study tools */
+const THEMES=['','paper','night','forest'];
+function setReadTheme(t){ if(!THEMES.includes(t)) t=''; store('qtheme',t); $('qTheme').value=t; THEMES.forEach(x=>x&&$('tab-quran').classList.toggle('read-'+x,x===t)); }
+function setRate(v){ v=Number(v)||1; store('qrate',v); $('qRate').value=String(v); player.defaultPlaybackRate=v; player.playbackRate=v; }
+let scrollTimer=0;
+function autoScroll(on){
+  clearInterval(scrollTimer); scrollTimer=0;
+  if(on){ let carry=0, last=performance.now(); scrollTimer=setInterval(()=>{ const now=performance.now(); carry+=(now-last)/1000*Number($('qSpeed').value); last=now; const px=Math.floor(carry); if(px){ carry-=px; window.scrollBy({top:px,behavior:'instant'}); } if(innerHeight+scrollY>=document.documentElement.scrollHeight-2) autoScroll(false); },50); }
+  $('scrollStop').hidden=!on; $('scrollStart').textContent=on?'Scrolling...':'\u2193 Start auto-scroll';
+}
+let loop=null; /* memorisation: play a range of verses, several times over */
+function playRange(){
+  const total=QURAN[openN-1].v.length, clamp=v=>Math.max(1,Math.min(total,Math.round(Number(v))||1));
+  let from=clamp($('rFrom').value), to=clamp($('rTo').value||total); if(to<from) [from,to]=[to,from];
+  $('rFrom').value=from; $('rTo').value=to;
+  loop={n:openN,from,to,left:Number($('rTimes').value)};
+  playVerse(openN,from);
+}
+function wordByWord(n,a){ openExternal('https://quran.com/'+n+':'+a); }
+function tafsir(n,a){ openExternal('https://quran.com/'+n+':'+a+'/tafsirs/en-tafisr-ibn-kathir'); }
+function versePicture(n,a){
+  const v=n+':'+a, sel=$('wVerse');
+  if(![...sel.options].some(o=>o.value===v)){ const o=el('option','','Quran '+v); o.value=v; sel.append(o); }
+  sel.value=v; go('wallpaper'); drawWall();
+}
+
+/* Quran quiz: every question and answer comes straight from the bundled Quran text */
+let quiz={score:0,asked:0};
+const pick=list=>list[Math.floor(Math.random()*list.length)];
+function makeQuestion(){
+  const s=pick(QURAN), type=Math.floor(Math.random()*4);
+  const options=(right,all)=>{ const set=new Set([right]); while(set.size<4) set.add(pick(all)); return [...set].sort(()=>Math.random()-0.5); };
+  const names=QURAN.map(x=>x.en), counts=QURAN.map(x=>x.v.length);
+  if(type===0) return {q:'Which surah is number '+s.n+'?',right:s.en,options:options(s.en,names)};
+  if(type===1) return {q:'How many verses are in Surah '+s.en+'?',right:s.v.length,options:options(s.v.length,counts)};
+  if(type===2){ const next=QURAN[Math.min(s.n,113)], prev=QURAN[next.n-2]; return {q:'Which surah comes right after '+prev.en+'?',right:next.en,options:options(next.en,names)}; }
+  /* only verses whose English wording appears once, so there is a single right answer */
+  for(;;){ const x=pick(QURAN), i=Math.floor(Math.random()*x.v.length), t=x.v[i][1]; if(t.length>60&&t.length<220&&QURAN.reduce((c,y)=>c+y.v.filter(v=>v[1]===t).length,0)===1) return {q:'Which surah is this from? "'+t+'"',right:x.en,options:options(x.en,names),ref:x.n+':'+(i+1)}; }
+}
+function nextQuestion(){
+  loadQuran().then(()=>{
+    const q=makeQuestion(); $('quizQ').textContent=q.q; $('quizNote').textContent=''; $('quizNext').hidden=true;
+    $('quizOpts').replaceChildren(...q.options.map(o=>{ const b=button('btn alt wide',String(o),()=>{
+      const ok=o===q.right; quiz.asked++; if(ok) quiz.score++;
+      [...$('quizOpts').children].forEach(x=>{ x.disabled=true; if(x.textContent===String(q.right)) x.classList.add('right'); });
+      if(!ok) b.classList.add('wrong');
+      $('quizNote').textContent=(ok?'Correct. ':'The answer is '+q.right+'. ')+(q.ref?'(Quran '+q.ref+') ':'')+'Score '+quiz.score+' of '+quiz.asked+'.'; $('quizNext').hidden=false; }); return b; }));
+  }).catch(()=>{ $('quizQ').textContent='Could not load the Quran text.'; });
+}
+
+/* My goals */
+const getGoals=()=>{ const g=load('goals'); return Array.isArray(g)?g.filter(x=>x&&typeof x.t==='string'&&Array.isArray(x.days)):[]; };
+const goalDay=i=>dayAt(i).toISOString().slice(0,10);
+function goalStreak(days){ const s=new Set(days); let i=s.has(goalDay(0))?0:-1, n=0; while(s.has(goalDay(i))){ n++; i--; } return n; }
+function addGoal(){ const t=$('goalText').value.trim(); if(!t) return; const g=getGoals(); g.push({t,days:[]}); store('goals',g); $('goalText').value=''; drawGoals(); }
+function drawGoals(){
+  const goals=getGoals();
+  $('goalList').replaceChildren(...goals.map((g,i)=>{
+    const card=el('div','card'), today=g.days.includes(goalDay(0)), n=goalStreak(g.days);
+    card.append(el('strong','',g.t), el('p','hint',(n?'\u{1F525} '+n+(n===1?' day':' days')+' in a row. ':'')+g.days.length+' in total.'));
+    const done=button('act',today?'\u2713 Done today':'Mark done today',()=>{ const l=getGoals(), d=new Set(l[i].days); if(d.has(goalDay(0))) d.delete(goalDay(0)); else d.add(goalDay(0)); l[i].days=[...d].sort().slice(-400); store('goals',l); drawGoals(); }); done.setAttribute('aria-pressed',today?'true':'false');
+    let armed=false; const del=button('act','Delete',()=>{ if(!armed){ armed=true; del.textContent='Tap again to delete'; return; } const l=getGoals(); l.splice(i,1); store('goals',l); drawGoals(); });
+    card.append(done,' ',del); return card;
+  }));
+  $('goalNone').hidden=goals.length>0;
+}
+function initStudy(){ setReadTheme(load('qtheme')||''); setRate(load('qrate')||1); }
+
 /* Screens and navigation */
-const PAGES={mushaf:['Mushaf Book',''],hadith:['Hadith Search',''],rulings:['Ruling Search',''],inherit:['Inheritance',''],backup:['Backup & Restore',''],wallpaper:['Islamic Wallpapers',''],home:['Islam All in One','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques & Halal','']};
+const PAGES={mushaf:['Mushaf Book',''],hadith:['Hadith Search',''],rulings:['Ruling Search',''],inherit:['Inheritance',''],backup:['Backup & Restore',''],books:['Hadith Books',''],quiz:['Quran Quiz',''],goals:['My Goals',''],wallpaper:['Islamic Wallpapers',''],home:['Islam All in One','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques & Halal','']};
 let page='home', depth=0;
 const reading = () => page==='quran' && !$('qRead').hidden;
 function show(name){
   if(!PAGES[name]) name='home';
+  autoScroll(false);
   if((page==='quran'||page==='mushaf')&&name!==page) stopAudio();
   if(page==='mushaf'){ setFull(false); closeVerse(); $('mHide').checked=false; setPractice(false); }
   const back = name==='home';
@@ -1773,6 +1963,9 @@ function show(name){
   if(name==='quran'){ stopAudio(); $('qRead').hidden=true; $('qHome').hidden=false; }
   if(name==='mushaf') showMushaf();
   if(name==='hadith') drawHadith();
+  if(name==='books') showBookHome();
+  if(name==='quiz'&&!$('quizOpts').children.length) nextQuestion();
+  if(name==='goals') drawGoals();
   if(name==='rulings') drawRulings();
   if(name==='wallpaper') drawWall();
   if(name==='zakat') autoPrices(false);
@@ -1803,6 +1996,8 @@ function go(name){
 /* One step back: settings, then the open surah, then the previous screen. */
 function appBack(){
   if(!$('settings').hidden){ closeSettings(); return true; }
+  autoScroll(false);
+  if(page==='books'&&!$('bookRead').hidden){ showBookHome(); scrollTo(0,0); return true; }
   if(page==='mushaf'&&!$('vsheet').hidden){ closeVerse(); return true; }
   if(page==='mushaf'&&document.body.classList.contains('immersive')){ setFull(false); return true; }
   if(reading()){ showQuranHome(); scrollTo(0,0); return true; }
