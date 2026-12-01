@@ -72,7 +72,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
-        scheduleDailyPrices();
+        try { scheduleDailyPrices(); } catch (Throwable ignored) { }
         web = new WebView(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(14, 107, 80));
@@ -112,6 +112,13 @@ public class MainActivity extends Activity {
                 } catch (IOException e) {
                     return null;
                 }
+            }
+
+            /** If the page's renderer dies, reload instead of taking the whole app down. */
+            @Override
+            public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                recreate();
+                return true;
             }
 
             @Override
@@ -291,7 +298,11 @@ public class MainActivity extends Activity {
         /** The latest prices saved by the daily background job, or an empty string. */
         @JavascriptInterface
         public String market() {
-            return getSharedPreferences(PriceJob.PREFS, MODE_PRIVATE).getString("data", "");
+            try {
+                return getSharedPreferences(PriceJob.PREFS, MODE_PRIVATE).getString("data", "");
+            } catch (Throwable e) {
+                return "";
+            }
         }
 
         /** Sets or saves a wallpaper picture that the bundled page drew. Returns false if it fails. */
