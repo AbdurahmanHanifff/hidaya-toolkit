@@ -290,6 +290,12 @@
     @keyframes turnnext{from{opacity:.2;transform:rotateY(-28deg);transform-origin:right center}to{opacity:1;transform:none;transform-origin:right center}}
     @keyframes turnprev{from{opacity:.2;transform:rotateY(28deg);transform-origin:left center}to{opacity:1;transform:none;transform-origin:left center}}
   }
+  #mScroll{display:flex;flex-direction:column;gap:18px}
+  #mScroll .sheetpage{min-height:0}
+  #tab-mushaf.scrollmode #mBook,#tab-mushaf.scrollmode .mnav .btn{display:none}
+  #tab-mushaf.scrollmode .mnav{grid-template-columns:1fr;justify-items:center}
+  #mScroll .mend{text-align:center;color:var(--muted);font-size:.9rem;padding:6px}
+  @media (min-width:700px){#mScroll{max-width:640px;margin-inline:auto}}
   /* Books, study tools, quiz */
   .bcard .tags{margin:2px 0 4px}
   .range{border:1px solid var(--line);border-radius:12px;margin:0 0 12px;line-height:2.6;font-size:.9rem}
@@ -645,15 +651,16 @@
   </div>
 
   <div class="tab" id="tab-mushaf">
-    <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
+    <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" id="mModeBtn" onclick="setMMode(!scrollMode)">Book view</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
     <button class="act" id="exitFull" onclick="setFull(false)" hidden>Exit full screen</button>
     <div class="book" id="mBook" dir="rtl"><div class="sheetpage" id="mSheet"><div class="mhead" dir="rtl"><span id="mSurah" lang="ar"></span><span id="mJuz"></span></div><div class="mtext" id="mText" lang="ar">Loading...</div><div class="mfoot" id="mNum"></div></div><div class="sheetpage" id="mSheet2"><div class="mhead" dir="rtl"><span id="mSurah2" lang="ar"></span><span id="mJuz2"></span></div><div class="mtext" id="mText2" lang="ar"></div><div class="mfoot" id="mNum2"></div></div></div>
+    <div id="mScroll" hidden></div>
     <div class="mnav"><button class="btn" onclick="turnPage(1)">&#8249; Next page</button><input type="number" id="mGo" min="1" max="604" aria-label="Page number" onchange="goPage(this.value)" style="width:76px;text-align:center"><button class="btn alt" onclick="turnPage(-1)">Previous &#8250;</button></div>
     <div class="mextra">
     <div class="card"><div class="row"><label for="mSurahSel">Go to surah</label><select id="mSurahSel" onchange="goPage(pageOf(+this.value,1))"></select></div><div class="row"><label for="mJuzSel">Go to juz</label><select id="mJuzSel" onchange="goPage(pageOf(...JUZ[this.value-1]))"></select></div>
       <div class="row"><label for="mTj">Tajweed colours</label><input type="checkbox" class="switch" id="mTj" checked onchange="setMTj(this.checked)"></div>
       <div class="row"><label for="mHide">Memory practice: hide verses, tap to reveal</label><input type="checkbox" class="switch" id="mHide" onchange="setPractice(this.checked)"></div></div>
-    <p class="note">Swipe right for the next page, as in an Arabic book. Tap a verse for its meaning and audio. Each page has the same verses as the 604-page Madinah mushaf, but the line breaks differ from the printed book, so use your printed copy for line-by-line memorisation. The app does not listen to or check your recitation.</p>
+    <p class="note">Scroll down to keep reading: the next page follows automatically, and you can scroll up for the previous one. Tap "Book view" for single pages you swipe (right for the next page, as in an Arabic book). Tap a verse for its meaning and audio. Each page has the same verses as the 604-page Madinah mushaf, but the line breaks differ from the printed book, so use your printed copy for line-by-line memorisation. The app does not listen to or check your recitation.</p>
     </div>
     <div class="vsheet" id="vsheet" hidden><strong id="vsRef"></strong><p id="vsText"></p><button class="act" onclick="vsPlay()">&#9654; Play from here</button> <button class="act" id="vsMark" onclick="vsBookmark()"></button> <button class="act" onclick="vsOpen()">Verse view</button> <button class="act" onclick="wordByWord(...mSel)">Word by word &#8599;</button> <button class="act" onclick="tafsir(...mSel)">Tafsir &#8599;</button> <button class="act" onclick="closeVerse()">Close</button></div>
   </div>
@@ -1204,7 +1211,7 @@ function playVerse(n,a,keepCount){
   $('player').hidden=false; document.body.classList.add('has-player');
   $('pTitle').textContent=QURAN[n-1].en+' '+n+':'+a; $('pSub').textContent='Loading...';
   const ticket=++audio.ticket; player.pause();
-  if(page==='mushaf'){ const p=pageOf(n,a); if(!shownPages().includes(p)) goPage(p); }
+  if(page==='mushaf') showVerseSheet(pageOf(n,a),n,a);
   savedAudio(n,a).then(blob=>{
     if(ticket!==audio.ticket||!audio.n) return;
     if(audio.url){ URL.revokeObjectURL(audio.url); audio.url=''; }
@@ -1621,10 +1628,11 @@ function fillVerse(node,s,a){
 /* A wide screen held sideways shows two facing pages, with the odd page on the right */
 const wide=matchMedia('(min-width:900px) and (min-height:600px) and (orientation:landscape)');
 function shownPages(){ if(!wide.matches) return [mPage]; const first=mPage%2?mPage:mPage-1; return [first,first+1]; }
-function fillSheet(p,k){
+function fillSheet(p,k){ fillInto(p,$('mSurah'+k),$('mJuz'+k),$('mNum'+k),$('mText'+k)); }
+function fillInto(p,surahEl,juzEl,numEl,body){
   const list=versesOn(p), [s0,a0]=list[0];
-  $('mSurah'+k).textContent=QURAN[s0-1].ar; $('mJuz'+k).textContent='Juz '+juzOf(s0,a0); $('mNum'+k).textContent=arNum(p);
-  const body=$('mText'+k); body.replaceChildren();
+  surahEl.textContent=QURAN[s0-1].ar; juzEl.textContent='Juz '+juzOf(s0,a0); numEl.textContent=arNum(p);
+  body.replaceChildren();
   const bas=QURAN[0].v[0][0]; let para=null;
   list.forEach(([s,a])=>{
     if(a===1){
@@ -1639,6 +1647,7 @@ function fillSheet(p,k){
   body.classList.toggle('opening',p<=2);
 }
 function drawMushaf(turn){
+  if(scrollMode){ renderScroll(mPage); return; }
   const pages=shownPages(), [s0,a0]=versesOn(mPage)[0];
   $('mBook').classList.toggle('spread',pages.length>1);
   $('mSheet2').hidden=pages.length<2;
@@ -1658,12 +1667,68 @@ function showMushaf(){
     drawMushaf();
   }).catch(()=>{ $('mText').textContent='Could not load the Quran text.'; });
 }
+/* Endless scroll: pages are added below and above as you read */
+let scrollMode=true, sObs=null, sTop=null, sBot=null;
+function buildSheet(p){
+  const sh=el('div','sheetpage'); sh.dataset.p=p;
+  const head=el('div','mhead'); head.dir='rtl'; const sa=el('span'); sa.lang='ar'; const sj=el('span'); head.append(sa,sj);
+  const body=el('div','mtext'); body.lang='ar'; const foot=el('div','mfoot');
+  sh.append(head,body,foot); fillInto(p,sa,sj,foot,body); return sh;
+}
+function scrollPages(){ return [...$('mScroll').querySelectorAll('.sheetpage')]; }
+function renderScroll(start){
+  const box=$('mScroll'); if(sObs) sObs.disconnect();
+  box.replaceChildren(); sTop=el('div','mend'); sBot=el('div','mend'); sTop.dataset.edge='top'; sBot.dataset.edge='bot';
+  box.append(sTop); for(let p=start;p<=Math.min(604,start+2);p++) box.append(buildSheet(p)); box.append(sBot);
+  mPage=start; syncMushafUi(start);
+  sObs=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting) { if(e.target===sBot) addBelow(); else if(e.target===sTop) addAbove(); } }); },{rootMargin:'900px 0px'});
+  sObs.observe(sBot); sObs.observe(sTop);
+  const mid=new IntersectionObserver(es=>{ es.forEach(e=>{ if(e.isIntersecting){ const p=+e.target.dataset.p; if(p!==mPage){ mPage=p; syncMushafUi(p); } } }); },{rootMargin:'-45% 0px -50% 0px'});
+  box._mid&&box._mid.disconnect(); box._mid=mid; scrollPages().forEach(s=>mid.observe(s));
+  markPlaying();
+}
+function observeSheet(s){ const m=$('mScroll')._mid; if(m) m.observe(s); }
+function addBelow(){
+  const pgs=scrollPages(), last=+pgs[pgs.length-1].dataset.p;
+  if(last>=604){ sBot.textContent='End of the Quran'; return; }
+  for(let p=last+1;p<=Math.min(604,last+2);p++){ const s=buildSheet(p); sBot.before(s); observeSheet(s); }
+  const extra=scrollPages().length-12;
+  if(extra>0){ const gone=scrollPages().slice(0,extra); const h=gone.reduce((t,s)=>t+s.offsetHeight+18,0); gone.forEach(s=>s.remove()); scrollBy(0,-h); sTop.textContent=''; }
+  markPlaying(); if(sObs){ sObs.unobserve(sBot); sObs.observe(sBot); }
+}
+function addAbove(){
+  const pgs=scrollPages(), first=+pgs[0].dataset.p;
+  if(first<=1){ sTop.textContent=''; return; }
+  const before=document.documentElement.scrollHeight;
+  for(let p=first-1;p>=Math.max(1,first-2);p--){ const s=buildSheet(p); sTop.after(s); observeSheet(s); }
+  scrollBy(0,document.documentElement.scrollHeight-before);
+  const extra=scrollPages().length-12;
+  if(extra>0) scrollPages().slice(-extra).forEach(s=>s.remove());
+  markPlaying(); if(sObs){ sObs.unobserve(sTop); sObs.observe(sTop); }
+}
+function syncMushafUi(p){
+  const [s0,a0]=versesOn(p)[0];
+  $('mGo').value=p; $('mSurahSel').value=s0; $('mJuzSel').value=juzOf(s0,a0); store('mpage',p);
+}
+function setMMode(on){
+  scrollMode=!!on; store('mmode',scrollMode?'scroll':'book');
+  $('tab-mushaf').classList.toggle('scrollmode',scrollMode); $('mScroll').hidden=!scrollMode;
+  $('mModeBtn').textContent=scrollMode?'Book view':'Scroll view';
+  if(!scrollMode&&sObs){ sObs.disconnect(); $('mScroll').replaceChildren(); }
+  if(window.QURAN&&$('mSurahSel').options.length) { drawMushaf(); scrollTo({top:0}); }
+}
+function showVerseSheet(p,s,a){
+  if(!scrollMode){ if(!shownPages().includes(p)) goPage(p); return; }
+  const node=document.querySelector('#mScroll .mv[data-s="'+s+'"][data-a="'+a+'"]');
+  if(node) node.scrollIntoView({block:'center',behavior:'smooth'}); else { renderScroll(p); scrollTo({top:0}); }
+}
 function turnPage(d){
+  if(scrollMode) return;
   const pages=shownPages(), p=Math.max(1,Math.min(604,pages[0]+d*pages.length));
   if(pages.includes(p)) return;
   mPage=p; drawMushaf(d); scrollTo({top:0});
 }
-function goPage(p,turn){ p=Math.round(Number(p)); if(!(p>=1&&p<=604)) { $('mGo').value=mPage; return; } const d=p>mPage?1:-1; mPage=p; drawMushaf(turn===false?0:d); }
+function goPage(p,turn){ p=Math.round(Number(p)); if(!(p>=1&&p<=604)) { $('mGo').value=mPage; return; } if(scrollMode){ renderScroll(p); scrollTo({top:0}); return; } const d=p>mPage?1:-1; mPage=p; drawMushaf(turn===false?0:d); }
 function tapVerse(node,s,a){
   if($('mHide').checked&&!node.classList.contains('shown')){ node.classList.add('shown'); return; }
   mSel=[s,a]; document.querySelectorAll('.mv.sel').forEach(e=>e.classList.remove('sel')); node.classList.add('sel');
@@ -1678,11 +1743,12 @@ function vsOpen(){ const [s,a]=mSel; readVerse(s,a); }
 function playPage(){ const [s,a]=versesOn(shownPages()[0])[0]; playVerse(s,a); }
 function setPractice(on){ document.body.classList.toggle('practice',on); document.querySelectorAll('.mv.shown').forEach(e=>e.classList.remove('shown')); }
 function setMSize(d){ const v=Math.max(18,Math.min(42,(parseInt(load('msize'),10)||25)+d)); store('msize',v); document.documentElement.style.setProperty('--msize',v+'px'); }
-function setMTj(on){ store('mtj',on); drawMushaf(); }
+function setMTj(on){ store('mtj',on); const y=scrollY; drawMushaf(); if(scrollMode) scrollTo(0,y); }
 function setFull(on){ document.body.classList.toggle('immersive',on); $('exitFull').hidden=!on; }
 function initMushaf(){
   const p=parseInt(load('mpage'),10); if(p>=1&&p<=604) mPage=p;
   if(load('mtj')===false) $('mTj').checked=false;
+  scrollMode=load('mmode')!=='book'; $('tab-mushaf').classList.toggle('scrollmode',scrollMode); $('mScroll').hidden=!scrollMode; $('mModeBtn').textContent=scrollMode?'Book view':'Scroll view';
   setMSize(0);
   let x=null,y=null;
   $('mBook').addEventListener('touchstart',e=>{ x=e.touches[0].clientX; y=e.touches[0].clientY; },{passive:true});
