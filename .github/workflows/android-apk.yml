@@ -26,8 +26,8 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk hidaya-toolkit.apk
           cp hidaya-toolkit.apk islam-all-in-one.apk
-          gh release create "v2.3-test.${{ github.run_number }}" islam-all-in-one.apk hidaya-toolkit.apk \
+          gh release create "v2.4-test.${{ github.run_number }}" islam-all-in-one.apk hidaya-toolkit.apk \
             --target "${{ github.sha }}" \
-            --title "Islam All in One 2.3 (test build ${{ github.run_number }})" \
+            --title "Islam All in One 2.4 (test build ${{ github.run_number }})" \
             --notes "Android test build. Download islam-all-in-one.apk under Assets below, open it on your phone and allow installation. If it will not install over an older copy, uninstall that copy first (this erases saved settings). Not a Play Store release. General guidance only, not a fatwa." \
             --latest

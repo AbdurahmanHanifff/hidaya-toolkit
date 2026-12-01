@@ -290,6 +290,11 @@
     @keyframes turnnext{from{opacity:.2;transform:rotateY(-28deg);transform-origin:right center}to{opacity:1;transform:none;transform-origin:right center}}
     @keyframes turnprev{from{opacity:.2;transform:rotateY(28deg);transform-origin:left center}to{opacity:1;transform:none;transform-origin:left center}}
   }
+  .popular{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .popular::-webkit-scrollbar{display:none}
+  .popular .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow);transition:transform .14s,background .2s}
+  .popular .chip:active{transform:scale(.96)}
+  .popular .chip small{color:var(--muted);margin-inline-start:6px}
   #mScroll{display:flex;flex-direction:column;gap:18px}
   #mScroll .sheetpage{min-height:0}
   #tab-mushaf.scrollmode #mBook,#tab-mushaf.scrollmode .mnav .btn{display:none}
@@ -581,6 +586,7 @@
   <div class="tab" id="tab-quran">
     <div id="qHome">
       <button class="continue" id="qResume" onclick="resumeQuran()" hidden></button>
+      <div class="popular" id="qPop" aria-label="Popular surahs"></div>
       <div class="seg"><button id="segSurah" class="active" onclick="setQList('surah')">Surahs</button><button id="segJuz" onclick="setQList('juz')">Juz</button></div>
       <div class="card" id="surahCard"><input type="text" id="qSearch" placeholder="Find a surah by name or number" aria-label="Find a surah" oninput="drawSurahs()" class="wide"><div class="slist" id="qList"><p class="hint">Loading...</p></div></div>
       <div class="card" id="juzCard" hidden><div class="slist" id="juzList"></div></div>
@@ -653,6 +659,7 @@
   <div class="tab" id="tab-mushaf">
     <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" id="mModeBtn" onclick="setMMode(!scrollMode)">Book view</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
     <button class="act" id="exitFull" onclick="setFull(false)" hidden>Exit full screen</button>
+    <div class="popular" id="mPop" aria-label="Popular surahs"></div>
     <div class="book" id="mBook" dir="rtl"><div class="sheetpage" id="mSheet"><div class="mhead" dir="rtl"><span id="mSurah" lang="ar"></span><span id="mJuz"></span></div><div class="mtext" id="mText" lang="ar">Loading...</div><div class="mfoot" id="mNum"></div></div><div class="sheetpage" id="mSheet2"><div class="mhead" dir="rtl"><span id="mSurah2" lang="ar"></span><span id="mJuz2"></span></div><div class="mtext" id="mText2" lang="ar"></div><div class="mfoot" id="mNum2"></div></div></div>
     <div id="mScroll" hidden></div>
     <div class="mnav"><button class="btn" onclick="turnPage(1)">&#8249; Next page</button><input type="number" id="mGo" min="1" max="604" aria-label="Page number" onchange="goPage(this.value)" style="width:76px;text-align:center"><button class="btn alt" onclick="turnPage(-1)">Previous &#8250;</button></div>
@@ -963,7 +970,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initMoney(); initWall(); initStudy();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initWall(); initStudy();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Halal food','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -1666,6 +1673,16 @@ function showMushaf(){
     }
     drawMushaf();
   }).catch(()=>{ $('mText').textContent='Could not load the Quran text.'; });
+}
+/* Popular surahs: one tap to jump */
+const POPULAR=[[1,1,'Al-Fatihah'],[36,1,'Ya-Sin'],[18,1,'Al-Kahf'],[67,1,'Al-Mulk'],[2,255,'Ayat al-Kursi'],[55,1,'Ar-Rahman'],[56,1,'Al-Waqi\u02bfah'],[32,1,'As-Sajdah'],[112,1,'Al-Ikhlas'],[113,1,'Al-Falaq'],[114,1,'An-Nas'],[93,1,'Ad-Duha'],[19,1,'Maryam'],[12,1,'Yusuf'],[2,1,'Al-Baqarah'],[2,285,'End of Al-Baqarah'],[78,1,'An-Naba']];
+function drawPopular(box,pick){
+  box.replaceChildren();
+  POPULAR.forEach(([s,a,name])=>{ const b=el('button','chip',name); b.type='button'; b.append(el('small','',a===1?String(s):s+':'+a)); b.onclick=()=>pick(s,a); box.append(b); });
+}
+function initPopular(){
+  drawPopular($('qPop'),(s,a)=>loadQuran().then(()=>openSurah(s,a)));
+  drawPopular($('mPop'),(s,a)=>loadQuran().then(()=>goPage(pageOf(s,a))));
 }
 /* Endless scroll: pages are added below and above as you read */
 let scrollMode=true, sObs=null, sTop=null, sBot=null;
