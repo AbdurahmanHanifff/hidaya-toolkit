@@ -11,6 +11,8 @@ An Islamic app for phones and tablets. No accounts, no ads, no build step.
 - Hijri calendar with Ramadan, Hajj and Islamic New Year countdowns, Ramadan page
 - Zakat with daily gold and silver prices and several currencies, inheritance estimate
 - Islamic wallpapers, backup and restore
+- Memoriser (spaced repetition), Seerah timeline, 99 Names of Allah, Islamic basics quiz, verse of the day
+- Hadith library offline in English and Arabic with collections and favourites; make-up calculator; bottom menu; in-app updates
 
 Quran text, hadith, calculators, calendar and wallpapers work offline in the Android app. Price updates, ruling searches, maps and audio that has not been downloaded need internet.
 
