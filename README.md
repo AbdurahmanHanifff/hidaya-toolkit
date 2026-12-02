@@ -46,3 +46,6 @@ New Project → Deploy from GitHub repo → pick this repo, then Settings → Ne
 **[Download the APK](https://github.com/AbdurahmanHanifff/hidaya-toolkit/releases/latest/download/islam-all-in-one.apk)** · [All releases](https://github.com/AbdurahmanHanifff/hidaya-toolkit/releases)
 
 This is a test build, not a Play Store release.
+
+## Version 3.0 (phase 1)
+Adhkar & Duas centre (graded hadith and Quran only), Ask with sources (offline search, no generated answers, rulings go to IslamQA.org), encrypted backups, modular `public/js/`, automated tests (`npm test`), and docs in `docs/` (see `docs/ROADMAP.md` for what is still to come).
