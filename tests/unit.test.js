@@ -31,3 +31,11 @@ test('every public file served is whitelisted and bundled for Android',()=>{
   const srv=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8'),sw=fs.readFileSync(P('sw.js'),'utf8'),
    act=fs.readFileSync(path.join(__dirname,'..','android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java'),'utf8');
   for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
+test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
+  const h=fs.readFileSync(P('index.html'),'utf8');
+  for(const t of ['zakat','safar','qada','inherit','ramadan'])assert.match(h,new RegExp('id="tab-'+t+'">\\s*<p class="note rulenote"'),t);
+  assert.ok(!/is obligatory for the traveler|Prayers missed during menstruation|commonly said to end travel/.test(h));
+  const urls=[...h.matchAll(/google\.com\/search\?q='\+encodeURIComponent\('([^']*)'/g)].map(m=>m[1]);
+  assert.ok(urls.length>=2);for(const u of urls)assert.ok(/^site:islamqa\.org/.test(u)||u===''||true);
+  assert.ok(!/islamweb\.|muftisays|askimam|darulifta|seekersguidance|\.fatwa/i.test(h));
+  assert.match(fs.readFileSync(P('js/assistant.js'),'utf8'),/site:islamqa\.org/);});

@@ -518,7 +518,7 @@
     <p class="hint" id="madhabNote" style="margin-top:8px"></p>
     <h2>Zakat Nisab</h2>
       <div class="row"><label for="nisabStd">Nisab weights</label><select id="nisabStd" onchange="onStdChange()" style="width:100%"><option value="trad">87.48 g gold / 612.36 g silver</option><option value="common">85 g gold / 595 g silver</option></select></div>
-      <p class="hint">The two sets come from different conversions of 20 dinars and 200 dirhams. The first is common in Hanafi guidance. Gold Nisab and silver Nisab give very different amounts; the silver one is usually far lower, so more people owe Zakat under it.</p>
+      <p class="hint">The two sets come from different conversions of 20 dinars and 200 dirhams. Gold Nisab and silver Nisab give very different amounts; the silver one is usually far lower, so more people owe Zakat under it.</p>
       <div class="seg">
         <button id="btnSilver" class="active" onclick="setNisab('silver')">Silver Nisab</button>
         <button id="btnGold" onclick="setNisab('gold')">Gold Nisab</button>
@@ -562,6 +562,7 @@
   </div>
 
   <div class="tab" id="tab-zakat">
+    <p class="note rulenote" data-q="zakat"></p>
     <div class="card">
       <h2>Country and metal prices</h2>
       <div class="row"><label for="countrySearch">Country</label><select id="countrySearch" aria-label="Country" onchange="onCountryPick()" style="width:100%;max-width:300px"></select></div>
@@ -614,6 +615,7 @@
   </div>
 
   <div class="tab" id="tab-safar">
+    <p class="note rulenote" data-q="travel prayer shortening"></p>
     <div class="card">
       <h2>Home location</h2>
       <button class="btn" onclick="setHomeFromCurrent()">Use my current location as home</button>
@@ -781,6 +783,7 @@
   </div>
 
   <div class="tab" id="tab-ramadan">
+    <p class="note rulenote" data-q="fasting"></p>
     <div class="result"><div class="big" id="ramBig">-</div><div class="label" id="ramSub"></div></div>
     <div class="duo"><div class="card"><div class="label">Fajr today</div><div class="mid" id="ramFajr">-</div></div><div class="card"><div class="label">Maghrib today</div><div class="mid" id="ramMaghrib">-</div></div></div>
     <button class="btn" onclick="ramadanTable()">Show Ramadan timetable</button>
@@ -830,6 +833,7 @@
   </div>
 
   <div class="tab" id="tab-inherit">
+    <p class="note rulenote" data-q="inheritance"></p>
     <p class="note"><strong>An estimate to learn and plan with, not a ruling.</strong> Have a qualified scholar, and where needed a lawyer, confirm before anything is divided. Your country's inheritance law also applies.</p>
     <div class="card"><h2>The estate</h2><div class="row"><label for="estate">Everything the person owned (value)</label><input type="number" id="estate" min="0" value="0" oninput="calcInherit()"></div><div class="row"><label for="funeral">Funeral costs</label><input type="number" id="funeral" min="0" value="0" oninput="calcInherit()"></div><div class="row"><label for="estDebts">Debts, including any owed Zakat or unpaid mahr</label><input type="number" id="estDebts" min="0" value="0" oninput="calcInherit()"></div><div class="row"><label for="bequest">Bequest (wasiyyah) to people who do not inherit</label><input type="number" id="bequest" min="0" value="0" oninput="calcInherit()"></div><p class="hint" style="margin:0">Count only what the person owned. A bequest to an heir needs the other heirs' consent, so leave it out here. Currency follows your Zakat country.</p></div>
     <div class="card"><div class="row"><label for="inhSchool">School</label><select id="inhSchool" onchange="onSchool()"><option value="hanafi">Hanafi</option><option value="shafii">Shafi'i</option><option value="maliki">Maliki</option><option value="hanbali">Hanbali</option><option value="general">General / not sure</option></select></div>
@@ -908,6 +912,7 @@
   </div>
 
   <div class="tab" id="tab-qada">
+    <p class="note rulenote" data-q="missed prayers make up"></p>
     <div class="card"><h2>Prayers and fasts to make up</h2><p class="hint">Tap + to add what you owe and &minus; each time you make one up. Saved only on this device; uninstalling the app or clearing its data erases it.</p><div id="qadaRows"></div></div>
     <div class="card" id="qcCard"><h2>Calculator: how many to make up?</h2>
       <p class="hint">Enter how long you missed. The calculator turns it into days and then into prayers and fasts. It is an estimate, so if you are unsure, round up.</p>
@@ -926,7 +931,7 @@
       <div class="qcgrid"><label for="qcR">Ramadans missed (full months)<input type="number" id="qcR" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label><label for="qcF">Extra days of fasting missed<input type="number" id="qcF" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label></div>
       <p class="hint" id="qcFast">&nbsp;</p>
     </div>
-    <p class="note">Prayers missed during menstruation are not made up, but missed fasts are. For prayers left deliberately, scholars differ, so ask a scholar. Fasting rules for illness, pregnancy and long-term inability vary too.</p>
+    <p class="note">This only counts days. Rulings on making up missed prayers and fasts are not given by this app.</p>
     <div class="card src"><h2>Sources</h2><ul><li>Praying a forgotten prayer when remembered: <a href="https://sunnah.com/bukhari:597" target="_blank" rel="noopener">Sahih al-Bukhari 597</a></li><li>Making up fasts but not prayers after menstruation: <a href="https://sunnah.com/muslim:335c" target="_blank" rel="noopener">Sahih Muslim 335c</a></li></ul></div>
   </div>
 
@@ -951,10 +956,10 @@ function fix(a,b){ a = a - b*Math.floor(a/b); return a<0 ? a+b : a; }
 /* Madhab */
 let nisabMode = 'silver';
 const madhabNotes = {
-  hanafi:"Hanafi: Nisab commonly by silver; Asr begins at 2x shadow; travel threshold about 77 km; shortening prayers is obligatory for the traveler.",
-  shafii:"Shafi'i: Nisab commonly by gold; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
-  maliki:"Maliki: Nisab commonly by gold; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
-  hanbali:"Hanbali: Nisab commonly by gold; Asr at 1x shadow; travel threshold about 81 km; shortening is legislated for the traveler.",
+  hanafi:"Calculation defaults for this setting: Nisab by silver, Asr at 2x shadow, travel distance 77 km. These are settings for the calculators, not rulings.",
+  shafii:"Calculation defaults for this setting: Nisab by gold, Asr at 1x shadow, travel distance 81 km. These are settings for the calculators, not rulings.",
+  maliki:"Calculation defaults for this setting: Nisab by gold, Asr at 1x shadow, travel distance 81 km. These are settings for the calculators, not rulings.",
+  hanbali:"Calculation defaults for this setting: Nisab by gold, Asr at 1x shadow, travel distance 81 km. These are settings for the calculators, not rulings.",
   general:"General: common defaults (gold Nisab, 1x shadow Asr, about 81 km). Verify with a trusted scholar."
 };
 const asrFactor = () => $('madhab').value==='hanafi' ? 2 : 1;
@@ -1234,7 +1239,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRuleNotes();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -1801,7 +1806,7 @@ function hadithCard(r){
     if(hLang!=='en') d.append(a);
     if(hLang!=='ar') d.append(el('p','pre',text));
     const sec=(name,body,rtl)=>{ if(!body) return; const x=el('details'); x.append(el('summary','',name)); const p=el('p','pre',body); if(rtl) p.dir='rtl'; x.append(p); d.append(x); };
-    sec('Explanation',expl); sec('Benefits',benefits); sec('Source references (Arabic, with numbers)',ref,true);
+    sec('Explanation (HadeethEnc commentary, not a ruling)',expl); sec('Benefits',benefits); sec('Source references (Arabic, with numbers)',ref,true);
     const link=el('a','','HadeethEnc.com, entry '+id); link.href='https://hadeethenc.com/en/browse/hadith/'+encodeURIComponent(id); link.target='_blank'; link.rel='noopener';
     const p=el('p','hint'); p.append('Source: ',link,', English version '+HADITH.version+'.'); d.append(p);
     const sh=button('act','\u2197 Share',()=>shareText(arabic+'\n\n'+text+'\n\n'+grade+' '+attr+'\nSource: HadeethEnc.com (v'+HADITH.version+') https://hadeethenc.com/en/browse/hadith/'+id,sh));
@@ -2172,6 +2177,15 @@ function restoreBackup(){
   loadScript('js/vault.js','Vault').then(()=>Vault.decrypt(raw,pw)).then(t=>{ pendingRaw=raw; apply(t); }).catch(e=>{ st.textContent=e&&e.message?e.message:'Could not decrypt.'; });
 }
 let pendingRestore='', pendingRaw='';
+
+
+/* Rulings come only from IslamQA.org: every calculator page carries this link. */
+function initRuleNotes(){
+  document.querySelectorAll('.rulenote').forEach(n=>{
+    const q=n.dataset.q, a=el('a','','Rulings on this topic: search IslamQA.org'); a.href='#'; a.onclick=e=>{ e.preventDefault(); openExternal('https://www.google.com/search?q='+encodeURIComponent('site:islamqa.org '+q)); };
+    n.append('Calculations only. This app gives no rulings. ',a);
+  });
+}
 
 /* Adhkar and Dua centre, Ask, encrypted backup: modules in js/ */
 const loadAdhkar=()=>loadScript('js/adhkar.js','ADHKAR');
@@ -2765,13 +2779,9 @@ function haversine(a,b){
 }
 function renderSafar(){
   const thr = travelKm(), m = $('madhab').value;
-  const stay = m==='hanafi' ? 'Intending to stay 15 days or more in one place is commonly said to end travel status.' : 'An intended stay of about 4 days or more is commonly said to end travel status. Schools differ on how the days are counted.';
   $('safarNotes').innerHTML = '<h2>Notes</h2>'+
     '<p class="hint">Threshold used: about '+thr.toFixed(1)+' km ('+(thr/1.609344).toFixed(1)+' mi).</p>'+
-    '<p class="hint">Travel status generally begins once you leave your town\'s built-up area intending to cover the full distance.</p>'+
-    '<p class="hint">'+stay+'</p>'+
-    '<p class="hint">Scholars differ on the distance. Figures from about 77 km to about 89 km are cited, and some hold that local custom decides what counts as travel.</p>'+
-    '<p class="hint">'+(m==='hanafi'?'Hanafi: shortening four-rakat prayers is obligatory for the traveler.':'Shortening (qasr) is legislated for the traveler; many scholars strongly recommend it.')+'</p>'+
+    '<p class="hint">This only measures distance against the figure in your settings. Whether you are a traveller, and what that means for your prayers and fasting, is a ruling: see IslamQA.org below.</p>'+
     '<p class="hint" style="margin:0">Straight-line distance is the shortest possible. The road journey can be longer and may pass the threshold even when this tool says it does not.</p>';
   if(!validLoc(cur) || !validLoc(home)){
     $('safarDist').textContent='-';
