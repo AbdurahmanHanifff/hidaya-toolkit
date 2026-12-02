@@ -402,6 +402,10 @@
     .bnav{animation:navup .5s cubic-bezier(.2,.9,.3,1.2) .15s backwards}
     @keyframes navup{from{translate:-50% 90px;opacity:0}to{translate:-50% 0;opacity:1}}
   }
+
+  .qside,.qmain{display:contents}
+  #tab-home.searching #votd,#tab-home.searching .continue{display:none!important}
+  @media (max-height:480px){.bnav span{display:none}.bnav button{padding:7px 2px}}
   /* Tablets */
   @media (min-width:700px) and (min-height:600px){
     html{font-size:17.5px}
@@ -427,6 +431,44 @@
     .mnav{max-width:640px;margin-inline:auto}
   }
   .sheetpage[hidden]{display:none}
+  /* Tablets and wide screens held sideways: side menu, two columns */
+  @media (min-width:900px) and (min-height:500px) and (orientation:landscape){
+    body{padding-left:max(124px,env(safe-area-inset-left,0px));padding-bottom:36px}
+    body.has-player{padding-bottom:120px}
+    .wrap{max-width:1280px}
+    .bnav{left:0;top:0;bottom:0;translate:none;width:92px;height:auto;flex-direction:column;justify-content:center;gap:8px;padding:12px 8px;border-radius:0 28px 28px 0;animation:none}
+    .bnav button{flex:none;padding:12px 2px 10px}
+    .bnav button.on svg{transform:scale(1.12)}
+    .player{left:124px;bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+    body.immersive .player,body.typing .player{left:12px}
+    body.immersive{padding-left:26px}
+    body.typing .bnav{display:flex}
+    #scrollStop{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+    /* home: hero and today on the left, all features on the right */
+    #tab-home.active{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);column-gap:28px;align-items:start}
+    #tab-home>*{grid-column:1}
+    #tab-home>#menu{grid-column:2;grid-row:1/span 8}
+    #tab-home>.hero{position:sticky;top:76px}
+    #menu .group:first-child{margin-top:0}
+    #menu .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #menu .grid .tile:last-child:nth-child(odd){grid-column:auto;flex-direction:column;align-items:flex-start;min-height:132px}
+    .hero .ringwrap{width:200px;height:200px}
+    /* section pages */
+    #tab-sec_worship,#tab-sec_quran,#tab-sec_learn,#tab-sec_tools{max-width:none!important}
+    [id^=grid-sec_]{grid-template-columns:repeat(4,minmax(0,1fr))}
+    [id^=grid-sec_] .tile:last-child:nth-child(odd){grid-column:auto;flex-direction:column;align-items:flex-start;min-height:132px}
+    /* Quran start screen: recents on the left, the surah list on the right */
+    #qHome{display:grid;grid-template-columns:minmax(300px,360px) minmax(0,1fr);gap:24px;align-items:start}
+    .qside,.qmain{display:block}
+    #qList,#juzList{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+    /* settings-style screens in two columns */
+    #tab-prayer,#tab-today,#tab-zakat,#tab-safar,#tab-qada,#tab-inherit,#tab-hijri,#tab-ramadan,#tab-qibla,#tab-wallpaper,#tab-backup,#tab-places,#tab-goals,#tab-hifz,#tab-rulings,#tab-seerah,#tab-books{max-width:none!important;column-count:2;column-gap:24px}
+    #tab-prayer>*,#tab-today>*,#tab-zakat>*,#tab-safar>*,#tab-qada>*,#tab-inherit>*,#tab-hijri>*,#tab-ramadan>*,#tab-qibla>*,#tab-wallpaper>*,#tab-backup>*,#tab-places>*,#tab-goals>*,#tab-hifz>*,#tab-rulings>*,#tab-seerah>*,#tab-books>*{break-inside:avoid}
+    #tab-quiz,#tab-names{max-width:900px!important}
+    #nmList{grid-template-columns:repeat(3,minmax(0,1fr))}
+    #mScroll{max-width:760px}
+    .tl{max-width:none}
+  }
 </style>
 
 <div class="wrap">
@@ -457,7 +499,7 @@
   </div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 2.9</p>
+    <p class="hint" id="updVer">Version 2.10</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
@@ -499,10 +541,10 @@
     </div>
     <input type="search" id="gSearch" class="gsearch" placeholder="Search everything: Quran, hadith, features..." aria-label="Search everything" autocomplete="off" oninput="queueGlobal()">
     <div id="gOut" hidden></div>
-    <div id="menu">
     <div class="card votd" id="votd" hidden><h2>Verse of the day</h2><p class="qar votdar" id="votdAr" lang="ar" dir="rtl"></p><p id="votdEn"></p><p class="hint" id="votdRef" style="margin:0 0 8px"></p><button class="act" onclick="votdRead()">Read in context</button></div>
     <button class="continue" id="homeResume" onclick="homeResume()" hidden></button>
     <button class="continue" id="updBanner" onclick="openSettings();$('updCard').scrollIntoView({block:'center'})" hidden></button>
+    <div id="menu">
     <h2 class="group">Worship</h2><div class="grid"><button class="tile" data-go="prayer" style="--c:#0f8a66;--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span>Prayer Times</span></button><button class="tile" data-go="today" style="--c:#d08411;--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>My Day</span></button><button class="tile" data-go="qibla" style="--c:#2563b8;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg></span><span>Qibla</span></button><button class="tile" data-go="duas" style="--c:#b8447a;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z"/></svg></span><span>Quranic Duas</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="goals" style="--c:#b0552a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.500 2 3.500H5"/></svg></span><span>My Goals</span></button></div>
     <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="quran" style="--c:#12755a;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Quran</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button><button class="tile" data-go="quiz" style="--c:#2f7d4f;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"/></svg></span><span>Quran Quiz</span></button><button class="tile" data-go="hifz" style="--c:#0f7d6b;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg></span><span>Memoriser</span></button></div>
     <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="books" style="--c:#7a3b2e;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.800-1 3.200 15.500-3.800.800z"/></svg></span><span>Hadith Books</span></button><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button><button class="tile" data-go="inherit" style="--c:#7a5230;--i:15"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500V12M5 16.500V12h14v4.500M12 12v4.500"/><circle cx="12" cy="19" r="2.500"/></svg></span><span>Inheritance</span></button><button class="tile" data-go="seerah" style="--c:#a05a2c;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8V5M12 16v3M18 8V5"/></svg></span><span>Seerah</span></button><button class="tile" data-go="names" style="--c:#b0891d;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg></span><span>99 Names</span></button></div>
@@ -660,14 +702,18 @@
 
   <div class="tab" id="tab-quran">
     <div id="qHome">
+     <div class="qside">
       <button class="continue" id="qResume" onclick="resumeQuran()" hidden></button>
       <div class="seg" id="qViewSeg" role="group" aria-label="Reading view"><button id="vwMushaf" onclick="setQView('mushaf')">Mushaf, continuous</button><button id="vwVerses" onclick="setQView('verses')">Verse by verse + meaning</button></div>
       <div class="card"><h2>Where you left off</h2><p class="hint" id="qRecentNone">Nothing yet. Pick a surah or juz below, and your last 10 places will appear here.</p><div class="recent" id="qRecent"></div></div>
       <p class="hint grp">Recommended surahs</p>
       <div class="popular wrap" id="qPop" aria-label="Recommended surahs"></div>
+     </div>
+     <div class="qmain">
       <div class="seg"><button id="segSurah" class="active" onclick="setQList('surah')">Surahs</button><button id="segJuz" onclick="setQList('juz')">Juz</button></div>
       <div class="card" id="surahCard"><input type="text" id="qSearch" placeholder="Find a surah by name or number" aria-label="Find a surah" oninput="drawSurahs()" class="wide"><div class="slist" id="qList"><p class="hint">Loading...</p></div></div>
       <div class="card" id="juzCard" hidden><div class="slist" id="juzList"></div></div>
+     </div>
     </div>
     <div id="qRead" hidden>
       <div class="card"><h2 id="qTitle"></h2><button class="act" onclick="toMushaf()">&#128214; Open in Mushaf</button>
@@ -1092,7 +1138,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='2.9';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='2.10';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){
@@ -1811,7 +1857,7 @@ function shareText(text,btn){
 
 /* Search everything, on the main menu */
 let gTimer=0;
-function queueGlobal(){ clearTimeout(gTimer); const on=$('gSearch').value.trim().length>0; $('menu').hidden=on; $('gOut').hidden=!on; if(on) gTimer=setTimeout(globalSearch,220); }
+function queueGlobal(){ clearTimeout(gTimer); const on=$('gSearch').value.trim().length>0; $('menu').hidden=on; $('gOut').hidden=!on; $('tab-home').classList.toggle('searching',on); if(on) gTimer=setTimeout(globalSearch,220); }
 const FEATURE_WORDS={hifz:'memorise memorize hifz learn by heart revise revision repeat flashcard',seerah:'prophet life biography timeline hijrah badr makkah madinah sirah',names:'asma ul husna allah names ninety nine attributes',prayer:'salah salat namaz times fajr dhuhr asr maghrib isha adhan',today:'checklist tracker streak fasting',qibla:'compass kaaba direction',duas:'dua supplication',quran:'read listen audio surah juz tajweed mushaf book page recite recitation hifz memorise memorize continuous scroll',search:'verse ayah',saved:'bookmark note',plan:'khatm progress',hadith:'sunnah prophet bukhari muslim',rulings:'fatwa ruling question islamqa',hijri:'calendar date eid',ramadan:'suhoor iftar fast sawm',zakat:'gold silver nisab money currency',inherit:'inheritance faraid estate will heirs',safar:'travel qasr journey',qada:'missed makeup qadha',places:'mosque masjid',backup:'restore export save data',books:'bukhari muslim tirmidhi abu dawud nasai ibn majah muwatta ahmad sunan sahih collection',quiz:'game questions test',goals:'habit mission streak plan',wallpaper:'background picture lock screen'};
 function globalSearch(){
   const raw=$('gSearch').value.trim(), q=normEn(raw), out=$('gOut'); if(!raw) return;

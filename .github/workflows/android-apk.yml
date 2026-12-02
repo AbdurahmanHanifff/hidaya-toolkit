@@ -33,8 +33,8 @@ jobs:
             echo "Builds before 2.6 used a different signing key: if one will not install, uninstall it once first (this erases saved settings)."
             echo "Not a Play Store release. General guidance only, not a fatwa."
           } > notes.txt
-          gh release create "v2.9-test.${{ github.run_number }}" islam-all-in-one.apk hidaya-toolkit.apk \
+          gh release create "v2.10-test.${{ github.run_number }}" islam-all-in-one.apk hidaya-toolkit.apk \
             --target "${{ github.sha }}" \
-            --title "Islam All in One 2.9 (test build ${{ github.run_number }})" \
+            --title "Islam All in One 2.10 (test build ${{ github.run_number }})" \
             --notes-file notes.txt \
             --latest
