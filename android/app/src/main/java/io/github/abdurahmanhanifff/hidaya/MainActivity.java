@@ -63,6 +63,7 @@ public class MainActivity extends Activity {
     // Reserved Android domain. The page is read from inside the app, not the internet.
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
+    private Updater updater;
     private String geoOrigin;
     private GeolocationPermissions.Callback geoCallback;
     private FrameLayout frame;
@@ -295,6 +296,30 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** The build number of this installed app. */
+        @JavascriptInterface
+        public int appBuild() {
+            try {
+                return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+            } catch (Throwable e) {
+                return 0;
+            }
+        }
+
+        /** Downloads a newer APK from this project's releases and opens the installer. */
+        @JavascriptInterface
+        public String updateStart(String url) {
+            try {
+                if (updater == null) {
+                    updater = new Updater(MainActivity.this, json -> runOnUiThread(() ->
+                            web.evaluateJavascript("window.onUpdateEvent&&onUpdateEvent(" + json + ")", null)));
+                }
+                return updater.start(url);
+            } catch (Throwable e) {
+                return "bad";
+            }
+        }
+
         /** The latest prices saved by the daily background job, or an empty string. */
         @JavascriptInterface
         public String market() {

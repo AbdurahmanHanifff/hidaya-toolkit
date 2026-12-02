@@ -7,12 +7,21 @@ android {
         applicationId 'io.github.abdurahmanhanifff.hidaya'
         minSdk 26
         targetSdk 36
-        versionCode 12
-        versionName '2.5'
+        versionCode Integer.parseInt((project.findProperty('buildNumber') ?: '1').toString())
+        versionName '2.6'
+    }
+    signingConfigs {
+        // One fixed key for test builds, so a new build can be installed over the old one without losing data.
+        // This key is public. A Play Store release needs its own private signing key.
+        test {
+            storeFile file('islam-all-in-one-test.keystore')
+            storePassword 'islamallinone'
+            keyAlias 'test'
+            keyPassword 'islamallinone'
+        }
     }
     buildTypes {
-        // Test build. A Play Store release needs its own private signing key.
-        debug { applicationIdSuffix '.test' }
+        debug { applicationIdSuffix '.test'; signingConfig signingConfigs.test }
     }
     // The app uses the same page as the website.
     sourceSets { main { assets.srcDirs = ['../../public'] } }

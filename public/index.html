@@ -295,16 +295,24 @@
   .popular .chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:inherit;font-size:.9rem;cursor:pointer;white-space:nowrap;box-shadow:var(--shadow);transition:transform .14s,background .2s}
   .popular .chip:active{transform:scale(.96)}
   .popular .chip small{color:var(--muted);margin-inline-start:6px}
-  #tab-mushaf.hub>:not(#mStart){display:none!important}
-  #tab-mushaf:not(.hub) #mStart{display:none}
   .popular.wrap{flex-wrap:wrap;overflow:visible;margin-bottom:12px}
+  .qcgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0}
+  .qcgrid label{display:flex;flex-direction:column;gap:4px;font-size:.9rem;color:var(--muted)}
+  .qcgrid input{width:100%}
+  .qcout{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:8px 0 12px;line-height:1.5}
+  @media (min-width:520px){.qcgrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
   .recent{display:flex;flex-direction:column;gap:8px}
   .recent button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:start;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:12px 14px;font:inherit;cursor:pointer;transition:transform .14s,background .2s}
   .recent button:active{transform:scale(.98)}
   .recent small{color:var(--muted);display:block}
   .recent .ar{font-family:"QuranFont",var(--display);font-size:1.15rem}
-  #mScroll{display:flex;flex-direction:column;gap:18px}
-  #mScroll .sheetpage{min-height:0}
+  .hint.grp{margin:14px 2px 6px;font-weight:600}
+  #mScroll{display:block;background:radial-gradient(ellipse at center,var(--paper) 75%,color-mix(in srgb,var(--paper) 92%,var(--frame)));color:var(--paper-ink);border:2px solid var(--frame);border-radius:16px;padding:12px 14px 6px;box-shadow:var(--shadow)}
+  #mScroll .sheetpage{background:none;border:0;outline:0;box-shadow:none;padding:0;min-height:0;display:block;color:inherit}
+  #mScroll .mhead{display:none}
+  #mScroll .mfoot{display:flex;align-items:center;gap:10px;border:0;padding:0;margin:4px 0 12px;font-size:.8rem;opacity:.75;justify-content:center}
+  #mScroll .mfoot::before,#mScroll .mfoot::after{content:"";flex:1;height:1px;background:color-mix(in srgb,var(--frame) 55%,transparent)}
+  #mScroll .mtext{flex:none}
   #tab-mushaf.scrollmode #mBook,#tab-mushaf.scrollmode .mnav .btn{display:none}
   #tab-mushaf.scrollmode .mnav{grid-template-columns:1fr;justify-items:center}
   #mScroll .mend{text-align:center;color:var(--muted);font-size:.9rem;padding:6px}
@@ -399,6 +407,15 @@
     <div class="row"><label for="tz">Time zone of this location</label><select id="tz" onchange="onTzChange()"></select></div>
     <p class="hint" id="locStatus">Used by Safar, Qibla and Prayer Times. If GPS is blocked, pick a city or type coordinates.</p>
   </div>
+      <div class="card" id="updCard">
+    <h2>App updates</h2>
+    <p class="hint" id="updVer">Version 2.6</p>
+    <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
+    <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
+    <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
+    <button class="btn alt" id="updNow" onclick="installUpdate()" hidden>Update now</button>
+    <p class="hint" style="margin-top:10px">Updates come from this project's releases on GitHub. Your saved settings stay when an update installs over this app.</p>
+  </div>
       <div class="card">
     <h2>Madhab</h2>
     <select id="madhab" onchange="onMadhabChange(true)" aria-label="Madhab">
@@ -436,11 +453,12 @@
     <div id="gOut" hidden></div>
     <div id="menu">
     <button class="continue" id="homeResume" onclick="homeResume()" hidden></button>
+    <button class="continue" id="updBanner" onclick="openSettings();$('updCard').scrollIntoView({block:'center'})" hidden></button>
     <h2 class="group">Worship</h2><div class="grid"><button class="tile" data-go="prayer" style="--c:#0f8a66;--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span>Prayer Times</span></button><button class="tile" data-go="today" style="--c:#d08411;--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>My Day</span></button><button class="tile" data-go="qibla" style="--c:#2563b8;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg></span><span>Qibla</span></button><button class="tile" data-go="duas" style="--c:#b8447a;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z"/></svg></span><span>Quranic Duas</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="goals" style="--c:#b0552a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.500 2 3.500H5"/></svg></span><span>My Goals</span></button></div>
-    <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="mushaf" style="--c:#8a6a1f;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/><path d="M7 8h2M15 8h2M7 11h2M15 11h2"/></svg></span><span>Mushaf Book</span></button><button class="tile" data-go="quran" style="--c:#12755a;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Read &amp; Listen</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button><button class="tile" data-go="quiz" style="--c:#2f7d4f;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"/></svg></span><span>Quran Quiz</span></button></div>
-    <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="books" style="--c:#7a3b2e;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.800-1 3.200 15.500-3.800.800z"/></svg></span><span>Hadith Books</span></button><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith Search</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button><button class="tile" data-go="inherit" style="--c:#7a5230;--i:15"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500V12M5 16.500V12h14v4.500M12 12v4.500"/><circle cx="12" cy="19" r="2.500"/></svg></span><span>Inheritance</span></button></div>
-    <h2 class="group">Calendar</h2><div class="grid"><button class="tile" data-go="hijri" style="--c:#4a5fc1;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span>Hijri Calendar</span></button><button class="tile" data-go="ramadan" style="--c:#7a3f9d;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/><path d="M17 3v4M15 5h4"/></svg></span><span>Ramadan</span></button></div>
-    <h2 class="group">Tools</h2><div class="grid"><button class="tile" data-go="zakat" style="--c:#9a7d0a;--i:18"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>Zakat</span></button><button class="tile" data-go="safar" style="--c:#c2542d;--i:19"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span>Safar</span></button><button class="tile" data-go="places" style="--c:#a83b4c;--i:20"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></span><span>Mosques &amp; Halal</span></button><button class="tile" data-go="wallpaper" style="--c:#8a3f6d;--i:21"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2.500"/><path d="M12 7l1.400 2.800 2.800 1.400-2.800 1.400L12 15.400l-1.400-2.800-2.800-1.400 2.800-1.400z"/></svg></span><span>Islamic Wallpapers</span></button><button class="tile" data-go="backup" style="--c:#51606b;--i:22"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.500-1.500A4.500 4.500 0 0 1 17.500 18M12 12v8M9 15l3-3 3 3"/></svg></span><span>Backup &amp; Restore</span></button></div>
+    <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="quran" style="--c:#12755a;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Quran</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button><button class="tile" data-go="quiz" style="--c:#2f7d4f;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"/></svg></span><span>Quran Quiz</span></button></div>
+    <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="books" style="--c:#7a3b2e;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.800-1 3.200 15.500-3.800.800z"/></svg></span><span>Hadith Books</span></button><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith Search</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button><button class="tile" data-go="inherit" style="--c:#7a5230;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500V12M5 16.500V12h14v4.500M12 12v4.500"/><circle cx="12" cy="19" r="2.500"/></svg></span><span>Inheritance</span></button></div>
+    <h2 class="group">Calendar</h2><div class="grid"><button class="tile" data-go="hijri" style="--c:#4a5fc1;--i:15"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span>Hijri Calendar</span></button><button class="tile" data-go="ramadan" style="--c:#7a3f9d;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/><path d="M17 3v4M15 5h4"/></svg></span><span>Ramadan</span></button></div>
+    <h2 class="group">Tools</h2><div class="grid"><button class="tile" data-go="zakat" style="--c:#9a7d0a;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>Zakat</span></button><button class="tile" data-go="safar" style="--c:#c2542d;--i:18"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span>Safar</span></button><button class="tile" data-go="places" style="--c:#a83b4c;--i:19"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></span><span>Mosques &amp; Halal</span></button><button class="tile" data-go="wallpaper" style="--c:#8a3f6d;--i:20"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2.500"/><path d="M12 7l1.400 2.800 2.800 1.400-2.800 1.400L12 15.400l-1.400-2.800-2.800-1.400 2.800-1.400z"/></svg></span><span>Islamic Wallpapers</span></button><button class="tile" data-go="backup" style="--c:#51606b;--i:21"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.500-1.500A4.500 4.500 0 0 1 17.500 18M12 12v8M9 15l3-3 3 3"/></svg></span><span>Backup &amp; Restore</span></button></div>
     
     </div>
   </div>
@@ -594,13 +612,16 @@
   <div class="tab" id="tab-quran">
     <div id="qHome">
       <button class="continue" id="qResume" onclick="resumeQuran()" hidden></button>
-      <div class="popular" id="qPop" aria-label="Popular surahs"></div>
+      <div class="seg" id="qViewSeg" role="group" aria-label="Reading view"><button id="vwMushaf" onclick="setQView('mushaf')">Mushaf, continuous</button><button id="vwVerses" onclick="setQView('verses')">Verse by verse + meaning</button></div>
+      <div class="card"><h2>Where you left off</h2><p class="hint" id="qRecentNone">Nothing yet. Pick a surah or juz below, and your last 10 places will appear here.</p><div class="recent" id="qRecent"></div></div>
+      <p class="hint grp">Recommended surahs</p>
+      <div class="popular wrap" id="qPop" aria-label="Recommended surahs"></div>
       <div class="seg"><button id="segSurah" class="active" onclick="setQList('surah')">Surahs</button><button id="segJuz" onclick="setQList('juz')">Juz</button></div>
       <div class="card" id="surahCard"><input type="text" id="qSearch" placeholder="Find a surah by name or number" aria-label="Find a surah" oninput="drawSurahs()" class="wide"><div class="slist" id="qList"><p class="hint">Loading...</p></div></div>
       <div class="card" id="juzCard" hidden><div class="slist" id="juzList"></div></div>
     </div>
     <div id="qRead" hidden>
-      <div class="card"><h2 id="qTitle"></h2>
+      <div class="card"><h2 id="qTitle"></h2><button class="act" onclick="toMushaf()">&#128214; Open in Mushaf</button>
         <details id="qOptions"><summary>Reading and audio options</summary>
         <div class="row"><label for="qTj">Tajweed colours</label><input type="checkbox" class="switch" id="qTj" checked onchange="setTajweed(this.checked)"></div>
         <div class="row"><label for="qTrans">Show English meaning</label><input type="checkbox" class="switch" id="qTrans" checked onchange="setQTrans(this.checked)"></div>
@@ -660,16 +681,23 @@
   </div>
 
   <div class="tab" id="tab-places">
-    <div class="card"><h2>Find nearby</h2><button class="btn wide" onclick="findPlaces('mosque')">Mosques near me</button><button class="btn wide" onclick="findPlaces('halal restaurant')">Halal restaurants near me</button><button class="btn alt wide" onclick="findPlaces('halal grocery')">Halal grocery and butchers</button><p class="hint" id="placesStatus">Opens Google Maps. The location set in this app is sent to Google when you tap a button.</p></div>
-    <p class="note">These are map search results, not checked by this app. Confirm halal status and prayer times with the business or mosque.</p>
+    <div class="card"><h2>Find nearby</h2><button class="btn wide" onclick="findPlaces('mosque')">Mosques near me</button><p class="hint" id="placesStatus">Opens Google Maps. The location set in this app is sent to Google when you tap a button.</p></div>
+    <p class="note">Mosque results are map search results, not checked by this app. Confirm prayer times with the mosque.</p>
+    <div class="card"><h2>Halal food</h2>
+      <p class="hint">This app does not list restaurants or shops as halal, because it cannot verify them. Use only places approved by a certifier you trust.</p>
+      <p><strong>Guyana:</strong> ask the Central Islamic Organisation of Guyana (CIOG) which businesses and products it approves, and buy only from those.</p>
+      <p><strong>Other countries:</strong> these official lists show which halal certifiers each government recognises:</p>
+      <ul>
+        <li><a href="https://www.moiat.gov.ae/en/programs/halal/registered-halal-certification-bodies" target="_blank" rel="noopener">United Arab Emirates: registered halal certification bodies (MoIAT)</a></li>
+        <li><a href="https://www.agriculture.gov.au/export/controlled-goods/meat/elmer-3/list-islamic-halal-certification" target="_blank" rel="noopener">Australia: recognised Islamic bodies for halal certification (Department of Agriculture)</a></li>
+        <li><a href="https://muis.gov.sg/-/media/Files/Halal/Documents/List-of-Muis-recognised-FHCBs-Transition-Phase---updated-1-Mar-2023.ashx" target="_blank" rel="noopener">Singapore: foreign halal certifiers recognised by MUIS (March 2023 list)</a></li>
+      </ul>
+      <p class="hint" style="margin:0">If a business shows a logo you do not recognise, ask it who certifies it, then check that certifier with your local scholars or CIOG.</p>
+    </div>
   </div>
 
-  <div class="tab hub" id="tab-mushaf">
-    <div id="mStart">
-      <div class="card"><h2>Where you left off</h2><p class="hint" id="mRecentNone">Nothing yet. Pick a surah below to start, and your last 10 places will appear here.</p><div class="recent" id="mRecent"></div></div>
-      <div class="card"><h2>Recommended surahs</h2><div class="popular wrap" id="mPop2" aria-label="Recommended surahs"></div><button class="btn alt" onclick="openReader(1)">Start from the first page</button></div>
-    </div>
-    <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" onclick="showHub()">&#9776; Recent &amp; surahs</button><button class="act" id="mModeBtn" onclick="setMMode(!scrollMode)">Book view</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
+  <div class="tab" id="tab-mushaf">
+    <div class="mtools"><button class="act" onclick="playPage()">&#9654; Play from this page</button><button class="act" onclick="showHub()">&#9776; Surahs, juz &amp; recent</button><button class="act" onclick="toVerses()">Verse by verse</button><button class="act" id="mModeBtn" onclick="setMMode(!scrollMode)">Book view</button><button class="act" onclick="setFull(true)">&#9974; Full screen</button><button class="act" onclick="setMSize(-2)" aria-label="Smaller text">A&minus;</button><button class="act" onclick="setMSize(2)" aria-label="Larger text">A+</button></div>
     <button class="act" id="exitFull" onclick="setFull(false)" hidden>Exit full screen</button>
     <div class="popular" id="mPop" aria-label="Popular surahs"></div>
     <div class="book" id="mBook" dir="rtl"><div class="sheetpage" id="mSheet"><div class="mhead" dir="rtl"><span id="mSurah" lang="ar"></span><span id="mJuz"></span></div><div class="mtext" id="mText" lang="ar">Loading...</div><div class="mfoot" id="mNum"></div></div><div class="sheetpage" id="mSheet2"><div class="mhead" dir="rtl"><span id="mSurah2" lang="ar"></span><span id="mJuz2"></span></div><div class="mtext" id="mText2" lang="ar"></div><div class="mfoot" id="mNum2"></div></div></div>
@@ -751,6 +779,23 @@
 
   <div class="tab" id="tab-qada">
     <div class="card"><h2>Prayers and fasts to make up</h2><p class="hint">Tap + to add what you owe and &minus; each time you make one up. Saved only on this device; uninstalling the app or clearing its data erases it.</p><div id="qadaRows"></div></div>
+    <div class="card" id="qcCard"><h2>Calculator: how many to make up?</h2>
+      <p class="hint">Enter how long you missed. The calculator turns it into days and then into prayers and fasts. It is an estimate, so if you are unsure, round up.</p>
+      <div class="qcgrid">
+        <label for="qcY">Years<input type="number" id="qcY" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label>
+        <label for="qcM">Months<input type="number" id="qcM" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label>
+        <label for="qcW">Weeks<input type="number" id="qcW" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label>
+        <label for="qcD">Days<input type="number" id="qcD" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label>
+      </div>
+      <div class="row"><label for="qcYear">Count a year as</label><select id="qcYear" onchange="calcQada()"><option value="365">365 days (calendar year)</option><option value="354">354 days (lunar year)</option></select></div>
+      <div class="row"><label for="qcP">Days of menstruation each month (optional)</label><input type="number" id="qcP" min="0" max="15" inputmode="numeric" placeholder="0" oninput="calcQada()" style="width:90px"></div>
+      <div class="row"><label for="qcWitr">Also count Witr</label><input type="checkbox" class="switch" id="qcWitr" onchange="calcQada()"></div>
+      <div class="qcout" id="qcOut" aria-live="polite">Enter a time above.</div>
+      <button class="btn" id="qcAdd" onclick="applyQadaCalc()" disabled>Add these to my list</button>
+      <p class="hint" style="margin-top:10px">Fasts: missed Ramadan days (a month is 29 or 30 days).</p>
+      <div class="qcgrid"><label for="qcR">Ramadans missed (full months)<input type="number" id="qcR" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label><label for="qcF">Extra days of fasting missed<input type="number" id="qcF" min="0" inputmode="numeric" placeholder="0" oninput="calcQada()"></label></div>
+      <p class="hint" id="qcFast">&nbsp;</p>
+    </div>
     <p class="note">Prayers missed during menstruation are not made up, but missed fasts are. For prayers left deliberately, scholars differ, so ask a scholar. Fasting rules for illness, pregnancy and long-term inability vary too.</p>
     <div class="card src"><h2>Sources</h2><ul><li>Praying a forgotten prayer when remembered: <a href="https://sunnah.com/bukhari:597" target="_blank" rel="noopener">Sahih al-Bukhari 597</a></li><li>Making up fasts but not prayers after menstruation: <a href="https://sunnah.com/muslim:335c" target="_blank" rel="noopener">Sahih Muslim 335c</a></li></ul></div>
   </div>
@@ -977,12 +1022,89 @@ function renderHawl(){
 /* Make-up tracker */
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
+/* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='2.6';
+let upd=null;
+const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
+function showUpdate(){
+  const has=!!upd;
+  $('updBanner').hidden=!has; $('updNow').hidden=!has;
+  if(has){ $('updBanner').textContent='\u2B07  Update available: build '+upd.build+'. Tap to update'; $('updStatus').textContent='A newer version is ready (build '+upd.build+')'+(upd.notes?': '+upd.notes:'.'); }
+}
+async function checkUpdate(manual){
+  const st=$('updStatus'), mine=appBuild();
+  $('updVer').textContent='Version '+APP_VERSION+(mine?' (build '+mine+')':'');
+  if(!mine){
+    if(manual){ st.textContent='Getting the newest version...'; try{ const r=await navigator.serviceWorker.getRegistration(); if(r) await r.update(); }catch(e){} setTimeout(()=>location.reload(),400); }
+    return;
+  }
+  if(manual) st.textContent='Checking...';
+  try{
+    const r=await fetch('https://api.github.com/repos/'+UPDATE_REPO+'/releases/latest',{headers:{Accept:'application/vnd.github+json'}});
+    if(!r.ok) throw new Error(String(r.status));
+    const j=await r.json(), m=/-test\.(\d+)$/.exec(j.tag_name||''), build=m?+m[1]:0;
+    const asset=(j.assets||[]).find(a=>a.name==='islam-all-in-one.apk');
+    store('upchk',Date.now());
+    if(asset&&build>mine){ upd={build,url:asset.browser_download_url,notes:String(j.body||'').split('\n')[0].slice(0,140)}; showUpdate(); }
+    else{ upd=null; showUpdate(); if(manual) st.textContent='You have the latest version (build '+mine+').'; }
+  }catch(e){ if(manual) st.textContent='Could not check for updates. Check your internet and try again.'; }
+}
+function installUpdate(){
+  if(!upd||!window.HidayaApp||!HidayaApp.updateStart) return;
+  const r=HidayaApp.updateStart(upd.url), st=$('updStatus');
+  if(r==='permission') st.textContent='Allow installs from this app in the Android screen that just opened, then come back and tap Update now again.';
+  else if(r==='started'){ $('updBar').hidden=false; $('updBar').value=0; $('updNow').disabled=true; st.textContent='Downloading the update...'; }
+  else if(r==='busy') st.textContent='The update is already downloading.';
+  else st.textContent='This update link could not be trusted, so it was not downloaded.';
+}
+window.onUpdateEvent=e=>{
+  const st=$('updStatus');
+  if(e.state==='downloading'){ $('updBar').hidden=false; $('updBar').value=e.pct; st.textContent='Downloading the update... '+e.pct+'%'; }
+  else if(e.state==='installing'||e.state==='confirm'){ $('updBar').value=100; st.textContent='Tap Install in the Android box to finish. The app will restart.'; }
+  else if(e.state==='failed'){ $('updBar').hidden=true; $('updNow').disabled=false; st.textContent='The update could not be installed'+(e.msg?' ('+e.msg+')':'')+'. You can also download it from the releases page.'; }
+};
+function initUpdates(){
+  $('updVer').textContent='Version '+APP_VERSION+(appBuild()?' (build '+appBuild()+')':'');
+  const last=Number(load('upchk'))||0;
+  if(appBuild()&&Date.now()-last>6*3600e3) setTimeout(()=>checkUpdate(false),4000);
+}
+/* Make-up calculator */
+let qcResult=null;
+const qcNum=id=>Math.min(100000,Math.max(0,Math.floor(Number($(id).value)||0)));
+function calcQada(){
+  const yd=Number($('qcYear').value)||365;
+  const days=qcNum('qcY')*yd+qcNum('qcM')*30+qcNum('qcW')*7+qcNum('qcD');
+  const period=Math.min(15,qcNum('qcP')), skipped=Math.min(days,Math.round(days/30*period)), owed=days-skipped, witr=$('qcWitr').checked;
+  const fasts=qcNum('qcR')*30+qcNum('qcF');
+  const out=$('qcOut');
+  if(!days){ out.textContent='Enter a time above.'; qcResult=null; }
+  else{
+    const total=owed*5+(witr?owed:0);
+    out.replaceChildren();
+    out.append(el('div','',days.toLocaleString()+' days'+(skipped?', minus about '+skipped.toLocaleString()+' days of menstruation = '+owed.toLocaleString()+' days':'')),
+      el('strong','',total.toLocaleString()+' prayers'),
+      el('div','hint',owed.toLocaleString()+' each of Fajr, Dhuhr, Asr, Maghrib and Isha'+(witr?', plus '+owed.toLocaleString()+' Witr':'')+'. Months are counted as 30 days.'));
+    qcResult={owed,witr};
+  }
+  $('qcFast').textContent=fasts?fasts.toLocaleString()+' fasts to make up (counting a Ramadan as 30 days; use the extra-days box for the exact number).':' ';
+  qcResult=(qcResult||fasts)?{...(qcResult||{owed:0,witr:false}),fasts}:null;
+  $('qcAdd').disabled=!(qcResult&&(qcResult.owed||qcResult.fasts));
+}
+function applyQadaCalc(){
+  if(!qcResult) return;
+  ['fajr','dhuhr','asr','maghrib','isha'].forEach(k=>{ qada[k]=(qada[k]||0)+qcResult.owed; });
+  if(qcResult.witr) qada.witr=(qada.witr||0)+qcResult.owed;
+  qada.fast=(qada.fast||0)+qcResult.fasts;
+  store('qada',qada); drawQada();
+  $('qcOut').textContent='Added to your list above.';
+  ['qcY','qcM','qcW','qcD','qcP','qcR','qcF'].forEach(i=>{ $(i).value=''; }); $('qcAdd').disabled=true; qcResult=null; $('qcFast').textContent=' ';
+}
 function drawQada(){ QADA.forEach(([k])=>{ $('q-'+k).textContent=qada[k]||0; }); }
 function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); drawQada(); }
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initWall(); initStudy();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initWall(); initStudy();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Halal food','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -1083,7 +1205,7 @@ function drawSurahs(){
   if(!window.QURAN) return;
   const q=plain($('qSearch').value);
   const found=QURAN.filter(s=>!q||plain(s.en).includes(q)||String(s.n)===q);
-  $('qList').replaceChildren(...found.map(s=>listButton(s.n+'. '+s.en+' ('+s.v.length+')', s.ar, ()=>openSurah(s.n),'sar')));
+  $('qList').replaceChildren(...found.map(s=>listButton(s.n+'. '+s.en+' ('+s.v.length+')', s.ar, ()=>openQuran(s.n),'sar')));
   if(!found.length) $('qList').append(el('p','hint','No surah matches.'));
 }
 function setQList(m){
@@ -1092,10 +1214,11 @@ function setQList(m){
 }
 function drawQuranHome(){
   if(!window.QURAN) return;
+  drawViewSeg(); drawRecent();
   const last=load('qlast'), r=$('qResume');
-  r.hidden=!(last&&exists(last.n,last.a));
+  r.hidden=true;
   if(!r.hidden) r.textContent='▶  Continue: '+QURAN[last.n-1].en+' '+last.n+':'+last.a;
-  $('juzList').replaceChildren(...JUZ.map(([n,a],i)=>listButton('Juz '+(i+1), QURAN[n-1].en+' '+n+':'+a, ()=>openSurah(n,a))));
+  $('juzList').replaceChildren(...JUZ.map(([n,a],i)=>listButton('Juz '+(i+1), QURAN[n-1].en+' '+n+':'+a, ()=>openQuran(n,a))));
 }
 
 /* Bookmarks and notes */
@@ -1136,7 +1259,7 @@ function planRead(){ loadQuran().then(()=>{ const [n,a]=verseAt(Math.min(6236,do
 function markRead(n,k){
   const now=verseIndex(n,k), before=doneCount();
   if(now>before){ const log=readLog(), key=dayKey(dayAt(0)); log[key]=(log[key]||0)+(now-before); Object.keys(log).sort().slice(0,-400).forEach(x=>delete log[x]); store('qdaylog',log); }
-  store('qdone',now); store('qlast',{n,a:k});
+  store('qdone',now); store('qlast',{n,a:k}); recordSpot(pageOf(n,k),n,k,'v'+n);
 }
 
 /* Tajweed colours: ids follow the data file */
@@ -1188,7 +1311,7 @@ function shareVerse(n,k,btn){
 function renderSurah(n,a){
   const s=QURAN[n-1]; if(!s) return;
   if(audio.n&&audio.n!==n) stopAudio();
-  openN=n; $('qHome').hidden=true; $('qRead').hidden=false;
+  openN=n; $('qHome').hidden=true; $('qRead').hidden=false; recordSpot(pageOf(n,a||1),n,a||1,'v'+n);
   $('qTitle').textContent=s.n+'. '+s.en+'  ·  '+s.ar;
   $('qPrev').disabled=n<=1; $('qNext').disabled=n>=114;
   const box=$('qVerses'), marks=getMarks(), notes=getNotes();
@@ -1586,7 +1709,7 @@ function shareText(text,btn){
 /* Search everything, on the main menu */
 let gTimer=0;
 function queueGlobal(){ clearTimeout(gTimer); const on=$('gSearch').value.trim().length>0; $('menu').hidden=on; $('gOut').hidden=!on; if(on) gTimer=setTimeout(globalSearch,220); }
-const FEATURE_WORDS={prayer:'salah salat namaz times fajr dhuhr asr maghrib isha adhan',today:'checklist tracker streak fasting',qibla:'compass kaaba direction',duas:'dua supplication',mushaf:'book page recite recitation hifz memorise memorize',quran:'read listen audio surah juz tajweed',search:'verse ayah',saved:'bookmark note',plan:'khatm progress',hadith:'sunnah prophet bukhari muslim',rulings:'fatwa ruling halal haram question islamqa',hijri:'calendar date eid',ramadan:'suhoor iftar fast sawm',zakat:'gold silver nisab money currency',inherit:'inheritance faraid estate will heirs',safar:'travel qasr journey',qada:'missed makeup qadha',places:'mosque masjid halal restaurant',backup:'restore export save data',books:'bukhari muslim tirmidhi abu dawud nasai ibn majah muwatta ahmad sunan sahih collection',quiz:'game questions test',goals:'habit mission streak plan',wallpaper:'background picture lock screen'};
+const FEATURE_WORDS={prayer:'salah salat namaz times fajr dhuhr asr maghrib isha adhan',today:'checklist tracker streak fasting',qibla:'compass kaaba direction',duas:'dua supplication',quran:'read listen audio surah juz tajweed mushaf book page recite recitation hifz memorise memorize continuous scroll',search:'verse ayah',saved:'bookmark note',plan:'khatm progress',hadith:'sunnah prophet bukhari muslim',rulings:'fatwa ruling halal haram question islamqa',hijri:'calendar date eid',ramadan:'suhoor iftar fast sawm',zakat:'gold silver nisab money currency',inherit:'inheritance faraid estate will heirs',safar:'travel qasr journey',qada:'missed makeup qadha',places:'mosque masjid halal restaurant',backup:'restore export save data',books:'bukhari muslim tirmidhi abu dawud nasai ibn majah muwatta ahmad sunan sahih collection',quiz:'game questions test',goals:'habit mission streak plan',wallpaper:'background picture lock screen'};
 function globalSearch(){
   const raw=$('gSearch').value.trim(), q=normEn(raw), out=$('gOut'); if(!raw) return;
   const section=(title,nodes)=>{ if(!nodes.length) return null; const d=el('div','card'); d.append(el('h2','',title)); const l=el('div','slist'); l.append(...nodes); d.append(l); return d; };
@@ -1666,7 +1789,6 @@ function fillInto(p,surahEl,juzEl,numEl,body){
   body.classList.toggle('opening',p<=2);
 }
 function drawMushaf(turn){
-  if($('tab-mushaf').classList.contains('hub')) return;
   if(scrollMode){ renderScroll(mPage); return; }
   const pages=shownPages(), [s0,a0]=versesOn(mPage)[0];
   $('mBook').classList.toggle('spread',pages.length>1);
@@ -1684,34 +1806,51 @@ function showMushaf(){
       QURAN.forEach(s=>{ const o=el('option','',s.n+'. '+s.en); o.value=s.n; $('mSurahSel').append(o); });
       JUZ.forEach((x,i)=>{ const o=el('option','','Juz '+(i+1)); o.value=i+1; $('mJuzSel').append(o); });
     }
-    if($('tab-mushaf').classList.contains('hub')) drawHub(); else drawMushaf();
+    drawMushaf();
   }).catch(()=>{ $('mText').textContent='Could not load the Quran text.'; });
 }
-/* Where you left off: the last 10 reading spots, and the start screen */
+/* Where you left off: the last 10 reading spots (both views) */
 let mSid=0;
 const spots=()=>{ const l=load('mrecent'); return Array.isArray(l)?l.filter(x=>x&&x.p>=1&&x.p<=604):[]; };
-function recordSpot(p){
-  if(!mSid) return;
-  let l=spots().filter(x=>x.sid===mSid?false:x.p!==p);
-  l.unshift({p,t:Date.now(),sid:mSid}); store('mrecent',l.slice(0,10));
+function spotVerse(p){ const vs=versesOn(p); return vs.find(v=>v[1]===1)||vs[0]; }
+function recordSpot(p,s,a,sid){
+  sid=sid||mSid; if(!sid||!window.QURAN) return;
+  if(!s){ [s,a]=spotVerse(p); }
+  const l=spots().filter(x=>x.sid!==sid&&!(x.s===s&&x.a===a));
+  l.unshift({p,s,a,t:Date.now(),sid}); store('mrecent',l.slice(0,10));
 }
 function ago(t){ const m=Math.round((Date.now()-t)/60000); if(m<2) return 'just now'; if(m<60) return m+' min ago'; const h=Math.round(m/60); if(h<24) return h+' h ago'; const d=Math.round(h/24); return d===1?'yesterday':d+' days ago'; }
-function drawHub(){
-  const box=$('mRecent'); box.replaceChildren();
-  let l=spots(); if(!l.length&&load('mpage')>=1) l=[{p:+load('mpage'),t:0}];
-  $('mRecentNone').hidden=l.length>0;
+function drawRecent(){
+  const box=$('qRecent'); box.replaceChildren();
+  const l=spots().map(x=>{ if(!x.s){ const [s,a]=spotVerse(x.p); return {...x,s,a}; } return x; });
+  $('qRecentNone').hidden=l.length>0;
   l.forEach(x=>{
-    const vs=versesOn(x.p), [s,a]=vs.find(v=>v[1]===1)||vs[0], b=el('button'); b.type='button';
-    const left=el('span'); left.append(el('strong','',QURAN[s-1].en+' ('+s+':'+a+')'),el('small','','Page '+x.p+' \u00b7 Juz '+juzOf(s,a)+(x.t?' \u00b7 '+ago(x.t):'')));
-    b.append(left,el('span','ar',QURAN[s-1].ar)); b.onclick=()=>openReader(x.p); box.append(b);
+    const b=el('button'); b.type='button'; const left=el('span');
+    left.append(el('strong','',QURAN[x.s-1].en+' ('+x.s+':'+x.a+')'),el('small','','Page '+x.p+' \u00b7 Juz '+juzOf(x.s,x.a)+(x.t?' \u00b7 '+ago(x.t):'')));
+    b.append(left,el('span','ar',QURAN[x.s-1].ar)); b.onclick=()=>openQuran(x.s,x.a); box.append(b);
   });
 }
-function showHub(){ if(window.QURAN&&$('mSurahSel').options.length) drawHub(); $('tab-mushaf').classList.add('hub'); scrollTo({top:0}); }
-function openReader(p){
-  $('tab-mushaf').classList.remove('hub'); mSid=Date.now();
+/* One Quran: the same places open in the continuous Mushaf or verse by verse */
+let qview='mushaf';
+function drawViewSeg(){ $('vwMushaf').classList.toggle('active',qview==='mushaf'); $('vwVerses').classList.toggle('active',qview==='verses'); }
+function setQView(v){ qview=v; store('qview',v); drawViewSeg(); }
+function openQuran(n,a){
+  a=a||1;
+  if(qview==='verses'){ openSurah(n,a); return; }
+  go('mushaf'); loadQuran().then(()=>openReader(pageOf(n,a),n,a));
+}
+function showHub(){ go('quran'); }
+function toVerses(){ const [s,a]=spotVerse(mPage); go('quran'); loadQuran().then(()=>renderSurah(s,a)); }
+function toMushaf(){ const l=load('qlast'), n=openN, a=(l&&l.n===n)?l.a:1; go('mushaf'); loadQuran().then(()=>openReader(pageOf(n,a),n,a)); }
+function scrollToVerse(s,a){
+  const node=document.querySelector('#mScroll .mv[data-s="'+s+'"][data-a="'+a+'"]');
+  if(node) node.scrollIntoView({block:'start'});
+}
+function openReader(p,s,a){
+  mSid=Date.now();
   if(!(window.QURAN&&$('mSurahSel').options.length)){ mPage=p; showMushaf(); return; }
-  goPage(p); recordSpot(mPage);
-  if(!scrollMode) scrollTo({top:0});
+  goPage(p); recordSpot(p,s,a);
+  if(s&&a>1&&scrollMode) setTimeout(()=>scrollToVerse(s,a),150);
 }
 /* Popular surahs: one tap to jump */
 const POPULAR=[[1,1,'Al-Fatihah'],[36,1,'Ya-Sin'],[18,1,'Al-Kahf'],[67,1,'Al-Mulk'],[2,255,'Ayat al-Kursi'],[55,1,'Ar-Rahman'],[56,1,'Al-Waqi\u02bfah'],[32,1,'As-Sajdah'],[112,1,'Al-Ikhlas'],[113,1,'Al-Falaq'],[114,1,'An-Nas'],[93,1,'Ad-Duha'],[19,1,'Maryam'],[12,1,'Yusuf'],[2,1,'Al-Baqarah'],[2,285,'End of Al-Baqarah'],[78,1,'An-Naba']];
@@ -1720,9 +1859,8 @@ function drawPopular(box,pick){
   POPULAR.forEach(([s,a,name])=>{ const b=el('button','chip',name); b.type='button'; b.append(el('small','',a===1?String(s):s+':'+a)); b.onclick=()=>pick(s,a); box.append(b); });
 }
 function initPopular(){
-  drawPopular($('qPop'),(s,a)=>loadQuran().then(()=>openSurah(s,a)));
+  drawPopular($('qPop'),(s,a)=>loadQuran().then(()=>openQuran(s,a)));
   drawPopular($('mPop'),(s,a)=>loadQuran().then(()=>goPage(pageOf(s,a))));
-  drawPopular($('mPop2'),(s,a)=>loadQuran().then(()=>{ if($('tab-mushaf').classList.contains('hub')) openReader(pageOf(s,a)); else goPage(pageOf(s,a)); }));
 }
 /* Endless scroll: pages are added below and above as you read */
 let scrollMode=true, sObs=null, sTop=null, sBot=null;
@@ -1775,7 +1913,6 @@ function setMMode(on){
   if(window.QURAN&&$('mSurahSel').options.length) { drawMushaf(); scrollTo({top:0}); }
 }
 function showVerseSheet(p,s,a){
-  if($('tab-mushaf').classList.contains('hub')){ openReader(p); return; }
   if(!scrollMode){ if(!shownPages().includes(p)) goPage(p); return; }
   const node=document.querySelector('#mScroll .mv[data-s="'+s+'"][data-a="'+a+'"]');
   if(node) node.scrollIntoView({block:'center',behavior:'smooth'}); else { renderScroll(p); scrollTo({top:0}); }
@@ -1806,6 +1943,7 @@ function setFull(on){ document.body.classList.toggle('immersive',on); $('exitFul
 function initMushaf(){
   const p=parseInt(load('mpage'),10); if(p>=1&&p<=604) mPage=p;
   if(load('mtj')===false) $('mTj').checked=false;
+  qview=load('qview')==='verses'?'verses':'mushaf';
   scrollMode=load('mmode')!=='book'; $('tab-mushaf').classList.toggle('scrollmode',scrollMode); $('mScroll').hidden=!scrollMode; $('mModeBtn').textContent=scrollMode?'Book view':'Scroll view';
   setMSize(0);
   let x=null,y=null;
@@ -2129,7 +2267,7 @@ function show(name){
   $('backBtn').hidden=name==='home';
   $('pageTitle').textContent=PAGES[name][0]; $('pageSub').textContent=PAGES[name][1]; $('pageSub').hidden=!PAGES[name][1];
   if(name==='quran'){ stopAudio(); $('qRead').hidden=true; $('qHome').hidden=false; }
-  if(name==='mushaf'){ $('tab-mushaf').classList.add('hub'); mSid=0; showMushaf(); }
+  if(name==='mushaf'){ mSid=0; showMushaf(); }
   if(name==='hadith') drawHadith();
   if(name==='books') showBookHome();
   if(name==='quiz'&&!$('quizOpts').children.length) nextQuestion();
@@ -2144,7 +2282,7 @@ function show(name){
 function renderPage(){
   const needs=['quran','saved','plan','duas'].includes(page);
   const draw=()=>{
-    if(page==='home'){ const l=load('qlast'), b=$('homeResume'); b.hidden=!(l&&l.n); if(!b.hidden) b.textContent='▶  Continue reading '+l.n+':'+l.a; }
+    if(page==='home'){ $('homeResume').hidden=true; }
     if(page==='quran') drawQuranHome();
     if(page==='quran'&&!$('qList').querySelector('button')&&!$('qSearch').value) drawSurahs();
     if(page==='saved') drawSaved();
