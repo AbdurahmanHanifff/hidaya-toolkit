@@ -26,10 +26,15 @@ jobs:
         run: |
           cp android/app/build/outputs/apk/debug/app-debug.apk hidaya-toolkit.apk
           cp hidaya-toolkit.apk islam-all-in-one.apk
+          {
+            git log -1 --pretty=%s
+            echo
+            echo "Android test build. Open the app and use Settings, Check for updates, or download islam-all-in-one.apk under Assets and install it over the old copy."
+            echo "Builds before 2.6 used a different signing key: if one will not install, uninstall it once first (this erases saved settings)."
+            echo "Not a Play Store release. General guidance only, not a fatwa."
+          } > notes.txt
           gh release create "v2.6-test.${{ github.run_number }}" islam-all-in-one.apk hidaya-toolkit.apk \
             --target "${{ github.sha }}" \
             --title "Islam All in One 2.6 (test build ${{ github.run_number }})" \
-            --notes "$(git log -1 --pretty=%s)
-
-Android test build. Open the app and use Settings, Check for updates, or download islam-all-in-one.apk under Assets and install it over the old copy. Builds before 2.6 used a different signing key: if one will not install, uninstall it once first (this erases saved settings). Not a Play Store release. General guidance only, not a fatwa." \
+            --notes-file notes.txt \
             --latest
