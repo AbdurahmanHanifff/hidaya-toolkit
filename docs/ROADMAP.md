@@ -13,7 +13,7 @@
 - Tafsir: needs a permissively licensed English tafsir. Tafsir Ibn Kathir (abridged) and similar are copyrighted editions, so candidates must be cleared before bundling.
 - Word-by-word translation: needs a licensed word-aligned dataset (size about 10 MB or more).
 - Per-verse audio is streamed today; offline audio packs need a licence check per reciter.
-- Hajj and Umrah guide: content must be written from, and cite, sourced hadith and a named scholarly reference; no unsourced step lists.
+- Hajj and Umrah: a sourced reading list of graded hadith is built (3.2). A step-by-step manual is not: it needs a named scholarly reference.
 - More Adhkar (for example Sayyid al-Istighfar, waking up, Dhun-Nun dua): the exact wordings were not found in the bundled dataset, so they stay out until a graded source is added.
 
 ## Phase 3
@@ -29,3 +29,6 @@
 ## Version 3.1 (local branch v3.1-dev, not yet released)
 Done, with tests: mosque adhan/jama'ah times and reminders; Manzil with colour-coded groups; tajweed rulings lessons and quiz; seven riwayat (Hafs, Warsh, Qalun, Duri, Shu'bah, Bazzi, Susi) chosen in Settings; IslamQA links tied to the selected madhab; Ask v2 (relevance ranking, Arabic and transliteration, typo tolerance, citations, ruling safeguards); worship-history charts; offline, migration, accessibility and performance tests; Android static guards; APK integrity tool (`tools/verify-apk.js`); audit and risk documents (`docs/AUDIT.md`, `docs/RISKS.md`).
 Still not built, with reasons: licensed word-by-word translation, verified tafsir, offline recitation packs (no cleared dataset or licence), Hajj/Umrah guide, other interface languages, extra adhkar (no verified source). On-device testing of prayer notifications and Qibla is still needed.
+
+## Version 3.2
+Travel (musafir) notification, premium design layer, Hajj and Umrah reading list (28 graded hadith with grade and source numbers, grouped by topic; not a manual).

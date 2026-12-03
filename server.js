@@ -31,6 +31,7 @@ const files = {
   '/books/malik.js': ['books/malik.js', 'text/javascript; charset=utf-8'],
   '/js/adhkar.js': ['js/adhkar.js', 'text/javascript; charset=utf-8'],
   '/js/mosque.js': ['js/mosque.js', 'text/javascript; charset=utf-8'],
+  '/js/hajj.js': ['js/hajj.js', 'text/javascript; charset=utf-8'],
   '/js/manzil.js': ['js/manzil.js', 'text/javascript; charset=utf-8'],
   '/js/tajlearn.js': ['js/tajlearn.js', 'text/javascript; charset=utf-8'],
   '/js/history.js': ['js/history.js', 'text/javascript; charset=utf-8'],

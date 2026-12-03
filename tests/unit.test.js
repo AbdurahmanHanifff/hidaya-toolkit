@@ -31,7 +31,7 @@ test('every public file served is whitelisted and bundled for Android',()=>{
   const srv=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8'),sw=fs.readFileSync(P('sw.js'),'utf8'),
    act=fs.readFileSync(path.join(__dirname,'..','android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java'),'utf8');
   const RW=['warsh','qalun','duri','shubah','bazzi','susi'];for(const r of RW){const f='riwayat/'+r+'.js';assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(act.includes('"/'+f+'"'),f+' android');assert.ok(fs.existsSync(P(f)));}
-  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/tajlearn.js','js/history.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
+  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/hajj.js','js/tajlearn.js','js/history.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
 test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
   const h=fs.readFileSync(P('index.html'),'utf8');
   for(const t of ['zakat','safar','qada','inherit','ramadan'])assert.match(h,new RegExp('id="tab-'+t+'">\\s*<p class="note rulenote"'),t);
@@ -129,3 +129,8 @@ test('size budgets: large datasets stay within agreed limits',()=>{
   assert.ok(fs.statSync(path.join(ROOT,'public/index.html')).size<1.6*MB);});
 test('riwayat datasets are lazy-loaded, not in the main page',()=>{
   const h=fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8');assert.ok(!/<script[^>]+riwayat\//.test(h));});
+
+test('hajj: every listed hadith exists and is graded Authentic or Hasan',()=>{
+  const J=require(P('js/hajj.js')),by=new Map(H.rows.map(r=>[String(r[0]),r]));let n=0;
+  for(const g of J.groups)for(const id of g.ids){const r=by.get(String(id));assert.ok(r,'missing '+id);assert.ok(/Authentic|Good|Hasan|Sahih/i.test(r[4]),id+' grade '+r[4]);assert.ok(r[6]&&r[6].length>5,id+' needs a reference');n++;}
+  assert.ok(n>=25);assert.equal(new Set(J.allIds()).size,J.allIds().length);});
