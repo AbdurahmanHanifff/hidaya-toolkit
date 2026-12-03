@@ -547,7 +547,7 @@
       <div class="card"><h2>Sources and licences</h2><p class="hint">Where every text, translation and recitation comes from, and what you may do with it.</p><button class="btn" onclick="show('sources')">Open sources and licences</button></div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 3.4</p>
+    <p class="hint" id="updVer">Version 3.5</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
@@ -1265,7 +1265,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.4';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.5';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){

@@ -149,3 +149,8 @@ test('sources registry: complete, honest and in sync with docs/SOURCES.md',()=>{
   const gen=require('child_process').execSync('node '+path.join(ROOT,'tools/gen-sources.js')+' && cat '+path.join(ROOT,'docs/SOURCES.md')).toString();
   assert.equal(gen,fs.readFileSync(path.join(ROOT,'docs/SOURCES.md'),'utf8'));
   assert.ok(R.byStatus('review').some(e=>e.id==='tajweed'),'tajweed provenance must stay flagged until resolved');});
+
+test('android: published build is a non-debuggable release with the same package id and the pinned test key',()=>{
+  const g=fs.readFileSync(path.join(ROOT,'android/app/build.gradle'),'utf8'),w=fs.readFileSync(path.join(ROOT,'.github/workflows/android-apk.yml'),'utf8');
+  assert.match(g,/release \{ applicationIdSuffix '\.test'; signingConfig signingConfigs\.test; debuggable false/);
+  assert.match(w,/assembleRelease/);assert.match(w,/apk\/release\/app-release\.apk/);});
