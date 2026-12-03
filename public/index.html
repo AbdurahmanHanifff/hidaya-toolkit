@@ -2303,22 +2303,25 @@ function drawAdhkar(){
     st.replaceChildren(...out);
   }).catch(()=>st.replaceChildren(el('p','hint','Could not load the data. Check your connection and try again.')));
 }
+function citeLine(r){ return 'HadeethEnc #'+r[0]+' \u00B7 '+String(r[4]).replace(/[\[\]]/g,'')+(r[6]?' \u00B7 '+String(r[6]).split('\n')[0].slice(0,90):''); }
 function askGo(ev){
   if(ev) ev.preventDefault();
-  const q=$('askQ').value.trim(), note=$('askNote'), out=$('askOut'); out.replaceChildren();
-  if(q.length<3){ note.textContent='Type at least a few letters.'; return; }
+  const q=$('askQ').value.trim().slice(0,300), note=$('askNote'), out=$('askOut'); out.replaceChildren();
+  if(q.length<2){ note.textContent='Type a word or a short question.'; return; }
   note.textContent='Searching...';
   Promise.all([loadScript('js/assistant.js','Assistant'),loadHadith(),loadQuran()]).then(()=>{
     const r=Assistant.answer(q,{HADITH,QURAN}), parts=[];
     if(r.ruling){
-      const c=el('div','card'); c.append(el('h2','','This asks for a ruling'),el('p','hint','A ruling depends on the details and the school. This app does not issue rulings. Read what the Quran and hadith below say, then see how scholars answer on IslamQA.org.'));
+      const c=el('div','card'); c.append(el('h2','','This asks for a ruling'),el('p','hint','A ruling depends on the details and the school. This app does not issue rulings. What the Quran and hadith say on the words you used is below, as reading, not as a ruling. For the ruling, see IslamQA.org.'));
       const a=el('a','','Search '+islamqaLabel()+' for this question'); a.href=islamqaSearchUrl(q); a.target='_blank'; a.rel='noopener'; c.append(a); parts.push(c);
+    } else if(r.soft){
+      const c=el('p','hint','These are texts that match your words. They are not a ruling on what is allowed or required; for that, '); const a=el('a','','search '+islamqaLabel()+'.'); a.href=islamqaSearchUrl(q); a.target='_blank'; a.rel='noopener'; c.append(a); parts.push(c);
     }
-    if(r.verses.length){ parts.push(el('h2','group','Quran (Pickthall translation)')); r.verses.forEach(v=>{ const c=el('div','card'); c.append(el('p','tags',v.name+' '+v.n+':'+v.a)); const ar=el('p','qar',v.ar); ar.lang='ar'; ar.dir='rtl'; c.append(ar,el('p','qen',v.en),button('act','Open in Quran',()=>readVerse(v.n,v.a))); parts.push(c); }); }
-    if(r.hadith.length){ parts.push(el('h2','group','Hadith (Sahih or Hasan only)')); r.hadith.forEach(x=>parts.push(hadithCard(x))); }
-    if(!r.verses.length&&!r.hadith.length) parts.push(el('div','card',''),);
-    note.textContent=(r.verses.length||r.hadith.length)?'Found '+r.verses.length+' verse(s) and '+r.hadith.length+' hadith. These are the closest matches by wording, not a ruling.':'Nothing matched. Try one or two plain key words, for example "mercy" or "neighbour".';
-    out.replaceChildren(...parts.filter(p=>p.textContent!==''||p.children.length));
+    if(r.verses.length){ parts.push(el('h2','group','Quran (Pickthall translation)')); r.verses.forEach(v=>{ const c=el('div','card'); c.append(el('p','tags','Quran '+v.n+':'+v.a+' \u00B7 '+v.name+(v.pinned?' \u00B7 exact reference':''))); const ar=el('p','qar',v.ar); ar.lang='ar'; ar.dir='rtl'; c.append(ar,el('p','qen',v.en),button('act','Open in Quran',()=>readVerse(v.n,v.a))); parts.push(c); }); }
+    if(r.hadith.length){ parts.push(el('h2','group','Hadith (Sahih or Hasan only)')); r.hadith.forEach(x=>{ const d=hadithCard(x); const cl=el('p','hint cite',citeLine(x)); d.prepend(cl); parts.push(d); }); }
+    const bits=[]; if(r.fixed.length) bits.push('Spelling corrected: '+r.fixed.map(f=>f[0]).join(', ')+'.'); if(r.expanded.length) bits.push('Also searched: '+r.expanded.join('; ')+'.');
+    note.textContent=(r.verses.length||r.hadith.length)?'Found '+r.verses.length+' verse(s) and '+r.hadith.length+' hadith, best matches first. '+bits.join(' '):'Nothing matched. Try one or two plain key words, for example "mercy" or "neighbour". '+bits.join(' ');
+    out.replaceChildren(...parts);
   }).catch(()=>{ note.textContent='Could not load the data. Check your connection and try again.'; });
 }
 

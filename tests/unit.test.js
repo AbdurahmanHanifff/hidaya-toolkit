@@ -63,3 +63,26 @@ test('tajweed lessons: every lesson has a rule in the data and examples come fro
   let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,names=Object.keys(L.LESSONS).map(i=>'r'+i);
   for(let k=0;k<50;k++){const q=L.question(T,names,rnd);assert.ok(q);assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.idx));
     assert.equal(T[q.s-1][q.a-1].filter(x=>typeof x!=='string'&&x[1]===q.idx).length,1);}});
+const AD={HADITH:H,QURAN:Q};
+test('ask: classification keeps ordinary questions out of the ruling bucket',()=>{
+  const ordinary=['patience in hardship','what does the Quran say about patience','hadith about kindness to parents','find verses about charity','who was Khadijah','what is the meaning of taqwa','how many verses are in surah baqarah','tell me the story of Yusuf','virtues of Friday','can I find a hadith about honesty','show me the du\'a for travel','what is zakat','mercy','read ayat al kursi','when was the battle of Badr','what is the reward of fasting on Ashura'];
+  for(const q of ordinary)assert.notEqual(Assistant.classify(q),'ruling',q);
+  const rulings=['is music haram','is it permissible to shorten prayer while travelling','can I pray in shoes','does vomiting break my fast','what is the ruling on insurance','should I pay zakat on jewellery','is it a sin to miss fajr','can a woman travel without a mahram','is bitcoin halal','what is the Islamic ruling on smoking'];
+  for(const q of rulings)assert.equal(Assistant.classify(q),'ruling',q);
+  assert.equal(Assistant.classify('halal and haram in the Quran'),'soft');});
+test('ask: ranking, transliteration, typos, Arabic and exact references',()=>{
+  const top=q=>Assistant.answer(q,AD);
+  let r=top('patience');assert.ok(/patien/i.test(r.verses[0].en)&&/patien|persever/i.test(r.hadith[0][1]+r.hadith[0][2]));
+  r=top('pateince in hardsip');assert.ok(r.fixed.length>=2&&r.verses.length&&r.hadith.length);
+  r=top('sabr');assert.ok(r.expanded.length&&/patien/i.test(r.verses[0].en));
+  r=top('zakat');assert.ok(r.verses.some(v=>/alms|poor-due|charity|zakat/i.test(v.en)));
+  r=top('الصبر');assert.ok(r.verses.length&&r.verses.some(v=>/patien|perseve/i.test(v.en)));
+  r=top('ayat al kursi');assert.equal(r.verses[0].n+':'+r.verses[0].a,'2:255');assert.ok(r.verses[0].pinned);
+  r=top('see 24:35 please');assert.equal(r.verses[0].n+':'+r.verses[0].a,'24:35');
+  r=top('xqzv');assert.equal(r.hadith.length+r.verses.length,0);
+  r=top('the of and');assert.equal(r.hadith.length+r.verses.length,0);
+  for(const x of top('charity').hadith)assert.match(x[4],/Authentic|Sahih|Hasan|Good|Sound/i);
+  assert.ok(top('x'.repeat(5000)).terms.length<=1);});
+test('ask: performance budget on this machine',()=>{
+  let t=Date.now();Assistant.answer('mercy',AD);const first=Date.now()-t;t=Date.now();for(let i=0;i<20;i++)Assistant.answer('forgiveness and mercy '+i,AD);const each=(Date.now()-t)/20;
+  assert.ok(first<4000,'index build '+first+'ms');assert.ok(each<250,'query '+each+'ms');});
