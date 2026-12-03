@@ -31,4 +31,4 @@ Done, with tests: mosque adhan/jama'ah times and reminders; Manzil with colour-c
 Still not built, with reasons: licensed word-by-word translation, verified tafsir, offline recitation packs (no cleared dataset or licence), Hajj/Umrah guide, other interface languages, extra adhkar (no verified source). On-device testing of prayer notifications and Qibla is still needed.
 
 ## Version 3.2
-Travel (musafir) notification, premium design layer, Hajj and Umrah reading list (28 graded hadith with grade and source numbers, grouped by topic; not a manual).
+Travel (musafir) notification, premium design layer, Hajj and Umrah reading list (27 graded hadith with grade and source numbers, grouped by topic; not a manual).

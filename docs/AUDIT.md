@@ -16,7 +16,7 @@ Scope: what each calculator does, where its numbers come from, and what it does 
 | Hadith | HadeethEnc; Authentic / Hasan grades only shown with collection and reference | HadeethEnc | Grades are HadeethEnc's; a few rows carry "Good hadith" (treated as Hasan) |
 | Quran | Pickthall translation, Hafs text, 6 further riwayat (KFGQPC, CC BY 4.0) | quran-ws/quran-text | In non-Hafs mode, audio, tajweed colours, mushaf pages and tafsir links stay Hafs |
 | Tajweed lessons | App's own plain-language summaries | Standard tajweed terminology | **Own summaries, not a textbook.** Learn from a qualified teacher |
-| Hajj and Umrah | Reading list of 28 graded hadith in `hajj.js`; grouping is the app's | HadeethEnc | A reading list, not a manual. Follow an accredited guide and a scholar for the rites |
+| Hajj and Umrah | Reading list of 27 graded hadith in `hajj.js`; grouping is the app's | HadeethEnc | A reading list, not a manual. Follow an accredited guide and a scholar for the rites |
 | Manzil | Traditional compilation (listed in `manzil.js`) | Quran verses plus Sahih hadith ids | Lists differ between teachers; colours show topic only |
 
 ## Not built, with reasons
