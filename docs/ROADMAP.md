@@ -32,3 +32,6 @@ Still not built, with reasons: licensed word-by-word translation, verified tafsi
 
 ## Version 3.2
 Travel (musafir) notification, premium design layer, Hajj and Umrah reading list (27 graded hadith with grade and source numbers, grouped by topic; not a manual).
+
+## Version 3.4: sources
+Source and licence registry (`docs/SOURCES.md`, in-app Settings page, test). Checked Quran Foundation, tafsir_api, sahih-al-bukhari.com and Sunnah.com: none can be integrated yet (terms, credentials or permission missing); see the registry for exactly what each needs. The bundled tajweed-coloured text is flagged because its Quran.com origin may conflict with Quran Foundation's redistribution terms.

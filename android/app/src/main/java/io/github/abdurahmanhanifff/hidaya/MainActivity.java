@@ -69,6 +69,7 @@ public class MainActivity extends Activity {
             "/riwayat/UthmanicSousi-v-3.0.woff2",
             "/js/tajlearn.js",
             "/js/hajj.js",
+            "/js/sources.js",
             "/js/manzil.js",
             "/js/mosque.js",
             "/js/assistant.js",

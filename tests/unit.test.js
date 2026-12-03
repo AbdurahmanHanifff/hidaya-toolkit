@@ -31,7 +31,7 @@ test('every public file served is whitelisted and bundled for Android',()=>{
   const srv=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8'),sw=fs.readFileSync(P('sw.js'),'utf8'),
    act=fs.readFileSync(path.join(__dirname,'..','android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java'),'utf8');
   const RW=['warsh','qalun','duri','shubah','bazzi','susi'];for(const r of RW){const f='riwayat/'+r+'.js';assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(act.includes('"/'+f+'"'),f+' android');assert.ok(fs.existsSync(P(f)));}
-  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/hajj.js','js/tajlearn.js','js/history.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
+  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/hajj.js','js/sources.js','js/tajlearn.js','js/history.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
 test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
   const h=fs.readFileSync(P('index.html'),'utf8');
   for(const t of ['zakat','safar','qada','inherit','ramadan'])assert.match(h,new RegExp('id="tab-'+t+'">\\s*<p class="note rulenote"'),t);
@@ -134,3 +134,18 @@ test('hajj: every listed hadith exists and is graded Authentic or Hasan',()=>{
   const J=require(P('js/hajj.js')),by=new Map(H.rows.map(r=>[String(r[0]),r]));let n=0;
   for(const g of J.groups)for(const id of g.ids){const r=by.get(String(id));assert.ok(r,'missing '+id);assert.ok(/Authentic|Good|Hasan|Sahih/i.test(r[4]),id+' grade '+r[4]);assert.ok(r[6]&&r[6].length>5,id+' needs a reference');n++;}
   assert.ok(n>=25);assert.equal(new Set(J.allIds()).size,J.allIds().length);});
+
+test('sources registry: complete, honest and in sync with docs/SOURCES.md',()=>{
+  const R=require(P('js/sources.js')),ok=new Set(['bundled','streamed','review','pending','not-integrated']),ids=new Set();
+  for(const e of R.entries){assert.ok(!ids.has(e.id));ids.add(e.id);assert.ok(ok.has(e.status),e.id);
+    for(const f of ['name','holder','licence','attribution','use','evidence','checked'])assert.ok(e[f]&&e[f].length>=3,e.id+' needs '+f);
+    if(e.status==='bundled')assert.ok(e.file,e.id+' bundled needs a file');
+    if(e.status==='pending'||e.status==='not-integrated')assert.ok(/NOT INTEGRATED/.test(e.use),e.id+' must say it is not integrated');}
+  /* nothing from a not-integrated source may ship */
+  for(const e of R.entries.filter(x=>x.status==='not-integrated'||x.status==='pending'))assert.ok(!e.file);
+  /* every shipped dataset is registered */
+  const files=new Set(R.entries.map(e=>e.file).filter(Boolean));
+  for(const f of ['quran.js','tajweed.js','hadith.js','books/*','riwayat/*'])assert.ok(files.has(f),f+' is shipped but not in the registry');
+  const gen=require('child_process').execSync('node '+path.join(ROOT,'tools/gen-sources.js')+' && cat '+path.join(ROOT,'docs/SOURCES.md')).toString();
+  assert.equal(gen,fs.readFileSync(path.join(ROOT,'docs/SOURCES.md'),'utf8'));
+  assert.ok(R.byStatus('review').some(e=>e.id==='tajweed'),'tajweed provenance must stay flagged until resolved');});

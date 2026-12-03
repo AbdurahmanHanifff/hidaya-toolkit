@@ -544,9 +544,10 @@
     <div class="row"><label for="tz">Time zone of this location</label><select id="tz" onchange="onTzChange()"></select></div>
     <p class="hint" id="locStatus">Used by Safar, Qibla and Prayer Times. If GPS is blocked, pick a city or type coordinates.</p>
   </div>
+      <div class="card"><h2>Sources and licences</h2><p class="hint">Where every text, translation and recitation comes from, and what you may do with it.</p><button class="btn" onclick="show('sources')">Open sources and licences</button></div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 3.3</p>
+    <p class="hint" id="updVer">Version 3.4</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
@@ -808,7 +809,7 @@
         <div class="row hafsonly"><label for="qRate">Recitation speed</label><select id="qRate" onchange="setRate(this.value)"><option value="0.75">0.75x</option><option value="1">Normal</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div>
         <fieldset class="range hafsonly"><legend>Memorise: repeat a group of verses</legend>From <input type="number" id="rFrom" min="1" value="1" aria-label="From verse"> to <input type="number" id="rTo" min="1" placeholder="end" aria-label="To verse"> <select id="rTimes" aria-label="Times"><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option><option value="20">20 times</option></select> <button class="act" onclick="playRange()">&#9654; Play group</button></fieldset>
         <button class="act hafsonly" onclick="downloadSurah(openN,$('dlStatus'))">&#8595; Download this surah's audio</button> <button class="act hafsonly" onclick="deleteAudio()">Remove all downloads</button><p class="hint" id="dlStatus" style="margin-top:8px"></p>
-        <p class="hint">Audio that is not downloaded needs internet. It comes from <a href="https://alquran.cloud/cdn" target="_blank" rel="noopener">Islamic Network</a>; recitations belong to their reciters.</p>
+        <p class="hint">Audio that is not downloaded needs internet. It comes from <a href="https://alquran.cloud/cdn" target="_blank" rel="noopener">Islamic Network</a>. Recitations belong to their reciters. Downloads happen only when you ask, stay on your device and are for your personal use; the reciter named in the player is credited.</p>
         </details>
         <details id="legendBox"><summary>What the colours mean</summary><div id="legend"></div><p class="hint">Colours are a reading aid, not a replacement for learning tajweed with a teacher. A colour may cover more than the one letter being pronounced differently.</p></details>
         <p class="hint" id="tjStatus"></p>
@@ -860,6 +861,11 @@
     <h2 class="group">Authentic hadith about some of these passages</h2>
     <div id="mzHadith"></div>
     <p class="note"><a href="#" id="mzIq">Ruqyah and protection: search IslamQA.org</a></p>
+  </div>
+
+  <div class="tab" id="tab-sources">
+    <p class="note">Every dataset, edition and service the app uses, or has checked and not used, with its rights holder, licence and what is permitted. Where a page did not state something, it says so.</p>
+    <div id="srcList"></div>
   </div>
 
   <div class="tab" id="tab-hajj">
@@ -1259,7 +1265,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.3';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.4';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){
@@ -2420,6 +2426,19 @@ function drawManzil(){
   }).catch(()=>list.replaceChildren(el('p','hint','Could not load the data. Check your connection and try again.')));
 }
 
+/* Source and licence registry (js/sources.js) */
+function drawSources(){
+  const box=$('srcList'); box.replaceChildren(el('p','hint','Loading...'));
+  loadScript('js/sources.js','SOURCES').then(()=>{
+    const lab={bundled:'Bundled in the app',streamed:'Streamed, saved only when you ask',review:'In use, rights being confirmed',pending:'Not used yet: permission or credentials needed','not-integrated':'Checked and not used'}, out=[];
+    Object.keys(lab).forEach(k=>{ const l=SOURCES.byStatus(k); if(!l.length) return; out.push(el('h2','group',lab[k]));
+      l.forEach(e=>{ const d=el('details','card'); d.append(el('summary','',e.name));
+        [['Rights holder',e.holder],['Licence or terms',e.licence],['Credit',e.attribution],['Permitted use here',e.use],['Evidence',e.evidence]].forEach(r=>{ const p=el('p','pre'); p.append(el('b','',r[0]+': '),document.createTextNode(r[1])); d.append(p); });
+        out.push(d); }); });
+    box.replaceChildren(...out);
+  }).catch(()=>box.replaceChildren(el('p','hint','Could not load the registry.')));
+}
+
 /* Hajj and Umrah (js/hajj.js): sourced reading list */
 let hjGroup='';
 function drawHajj(){
@@ -2880,7 +2899,7 @@ function initStudy(){ setReadTheme(load('qtheme')||''); setRate(load('qrate')||1
 
 /* Screens and navigation */
 const SECTIONS={worship:['Worship','Prayer, tracking and the calendar','prayer today qibla adhkar manzil hajj duas qada goals hijri ramadan'],quran:['Quran','Read, listen, learn and memorise','quran search saved plan quiz hifz tajlearn'],learn:['Learn','Hadith, rulings, seerah and more','books hadith ask rulings inherit seerah names'],tools:['Tools','Money, travel and everyday helpers','zakat safar places wallpaper backup']};
-const PAGES={tajlearn:['Learn Tajweed','Rules of recitation, with examples from the Quran'],manzil:['Al-Manzil','Quran passages traditionally recited for protection'],hajj:['Hajj & Umrah','Sourced hadith reading list'],adhkar:['Adhkar & Duas','From the graded hadith and the Quran'],ask:['Ask, with sources','Searches only the bundled Quran and Sahih/Hasan hadith'],sec_worship:['Worship','Prayer, tracking and the calendar'],sec_quran:['Quran','Read, listen, learn and memorise'],sec_learn:['Learn','Hadith, rulings, seerah and more'],sec_tools:['Tools','Money, travel and everyday helpers'],hifz:['Memoriser',''],seerah:['Seerah',''],names:['99 Names of Allah',''],mushaf:['Mushaf Book',''],hadith:['Hadith Library',''],rulings:['Ruling Search',''],inherit:['Inheritance',''],backup:['Backup & Restore',''],books:['Hadith Books',''],quiz:['Quran Quiz',''],goals:['My Goals',''],wallpaper:['Islamic Wallpapers',''],home:['Islam All in One','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques','']};
+const PAGES={tajlearn:['Learn Tajweed','Rules of recitation, with examples from the Quran'],manzil:['Al-Manzil','Quran passages traditionally recited for protection'],hajj:['Hajj & Umrah','Sourced hadith reading list'],sources:['Sources and licences','Rights holders, licences and permitted use'],adhkar:['Adhkar & Duas','From the graded hadith and the Quran'],ask:['Ask, with sources','Searches only the bundled Quran and Sahih/Hasan hadith'],sec_worship:['Worship','Prayer, tracking and the calendar'],sec_quran:['Quran','Read, listen, learn and memorise'],sec_learn:['Learn','Hadith, rulings, seerah and more'],sec_tools:['Tools','Money, travel and everyday helpers'],hifz:['Memoriser',''],seerah:['Seerah',''],names:['99 Names of Allah',''],mushaf:['Mushaf Book',''],hadith:['Hadith Library',''],rulings:['Ruling Search',''],inherit:['Inheritance',''],backup:['Backup & Restore',''],books:['Hadith Books',''],quiz:['Quran Quiz',''],goals:['My Goals',''],wallpaper:['Islamic Wallpapers',''],home:['Islam All in One','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques','']};
 let page='home', depth=0;
 const reading = () => page==='quran' && !$('qRead').hidden;
 function navOf(name){
@@ -2923,6 +2942,7 @@ function show(name){
   if(name==='hadith') drawHadith();
   if(name==='adhkar') drawAdhkar();
   if(name==='tajlearn'){ tajMode('learn'); drawTajLearn(); $('tlIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('learning tajweed')); }; }
+  if(name==='sources') drawSources();
   if(name==='hajj'){ drawHajj(); $('hjIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('hajj umrah')); }; }
   if(name==='manzil'){ drawManzil(); $('mzIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('ruqyah protection')); }; }
   if(name==='ask'){ $('askQ').focus({preventScroll:true}); }
