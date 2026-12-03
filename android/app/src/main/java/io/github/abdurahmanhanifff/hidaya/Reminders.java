@@ -28,23 +28,23 @@ public class Reminders extends BroadcastReceiver {
         scheduleNext(c, System.currentTimeMillis());
     }
 
-    private static PendingIntent alarm(Context c, long at, String name, String time, boolean last) {
+    private static PendingIntent alarm(Context c, long at, String name, String time, String note, boolean last) {
         Intent i = new Intent(c, Reminders.class)
-                .putExtra("at", at).putExtra("name", name).putExtra("time", time).putExtra("last", last);
+                .putExtra("at", at).putExtra("name", name).putExtra("time", time).putExtra("note", note).putExtra("last", last);
         return PendingIntent.getBroadcast(c, 1, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static void scheduleNext(Context c, long after) {
         AlarmManager am = c.getSystemService(AlarmManager.class);
-        am.cancel(alarm(c, 0, "", "", false));
+        am.cancel(alarm(c, 0, "", "", "", false));
         try {
             JSONArray list = new JSONArray(prefs(c).getString("list", "[]"));
             for (int n = 0; n < list.length(); n++) {
                 JSONObject o = list.getJSONObject(n);
                 long at = o.getLong("at");
                 if (at <= after) continue;
-                PendingIntent p = alarm(c, at, o.getString("name"), o.getString("time"), n == list.length() - 1);
+                PendingIntent p = alarm(c, at, o.getString("name"), o.getString("time"), o.optString("note", ""), n == list.length() - 1);
                 if (Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()) {
                     am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, p);
                 } else {
@@ -67,7 +67,9 @@ public class Reminders extends BroadcastReceiver {
                     PendingIntent.FLAG_IMMUTABLE);
             String text = intent.getBooleanExtra("last", false)
                     ? "Open Islam All in One to renew your reminders."
-                    : "Calculated time. Check your local mosque timetable.";
+                    : (intent.getStringExtra("note") != null && !intent.getStringExtra("note").isEmpty()
+                        ? intent.getStringExtra("note")
+                        : "Calculated time. Check your local mosque timetable.");
             nm.notify(1, new Notification.Builder(c, CHANNEL)
                     .setSmallIcon(android.R.drawable.ic_popup_reminder)
                     .setContentTitle(intent.getStringExtra("name") + " " + intent.getStringExtra("time"))

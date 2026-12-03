@@ -30,7 +30,7 @@ test('removed features stay removed',()=>{const h=fs.readFileSync(P('index.html'
 test('every public file served is whitelisted and bundled for Android',()=>{
   const srv=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8'),sw=fs.readFileSync(P('sw.js'),'utf8'),
    act=fs.readFileSync(path.join(__dirname,'..','android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java'),'utf8');
-  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
+  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/tajlearn.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
 test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
   const h=fs.readFileSync(P('index.html'),'utf8');
   for(const t of ['zakat','safar','qada','inherit','ramadan'])assert.match(h,new RegExp('id="tab-'+t+'">\\s*<p class="note rulenote"'),t);
@@ -38,3 +38,28 @@ test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
   assert.ok(h.includes("encodeURIComponent('site:'+islamqaSite()"));assert.ok(h.includes("'islamqa.org/'+m"));assert.equal((h.match(/google\.com\/search\?q=/g)||[]).length,1);
   assert.ok(!/islamweb\.|muftisays|askimam|darulifta|seekersguidance|\.fatwa/i.test(h));
   assert.match(fs.readFileSync(P('js/assistant.js'),'utf8'),/'islamqa\.org\/'/);});
+test('mosque times: parsing, validation and jama\'ah offsets',()=>{
+  const M=require(P('js/mosque.js'));
+  assert.deepEqual(M.parse('5:10'),{type:'abs',mins:310});assert.deepEqual(M.parse('17.45'),{type:'abs',mins:1065});assert.deepEqual(M.parse('+15'),{type:'rel',mins:15});
+  for(const bad of ['24:00','5:60','abc','+500','-5','','5'])assert.equal(M.parse(bad),null,bad);
+  const m=M.clean({name:'x',rows:{fajr:{adhan:'5:10',jamaah:'+20'},dhuhr:{adhan:'+5',jamaah:'13:30'},asr:{adhan:'',jamaah:'+10'}}});
+  assert.equal(m.rows.dhuhr.adhan,'');
+  const r=M.resolve(m,{fajr:5,dhuhr:12.2,asr:15.5,maghrib:18,isha:19.5});
+  assert.ok(Math.abs(r.fajr.adhan-(5+10/60))<1e-9);assert.ok(Math.abs(r.fajr.jamaah-(5+30/60))<1e-9);
+  assert.ok(isNaN(r.dhuhr.adhan));assert.equal(r.dhuhr.jamaah,13.5);assert.ok(Math.abs(r.asr.jamaah-15.5-10/60)<1e-9);assert.ok(isNaN(r.maghrib.adhan)&&isNaN(r.maghrib.jamaah));
+  assert.equal(M.clean({lead:999}).lead,10);assert.equal(M.clean(null).rows.isha.jamaah,'');});
+test('manzil: every passage exists in the Quran data and every hadith is graded',()=>{
+  const M=require(P('js/manzil.js')),by=new Map(H.rows.map(r=>[String(r[0]),r])),gs=new Set(M.groups.map(g=>g.id));
+  for(const p of M.passages){assert.ok(gs.has(p.g));const s=Q[p.s-1];assert.ok(s&&s.v[(p.b||p.a)-1],p.s+':'+p.a);assert.ok((p.b||p.a)>=p.a);}
+  for(const id of M.hadith){const r=by.get(String(id));assert.ok(r,'hadith '+id);assert.match(r[4],/Authentic|Sahih|Hasan|Good|Sound/i);}
+  assert.equal(M.verseCount(),M.passages.reduce((t,p)=>t+(p.b||p.a)-p.a+1,0));
+  assert.equal(new Set(M.groups.map(g=>g.color)).size,M.groups.length);});
+test('tajweed lessons: every lesson has a rule in the data and examples come from it',()=>{
+  const T=load('tajweed.js').TAJWEED,L=require(P('js/tajlearn.js'));
+  const used=new Set();T.forEach(s=>s.forEach(v=>v.forEach(x=>{if(typeof x!=='string')used.add(x[1]);})));
+  for(const i of Object.keys(L.LESSONS)){assert.ok(L.LESSONS[i].what.length>20);assert.ok(L.LESSONS[i].ar);}
+  for(const i of L.QUIZ_IDS)assert.ok(used.has(i),'rule '+i+' appears in the data');
+  const ex=L.examples(T,3);for(const i of L.QUIZ_IDS)assert.ok(ex[i]&&ex[i].length>0,'example for '+i);
+  let seed=1;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,names=Object.keys(L.LESSONS).map(i=>'r'+i);
+  for(let k=0;k<50;k++){const q=L.question(T,names,rnd);assert.ok(q);assert.equal(new Set(q.options).size,4);assert.ok(q.options.includes(q.idx));
+    assert.equal(T[q.s-1][q.a-1].filter(x=>typeof x!=='string'&&x[1]===q.idx).length,1);}});
