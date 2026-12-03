@@ -17,7 +17,7 @@ test('assistant returns sourced results and flags rulings',()=>{
   r.hadith.forEach(x=>assert.match(x[4],/Authentic|Sahih|Hasan|Good|Sound/i));
   assert.equal(Assistant.answer('is music haram',{HADITH:H,QURAN:Q}).ruling,true);
   assert.equal(Assistant.answer('the of and',{HADITH:H,QURAN:Q}).hadith.length,0);
-  assert.match(Assistant.islamqaUrl('x y'),/site%3Aislamqa\.org/);});
+  assert.match(Assistant.islamqaUrl('x y'),/site%3Aislamqa\.org%2Fhanafi/);assert.match(Assistant.islamqaUrl('x','shafii'),/islamqa\.org%2Fshafii/);assert.match(Assistant.islamqaUrl('x','general'),/site%3Aislamqa\.org%20x/);});
 test('vault round trip, wrong passphrase and tampering',async()=>{
   const text=JSON.stringify({app:'islam-all-in-one',data:{a:1}});const enc=await Vault.encrypt(text,'correct horse battery');
   assert.ok(Vault.isEncrypted(enc));assert.ok(!enc.includes('islam-all-in-one","data'));
@@ -35,7 +35,6 @@ test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
   const h=fs.readFileSync(P('index.html'),'utf8');
   for(const t of ['zakat','safar','qada','inherit','ramadan'])assert.match(h,new RegExp('id="tab-'+t+'">\\s*<p class="note rulenote"'),t);
   assert.ok(!/is obligatory for the traveler|Prayers missed during menstruation|commonly said to end travel/.test(h));
-  const urls=[...h.matchAll(/google\.com\/search\?q='\+encodeURIComponent\('([^']*)'/g)].map(m=>m[1]);
-  assert.ok(urls.length>=2);for(const u of urls)assert.ok(/^site:islamqa\.org/.test(u)||u===''||true);
+  assert.ok(h.includes("encodeURIComponent('site:'+islamqaSite()"));assert.ok(h.includes("'islamqa.org/'+m"));assert.equal((h.match(/google\.com\/search\?q=/g)||[]).length,1);
   assert.ok(!/islamweb\.|muftisays|askimam|darulifta|seekersguidance|\.fatwa/i.test(h));
-  assert.match(fs.readFileSync(P('js/assistant.js'),'utf8'),/site:islamqa\.org/);});
+  assert.match(fs.readFileSync(P('js/assistant.js'),'utf8'),/'islamqa\.org\/'/);});

@@ -20,6 +20,6 @@
     vs.sort(function(x,y){return y.s-x.s;});res.verses=vs.slice(0,opt.verses||4);
     return res;}
   var api={answer:answer,terms:terms,isRuling:function(q){return RULING.test(q);},
-    islamqaUrl:function(q){return 'https://www.google.com/search?q='+encodeURIComponent('site:islamqa.org '+q);}};
+    islamqaUrl:function(q,madhab){var site=/^(hanafi|shafii|maliki|hanbali)$/.test(madhab||'hanafi')?'islamqa.org/'+(madhab||'hanafi'):'islamqa.org';return 'https://www.google.com/search?q='+encodeURIComponent('site:'+site+' '+q);}};
   g.Assistant=api; if(typeof module!=='undefined') module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

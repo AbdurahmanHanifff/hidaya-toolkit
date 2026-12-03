@@ -824,12 +824,12 @@
   </div>
 
   <div class="tab" id="tab-rulings">
-    <div class="card"><h2>Search rulings</h2><input type="search" id="rSearch" class="wide" placeholder="e.g. zakat on jewellery" aria-label="Search rulings" onkeydown="if(event.key==='Enter') searchRulings()"><button class="btn wide" onclick="searchRulings()">Find answers on IslamQA.org &#8599;</button><button class="btn alt" onclick="openExternal('https://islamqa.org/')">Open IslamQA.org &#8599;</button><p class="hint" id="rStatus">Needs internet. Opens a Google search limited to IslamQA.org in your browser, so your search words go to Google.</p></div>
+    <div class="card"><h2>Search rulings</h2><input type="search" id="rSearch" class="wide" placeholder="e.g. zakat on jewellery" aria-label="Search rulings" onkeydown="if(event.key==='Enter') searchRulings()"><button class="btn wide" onclick="searchRulings()">Find answers on IslamQA.org &#8599;</button><button class="btn alt" onclick="openExternal('https://islamqa.org/'+(IQ_SCHOOLS.includes($('madhab').value)?$('madhab').value+'/':''))">Open IslamQA.org &#8599;</button><p class="hint" id="rSchoolNote"></p><p class="hint" id="rStatus">Needs internet. Opens a Google search limited to IslamQA.org in your browser, so your search words go to Google.</p></div>
     <div class="card"><h2>Common topics</h2><div class="chips" id="rTopics"></div></div>
     <div class="card"><h2>My saved rulings (works offline)</h2><input type="search" id="sFind" class="wide" placeholder="Search your saved rulings" aria-label="Search saved rulings" oninput="drawRulings()"><p class="hint" id="sCount" style="margin:0"></p></div>
     <div id="sList"></div>
     <details class="card" id="sAdd"><summary>+ Save a ruling I am reading</summary><p class="hint">On IslamQA.org, copy the page link, then the title and the answer text, and paste them here. Your copy is for your own reading and stays on this device (and in your backups).</p><input type="url" id="sUrl" class="wide" placeholder="https://islamqa.org/..." aria-label="IslamQA.org page link"><input type="text" id="sTitle" class="wide" placeholder="Title" aria-label="Ruling title"><textarea class="wide" id="sText" placeholder="Answer text, including who answered it" aria-label="Answer text"></textarea><button class="btn" onclick="saveRuling()">Save</button><p class="hint" id="sStatus" style="margin:0"></p></details>
-    <p class="note"><a href="https://islamqa.org/" target="_blank" rel="noopener">IslamQA.org</a> gathers answers from many scholars' websites. Most of them are Hanafi, with fewer Shafi'i, Maliki and Hanbali answers, so check which school and scholar each answer comes from. It is a different website from IslamQA.info. This app does not copy, check or endorse the answers. For your own situation, ask a qualified scholar.</p>
+    <p class="note"><a href="https://islamqa.org/" target="_blank" rel="noopener">IslamQA.org</a> gathers answers from many scholars' websites. The searches in this app open the section for the madhab chosen in Settings (Hanafi unless you change it); check which scholar each answer comes from. It is a different website from IslamQA.info. This app does not copy, check or endorse the answers. For your own situation, ask a qualified scholar.</p>
   </div>
 
   <div class="tab" id="tab-inherit">
@@ -980,7 +980,7 @@ function onMadhabChange(byUser){
   $('nisabStd').value = m==='hanafi' ? 'trad' : 'common';
   $('btnSilver').classList.toggle('active', nisabMode==='silver');
   $('btnGold').classList.toggle('active', nisabMode==='gold');
-  store('madhab', m);
+  store('madhab', m); if(typeof refreshRuleNotes==='function') refreshRuleNotes();
   if(byUser){ store('nisabMode', nisabMode); store('nisabStd', $('nisabStd').value); }
   refreshAll();
 }
@@ -1239,7 +1239,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRuleNotes();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRuleNotes(); refreshRuleNotes();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -1865,7 +1865,7 @@ function searchRulings(q){
   if(!q){ $('rStatus').textContent='Type a question or topic first.'; return; }
   if(navigator.onLine===false){ $('rStatus').textContent='You are offline. Rulings need an internet connection.'; return; }
   $('rStatus').textContent='';
-  openExternal('https://www.google.com/search?q='+encodeURIComponent('site:islamqa.org '+q));
+  openExternal(islamqaSearchUrl(q));
 }
 function openExternal(url){ if(window.HidayaApp) location.href=url; else window.open(url,'_blank','noopener'); }
 function shareText(text,btn){
@@ -2179,10 +2179,15 @@ function restoreBackup(){
 let pendingRestore='', pendingRaw='';
 
 
-/* Rulings come only from IslamQA.org: every calculator page carries this link. */
+/* Rulings come only from IslamQA.org, in the section of the madhab chosen in Settings (Hanafi unless changed). */
+const IQ_SCHOOLS=['hanafi','shafii','maliki','hanbali'];
+function islamqaSite(){ const m=$('madhab').value; return IQ_SCHOOLS.includes(m)?'islamqa.org/'+m:'islamqa.org'; }
+function islamqaSearchUrl(q){ return 'https://www.google.com/search?q='+encodeURIComponent('site:'+islamqaSite()+' '+q); }
+function islamqaLabel(){ const m=$('madhab'), o=m.selectedOptions[0]; return IQ_SCHOOLS.includes(m.value)?'IslamQA.org, '+o.textContent+' section':'IslamQA.org'; }
+function refreshRuleNotes(){ document.querySelectorAll('.iqlink').forEach(a=>{ a.textContent='Rulings on this topic: search '+islamqaLabel(); }); const s=$('rSchoolNote'); if(s) s.textContent='Searching: '+islamqaSite()+' (follows the madhab in Settings).'; }
 function initRuleNotes(){
   document.querySelectorAll('.rulenote').forEach(n=>{
-    const q=n.dataset.q, a=el('a','','Rulings on this topic: search IslamQA.org'); a.href='#'; a.onclick=e=>{ e.preventDefault(); openExternal('https://www.google.com/search?q='+encodeURIComponent('site:islamqa.org '+q)); };
+    const q=n.dataset.q, a=el('a','','Rulings on this topic: search IslamQA.org'); a.href='#'; a.className='iqlink'; a.onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl(q)); };
     n.append('Calculations only. This app gives no rulings. ',a);
   });
 }
@@ -2215,7 +2220,7 @@ function askGo(ev){
     const r=Assistant.answer(q,{HADITH,QURAN}), parts=[];
     if(r.ruling){
       const c=el('div','card'); c.append(el('h2','','This asks for a ruling'),el('p','hint','A ruling depends on the details and the school. This app does not issue rulings. Read what the Quran and hadith below say, then see how scholars answer on IslamQA.org.'));
-      const a=el('a','','Search IslamQA.org for this question'); a.href=Assistant.islamqaUrl(q); a.target='_blank'; a.rel='noopener'; c.append(a); parts.push(c);
+      const a=el('a','','Search '+islamqaLabel()+' for this question'); a.href=islamqaSearchUrl(q); a.target='_blank'; a.rel='noopener'; c.append(a); parts.push(c);
     }
     if(r.verses.length){ parts.push(el('h2','group','Quran (Pickthall translation)')); r.verses.forEach(v=>{ const c=el('div','card'); c.append(el('p','tags',v.name+' '+v.n+':'+v.a)); const ar=el('p','qar',v.ar); ar.lang='ar'; ar.dir='rtl'; c.append(ar,el('p','qen',v.en),button('act','Open in Quran',()=>readVerse(v.n,v.a))); parts.push(c); }); }
     if(r.hadith.length){ parts.push(el('h2','group','Hadith (Sahih or Hasan only)')); r.hadith.forEach(x=>parts.push(hadithCard(x))); }
