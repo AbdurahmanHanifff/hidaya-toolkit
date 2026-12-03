@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
             "/hadith.js",
             "/js/adhkar.js",
             "/js/vault.js",
+            "/js/history.js",
             "/riwayat/warsh.js",
             "/riwayat/UthmanicWarsh-v-3.0.woff2",
             "/riwayat/qalun.js",

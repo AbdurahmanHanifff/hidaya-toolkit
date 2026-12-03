@@ -25,3 +25,7 @@
 ## Not planned
 - Halal food listings (removed on request), tasbih counter and sadaqatul fitr calculator (removed on request).
 - Production signing: the repository uses a public test key. Publishing to Google Play needs a private key kept outside the repository.
+
+## Version 3.1 (local branch v3.1-dev, not yet released)
+Done, with tests: mosque adhan/jama'ah times and reminders; Manzil with colour-coded groups; tajweed rulings lessons and quiz; seven riwayat (Hafs, Warsh, Qalun, Duri, Shu'bah, Bazzi, Susi) chosen in Settings; IslamQA links tied to the selected madhab; Ask v2 (relevance ranking, Arabic and transliteration, typo tolerance, citations, ruling safeguards); worship-history charts; offline, migration, accessibility and performance tests; Android static guards; APK integrity tool (`tools/verify-apk.js`); audit and risk documents (`docs/AUDIT.md`, `docs/RISKS.md`).
+Still not built, with reasons: licensed word-by-word translation, verified tafsir, offline recitation packs (no cleared dataset or licence), Hajj/Umrah guide, other interface languages, extra adhkar (no verified source). On-device testing of prayer notifications and Qibla is still needed.

@@ -49,3 +49,7 @@ This is a test build, not a Play Store release.
 
 ## Version 3.0 (phase 1)
 Adhkar & Duas centre (graded hadith and Quran only), Ask with sources (offline search, no generated answers, rulings go to IslamQA.org), encrypted backups, modular `public/js/`, automated tests (`npm test`), and docs in `docs/` (see `docs/ROADMAP.md` for what is still to come).
+
+
+## Version 3.1 (in development)
+Mosque times, Manzil, tajweed lessons, seven riwayat, madhab-linked IslamQA, improved Ask, history charts, more tests. See `docs/ROADMAP.md`, `docs/AUDIT.md` and `docs/RISKS.md`. Check an APK with `node tools/verify-apk.js <apk> --keystore android/app/islam-all-in-one-test.keystore --public public`.

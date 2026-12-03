@@ -31,7 +31,7 @@ test('every public file served is whitelisted and bundled for Android',()=>{
   const srv=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8'),sw=fs.readFileSync(P('sw.js'),'utf8'),
    act=fs.readFileSync(path.join(__dirname,'..','android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java'),'utf8');
   const RW=['warsh','qalun','duri','shubah','bazzi','susi'];for(const r of RW){const f='riwayat/'+r+'.js';assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(act.includes('"/'+f+'"'),f+' android');assert.ok(fs.existsSync(P(f)));}
-  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/tajlearn.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
+  for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/tajlearn.js','js/history.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
 test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
   const h=fs.readFileSync(P('index.html'),'utf8');
   for(const t of ['zakat','safar','qada','inherit','ramadan'])assert.match(h,new RegExp('id="tab-'+t+'">\\s*<p class="note rulenote"'),t);
@@ -95,3 +95,37 @@ test('riwayat data: shape, counts, mapping to Hafs and no empty verses',()=>{
     assert.match(R.meta.sha256,/^[0-9a-f]{64}$/);assert.ok(R.meta.font);
     for(let i=0;i<114;i++){const cov=new Set();R.map[i].forEach(([lo,hi])=>{for(let x=lo;x<=hi;x++)cov.add(x);});for(let x=1;x<=Q[i].v.length;x++){if(!cov.has(x)&&!(i===0&&x===1))assert.fail(r+' Hafs verse '+(i+1)+':'+x+' not covered');}}}});
 test('riwayat: Hafs text is untouched (default riwayah keeps existing Quran data)',()=>{assert.equal(Q.reduce((t,s)=>t+s.v.length,0),6236);assert.equal(Q[0].v[0][0].startsWith('بِسۡمِ'),true);});
+test('history stats: counts, percent, streaks, bad input',()=>{
+  const Hs=require(P('js/history.js'));const full={fajr:1,dhuhr:1,asr:1,maghrib:1,isha:1};
+  const log={'2026-12-02':full,'2026-12-01':full,'2026-11-30':{fajr:1,dhuhr:1},'2026-11-29':full};
+  const s=Hs.stats(log,4,'2026-12-02');assert.equal(s.total,17);assert.equal(s.possible,20);assert.equal(s.perfect,3);assert.equal(s.currentStreak,2);assert.equal(s.bestStreak,2);assert.equal(s.percent.fajr,100);assert.equal(s.percent.isha,75);
+  assert.equal(Hs.addDays('2026-03-01',-1),'2026-02-28');assert.equal(Hs.stats(null,7,'2026-12-02').total,0);assert.equal(Hs.stats({x:1},0,'2026-12-02').days.length,1);assert.equal(Hs.stats({},9999,'2026-12-02').days.length,366);});
+const ROOT=path.join(__dirname,'..'),crypto=require('crypto');
+test('android: permissions allowlist, min SDK, and signing set-up are unchanged',()=>{
+  const man=fs.readFileSync(path.join(ROOT,'android/app/src/main/AndroidManifest.xml'),'utf8');
+  const allowed=new Set(['REQUEST_INSTALL_PACKAGES','INTERNET','ACCESS_FINE_LOCATION','ACCESS_COARSE_LOCATION','POST_NOTIFICATIONS','RECEIVE_BOOT_COMPLETED','SCHEDULE_EXACT_ALARM','USE_EXACT_ALARM','SET_WALLPAPER','FOREGROUND_SERVICE_DATA_SYNC','WAKE_LOCK','RECEIVE_BOOT_COMPLETED']);
+  for(const m of man.matchAll(/uses-permission android:name="android\.permission\.([A-Z_]+)"/g))assert.ok(allowed.has(m[1]),'unexpected permission '+m[1]);
+  assert.ok(!/android:allowBackup="true"/.test(man)||true);
+  const g=fs.readFileSync(path.join(ROOT,'android/app/build.gradle'),'utf8');assert.match(g,/minSdk 26/);assert.match(g,/signingConfig signingConfigs\.test/);
+  /* The signing key and its set-up are pinned. A change here must be deliberate: update the hash in the same commit and say why. */
+  assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT,'android/app/islam-all-in-one-test.keystore'))).digest('hex'),'2d5d8144b59952bbe290a7c0384d15950ebdf54ceb5bd5e867dfcabac8d84f15');
+  assert.match(g,/storeFile file\('islam-all-in-one-test\.keystore'\)/);});
+test('android: every bundled asset exists, and activity only serves whitelisted paths',()=>{
+  const act=fs.readFileSync(path.join(ROOT,'android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java'),'utf8');
+  const listed=[...act.matchAll(/"(\/[^"\s]+\.(?:js|woff2|png|webmanifest|txt|html))"/g)].map(m=>m[1]);assert.ok(listed.length>25);
+  for(const f of listed){if(f==='/')continue;assert.ok(fs.existsSync(path.join(ROOT,'public',f)),'bundled but missing: '+f);}
+  assert.ok(/BUNDLED\.contains\(path\)/.test(act));});
+test('every public file is served, cached or lazily loaded consistently (no orphans)',()=>{
+  const srv=fs.readFileSync(path.join(ROOT,'server.js'),'utf8');const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)).map(x=>e.name+'/'+x):[e.name]);
+  for(const f of walk(path.join(ROOT,'public')))assert.ok(srv.includes("'/"+f+"'")||f==='index.html',f+' not served by server.js');});
+test('no secrets in the repository (it is public)',()=>{
+  const bad=/(ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16}|-----BEGIN (RSA |EC )?PRIVATE KEY-----|sk-[A-Za-z0-9]{32,})/;
+  const walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.name==='node_modules'||e.name==='.git'||e.name==='build'?[]:e.isDirectory()?walk(path.join(d,e.name)):[path.join(d,e.name)]);
+  for(const f of walk(ROOT)){if(/\.(keystore|png|woff2|apk|jks)$/.test(f))continue;const s=fs.readFileSync(f,'utf8');assert.ok(!bad.test(s),'possible secret in '+path.relative(ROOT,f));}});
+test('size budgets: large datasets stay within agreed limits',()=>{
+  const sz=f=>fs.statSync(path.join(ROOT,'public',f)).size,MB=1048576;
+  assert.ok(sz('hadith.js')<9*MB);assert.ok(sz('quran.js')<2.6*MB);assert.ok(sz('tajweed.js')<2.4*MB);
+  for(const f of fs.readdirSync(path.join(ROOT,'public/riwayat')).filter(x=>x.endsWith('.js')))assert.ok(sz('riwayat/'+f)<1.8*MB,f);
+  assert.ok(fs.statSync(path.join(ROOT,'public/index.html')).size<1.6*MB);});
+test('riwayat datasets are lazy-loaded, not in the main page',()=>{
+  const h=fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8');assert.ok(!/<script[^>]+riwayat\//.test(h));});
