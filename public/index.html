@@ -1119,7 +1119,7 @@ function useGPS(){
 function setHomeFromCurrent(){
   if(!validLoc(cur)){ $('safarVerdict').innerHTML='<span class="no">Set your current location first.</span>'; return; }
   home = {...cur}; $('hlat').value=home.lat; $('hlng').value=home.lng;
-  store('home', home); renderSafar();
+  store('home', home); renderSafar(); syncReminders();
 }
 function onHomeInput(){
   home = {lat:parseFloat($('hlat').value), lng:parseFloat($('hlng').value)};
@@ -2983,7 +2983,26 @@ function reminderList(){
     PRAYERS.forEach(([n,k])=>{ if(isFinite(t[k])){ const at=base+Math.round((t[k]-tz)*60)*60000; if(at>now) out.push({at,name:n,time:hm(t[k])}); } });
     out.push(...mosqueReminders(day,tz,t,base,now));
   }
+  const tn=musafirNotice(now); if(tn) out.push(tn);
   return out.sort((a,b)=>a.at-b.at);
+}
+/* Travel notice: once when your location moves past the travel distance set in Settings, and once when you are back inside it.
+   It only compares distance with the setting. Whether you are a musafir is a ruling: the text points to IslamQA. */
+function musafirState(){
+  if(!validLoc(cur)||!validLoc(home)) return null;
+  const km=haversine(home,cur), thr=travelKm();
+  return {km, thr, away:km>=thr};
+}
+function musafirNotice(now){
+  const st=musafirState(); if(!st) return null;
+  const prev=load('musafirAway')===true;
+  if(st.away===prev){ const k=load('musafirPending'); return k&&k.at>now?k:null; }
+  store('musafirAway',st.away);
+  const n=musafirMake(st,now); store('musafirPending',n); return n;
+}
+function musafirMake(st,now){
+  return {at:now+4000,name:st.away?'You may be travelling':'Back within your home area',time:'',
+    note:st.away?('About '+Math.round(st.km)+' km from home, past the '+Math.round(st.thr)+' km setting. Open Safar, and see IslamQA for what travelling means for your prayers.'):('About '+Math.round(st.km)+' km from home, inside the '+Math.round(st.thr)+' km setting.')};
 }
 let lastSent='';
 function syncReminders(){
