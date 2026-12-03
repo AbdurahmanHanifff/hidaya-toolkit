@@ -473,6 +473,9 @@
   .mqrows{display:grid;gap:6px;margin:8px 0}.mqh,.mqr{display:grid;grid-template-columns:90px 1fr 1fr;gap:8px;align-items:center}.mqh{font-size:12px;color:var(--muted)}.mqr input{min-width:0}.p.mq{font-size:13px;color:var(--muted);padding-top:0}
   .mzchip{border-color:var(--mz);border-left-width:6px}.mzchip.on{background:var(--mz);color:#fff}.mzcard{border-left:6px solid var(--mz);background:color-mix(in srgb,var(--mz) 9%,var(--card))}.mzhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}.mzdot{width:12px;height:12px;border-radius:50%;background:var(--mz);flex:none}
   .tjhit{font-weight:700}.tlex{margin:10px 0;padding-top:8px;border-top:1px solid var(--line)}.tlopts{display:grid;gap:8px;margin:10px 0}.ar-name{font-family:"Amiri",serif}.tl summary{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  #qVerses.riw .qar,#qVerses.riw~.x,.basmala{font-family:var(--riwfont,"QuranFont"),"QuranFont","Amiri",serif}
+  body[data-riw] #qViewSeg,body[data-riw] #legendBox,body[data-riw] label[for="qTj"],body[data-riw] #qTj{display:none!important}
+  body[data-riw] .hafsonly{display:none!important}
 </style>
 
 <div class="wrap">
@@ -509,6 +512,19 @@
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
     <button class="btn alt" id="updNow" onclick="installUpdate()" hidden>Update now</button>
     <p class="hint" style="margin-top:10px">Updates come from this project's releases on GitHub. Your saved settings stay when an update installs over this app.</p>
+  </div>
+      <div class="card">
+    <h2>Quran riwayah</h2>
+    <select id="riwaya" onchange="setRiwaya(this.value)" aria-label="Quran riwayah (recitation) to read">
+      <option value="hafs">Ḥafṣ ʿan ʿĀṣim (default)</option>
+      <option value="shubah">Shuʿbah ʿan ʿĀṣim</option>
+      <option value="warsh">Warsh ʿan Nāfiʿ</option>
+      <option value="qalun">Qālūn ʿan Nāfiʿ</option>
+      <option value="duri">ad-Dūrī ʿan Abī ʿAmr</option>
+      <option value="susi">as-Sūsī ʿan Abī ʿAmr</option>
+      <option value="bazzi">al-Bazzī ʿan Ibn Kathīr</option>
+    </select>
+    <p class="hint" id="riwNote"></p>
   </div>
       <div class="card">
     <h2>Madhab</h2>
@@ -716,6 +732,7 @@
   </div>
 
   <div class="tab" id="tab-quran">
+    <p class="note" id="qRiwBanner" hidden></p>
     <div id="qHome">
      <div class="qside">
       <button class="continue" id="qResume" onclick="resumeQuran()" hidden></button>
@@ -731,20 +748,20 @@
      </div>
     </div>
     <div id="qRead" hidden>
-      <div class="card"><h2 id="qTitle"></h2><button class="act" onclick="toMushaf()">&#128214; Open in Mushaf</button>
+      <div class="card"><h2 id="qTitle"></h2><button class="act hafsonly" onclick="toMushaf()">&#128214; Open in Mushaf</button>
         <details id="qOptions"><summary>Reading and audio options</summary>
-        <div class="row"><label for="qTj">Tajweed colours</label><input type="checkbox" class="switch" id="qTj" checked onchange="setTajweed(this.checked)"></div>
+        <div class="row hafsonly"><label for="qTj">Tajweed colours</label><input type="checkbox" class="switch" id="qTj" checked onchange="setTajweed(this.checked)"></div>
         <div class="row"><label for="qTrans">Show English meaning</label><input type="checkbox" class="switch" id="qTrans" checked onchange="setQTrans(this.checked)"></div>
         <div class="row"><label for="qSize">Arabic text size</label><input type="range" id="qSize" min="22" max="46" value="30" oninput="setQSize(this.value)"></div>
-        <div class="row"><label for="reciter">Reciter</label><select id="reciter" onchange="onReciter()"><option value="ar.alafasy">Mishary Alafasy</option><option value="ar.husary">Mahmoud Al-Husary</option><option value="ar.minshawi">Mohamed Al-Minshawi</option></select></div>
-        <div class="row"><label for="repeat">Play each verse</label><select id="repeat" onchange="store('repeat',this.value)"><option value="1">Once</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></div>
-        <div class="row"><label for="autoNext">Then continue to the next verse</label><input type="checkbox" class="switch" id="autoNext" checked onchange="store('autonext',this.checked)"></div>
+        <div class="row hafsonly"><label for="reciter">Reciter</label><select id="reciter" onchange="onReciter()"><option value="ar.alafasy">Mishary Alafasy</option><option value="ar.husary">Mahmoud Al-Husary</option><option value="ar.minshawi">Mohamed Al-Minshawi</option></select></div>
+        <div class="row hafsonly"><label for="repeat">Play each verse</label><select id="repeat" onchange="store('repeat',this.value)"><option value="1">Once</option><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option></select></div>
+        <div class="row hafsonly"><label for="autoNext">Then continue to the next verse</label><input type="checkbox" class="switch" id="autoNext" checked onchange="store('autonext',this.checked)"></div>
         <div class="row"><label for="qTheme">Page colour</label><select id="qTheme" onchange="setReadTheme(this.value)"><option value="">Same as app</option><option value="paper">Warm paper</option><option value="night">Night black</option><option value="forest">Deep green</option></select></div>
         <div class="row"><label for="qSpeed">Auto-scroll speed</label><input type="range" id="qSpeed" min="8" max="90" value="28"></div>
         <div class="row"><button class="act" id="scrollStart" onclick="autoScroll(true)">&#8595; Start auto-scroll</button></div>
-        <div class="row"><label for="qRate">Recitation speed</label><select id="qRate" onchange="setRate(this.value)"><option value="0.75">0.75x</option><option value="1">Normal</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div>
-        <fieldset class="range"><legend>Memorise: repeat a group of verses</legend>From <input type="number" id="rFrom" min="1" value="1" aria-label="From verse"> to <input type="number" id="rTo" min="1" placeholder="end" aria-label="To verse"> <select id="rTimes" aria-label="Times"><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option><option value="20">20 times</option></select> <button class="act" onclick="playRange()">&#9654; Play group</button></fieldset>
-        <button class="act" onclick="downloadSurah(openN,$('dlStatus'))">&#8595; Download this surah's audio</button> <button class="act" onclick="deleteAudio()">Remove all downloads</button><p class="hint" id="dlStatus" style="margin-top:8px"></p>
+        <div class="row hafsonly"><label for="qRate">Recitation speed</label><select id="qRate" onchange="setRate(this.value)"><option value="0.75">0.75x</option><option value="1">Normal</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select></div>
+        <fieldset class="range hafsonly"><legend>Memorise: repeat a group of verses</legend>From <input type="number" id="rFrom" min="1" value="1" aria-label="From verse"> to <input type="number" id="rTo" min="1" placeholder="end" aria-label="To verse"> <select id="rTimes" aria-label="Times"><option value="3">3 times</option><option value="5">5 times</option><option value="10">10 times</option><option value="20">20 times</option></select> <button class="act" onclick="playRange()">&#9654; Play group</button></fieldset>
+        <button class="act hafsonly" onclick="downloadSurah(openN,$('dlStatus'))">&#8595; Download this surah's audio</button> <button class="act hafsonly" onclick="deleteAudio()">Remove all downloads</button><p class="hint" id="dlStatus" style="margin-top:8px"></p>
         <p class="hint">Audio that is not downloaded needs internet. It comes from <a href="https://alquran.cloud/cdn" target="_blank" rel="noopener">Islamic Network</a>; recitations belong to their reciters.</p>
         </details>
         <details id="legendBox"><summary>What the colours mean</summary><div id="legend"></div><p class="hint">Colours are a reading aid, not a replacement for learning tajweed with a teacher. A colour may cover more than the one letter being pronounced differently.</p></details>
@@ -1270,7 +1287,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRuleNotes(); refreshRuleNotes();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRiwaya(); initRuleNotes(); refreshRuleNotes();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -1354,7 +1371,55 @@ function loadScript(src,name){
   if(!loaders[src]) loaders[src]=new Promise((ok,no)=>{ const s=document.createElement('script'); s.src=src; s.onload=()=>window[name]?ok():no(); s.onerror=no; document.head.appendChild(s); }).catch(e=>{ delete loaders[src]; throw e||new Error(src); });
   return loaders[src];
 }
-const loadQuran=()=>loadScript('quran.js','QURAN');
+
+function initRiwaya(){ $('riwaya').value=riwayaId(); document.body.dataset.riw=riwayaId()==='hafs'?'':riwayaId(); if(riwayaId()==='hafs') document.body.removeAttribute('data-riw'); drawRiwayaNotes(); }
+/* Quran riwayat (riwayat/*.js): text of the King Fahd Complex mushaf in six more riwayat. Hafs stays the default and is never changed.
+   Everything stored (bookmarks, notes, progress, recent places) uses Hafs verse numbers; other riwayat number their verses differently
+   (js maps each verse to the Hafs verses it covers), so the numbers convert when shown. */
+const RIW_INFO={hafs:['\u1E24af\u1E63 \u02BFan \u02BF\u0100\u1E63im','Kufan count'],shubah:['Shu\u02BFbah \u02BFan \u02BF\u0100\u1E63im','Kufan count'],warsh:['Warsh \u02BFan N\u0101fi\u02BF','Madani (last) count'],qalun:['Q\u0101l\u016Bn \u02BFan N\u0101fi\u02BF','Madani (last) count'],duri:['ad-D\u016Br\u012B \u02BFan Ab\u012B \u02BFAmr','Madani (first) count'],susi:['as-S\u016Bs\u012B \u02BFan Ab\u012B \u02BFAmr','Madani (first) count'],bazzi:['al-Bazz\u012B \u02BFan Ibn Kath\u012Br','Makki count']};
+let QR=null, QRMAP=null, QRID='hafs';
+const riwayaId=()=>{ const v=load('riwaya'); return RIW_INFO[v]?v:'hafs'; };
+const rq=()=>QR||QURAN;
+function loadRiwayaData(id){
+  if(window['RIW_'+id]) return Promise.resolve(window['RIW_'+id]);
+  return new Promise((ok,no)=>{ delete window.RIWAYA; const s=document.createElement('script'); s.src='riwayat/'+id+'.js'; s.onload=()=>{ if(window.RIWAYA){ window['RIW_'+id]=window.RIWAYA; delete window.RIWAYA; ok(window['RIW_'+id]); } else no(new Error('riwayah data missing')); }; s.onerror=()=>no(new Error('riwayah data not found')); document.head.appendChild(s); });
+}
+function riwayaFont(meta){
+  const fam='KFGQPC '+meta.id;
+  if(document.fonts&&window.FontFace&&![...document.fonts].some(f=>f.family.replace(/"/g,'')===fam)){ const ff=new FontFace(fam,'url(riwayat/'+meta.font+'.woff2) format("woff2")'); document.fonts.add(ff); ff.load().catch(()=>{}); }
+  document.documentElement.style.setProperty('--riwfont','"'+fam+'"');
+}
+function ensureRiwaya(){
+  const id=riwayaId(); QRID=id;
+  document.body.dataset.riw = id==='hafs' ? '' : id; if(id==='hafs') document.body.removeAttribute('data-riw');
+  if(id==='hafs'){ QR=null; QRMAP=null; return Promise.resolve(); }
+  if(QR&&QR.id===id) return Promise.resolve();
+  return loadRiwayaData(id).then(R=>{
+    QRMAP=R.map; riwayaFont(R.meta);
+    const arr=QURAN.map((s,i)=>({n:s.n,en:s.en,ar:s.ar,v:R.v[i].map((t,k)=>{ const [lo,hi]=R.map[i][k]; let en=''; if(lo){ const parts=[]; for(let x=lo;x<=hi;x++) parts.push(QURAN[i].v[x-1][1]); en=parts.join(' '); if(lo!==k+1||hi!==lo) en='(Pickthall, Hafs verse '+(lo===hi?lo:lo+'\u2013'+hi)+') '+en; } return [t,en]; })}));
+    arr.id=id; arr.meta=R.meta; QR=arr;
+  });
+}
+const toHafsA=(n,k)=>{ if(!QRMAP) return k; const r=QRMAP[n-1][k-1]; return r&&r[0]?r[0]:1; };
+function fromHafsA(n,a){
+  if(!QRMAP) return a; const row=QRMAP[n-1]; let best=1;
+  for(let k=1;k<=row.length;k++){ const [lo,hi]=row[k-1]; if(lo&&lo<=a&&a<=hi) return k; if(lo&&lo<=a) best=k; }
+  return best;
+}
+function riwayaBasmalah(){ return QURAN[0].v[0][0].replace(/\u0671/g,'\u0627'); }
+const startsBism=t=>/^\s*\u0628\u0650?\u0633/.test(t);
+function drawRiwayaNotes(){
+  const id=riwayaId(), info=RIW_INFO[id];
+  if($('riwNote')) $('riwNote').textContent = id==='hafs' ? 'The default text. All features work with it.' : 'Reading '+info[0]+' ('+info[1]+'). In the Quran reader the Arabic follows this riwayah with its own verse numbers and the Pickthall English of the matching Hafs verse. Audio, tajweed colours, Mushaf pages, tafsir and word-by-word links, the memoriser, search, quiz and wallpapers use Hafs. Text and fonts: King Fahd Glorious Quran Printing Complex, via quran-ws/quran-text (CC BY 4.0).';
+  const b=$('qRiwBanner'); if(b){ b.hidden=id==='hafs'; b.textContent=id==='hafs'?'':'Reading '+info[0]+'. Change it in Settings. Audio and tajweed colours are Hafs only.'; }
+}
+function setRiwaya(id){
+  if(!RIW_INFO[id]) id='hafs'; store('riwaya',id);
+  const reading=openN&&!$('qRead').hidden, l=load('qlast');
+  loadQuran().then(()=>{ drawRiwayaNotes(); if(window.QURAN&&$('qList')) drawSurahs(); if(reading) renderSurah(openN, l&&l.n===openN?l.a:1); })
+    .catch(()=>{ store('riwaya','hafs'); $('riwaya').value='hafs'; $('riwNote').textContent='Could not load that riwayah. Check your connection and try again.'; ensureRiwaya(); });
+}
+const loadQuran=()=>loadScript('quran.js','QURAN').then(ensureRiwaya);
 const loadTajweed=()=>loadScript('tajweed.js','TAJWEED');
 function el(tag,cls,text){ const e=document.createElement(tag); if(cls) e.className=cls; if(text!==undefined) e.textContent=text; return e; }
 function button(cls,text,fn){ const b=el('button',cls,text); b.onclick=fn; return b; }
@@ -1370,7 +1435,7 @@ const plain = s => s.toLowerCase().replace(/[^a-z0-9]/g,'');
 function drawSurahs(){
   if(!window.QURAN) return;
   const q=plain($('qSearch').value);
-  const found=QURAN.filter(s=>!q||plain(s.en).includes(q)||String(s.n)===q);
+  const found=rq().filter(s=>!q||plain(s.en).includes(q)||String(s.n)===q);
   $('qList').replaceChildren(...found.map(s=>listButton(s.n+'. '+s.en+' ('+s.v.length+')', s.ar, ()=>openQuran(s.n),'sar')));
   if(!found.length) $('qList').append(el('p','hint','No surah matches.'));
 }
@@ -1439,7 +1504,7 @@ function drawLegend(){
   const seen={}; TJ.forEach(([c,t])=>(seen[c]=seen[c]||[]).push(t));
   $('legend').replaceChildren(...Object.entries(seen).map(([c,names])=>{ const row=el('div','lg'); row.append(el('i',c), el('span','',names.join(' · '))); return row; }));
 }
-const tajweedOn = () => $('qTj').checked && !!window.TAJWEED;
+const tajweedOn = () => $('qTj').checked && !!window.TAJWEED && !QR;
 function fillArabic(node,n,k){
   node.replaceChildren();
   if(tajweedOn()){
@@ -1447,12 +1512,12 @@ function fillArabic(node,n,k){
       if(typeof seg==='string') node.append(seg);
       else { const sp=el('span',TJ[seg[1]][0],seg[0]); sp.title=TJ[seg[1]][1]; node.append(sp); }
     });
-  } else node.append(QURAN[n-1].v[k-1][0]);
+  } else node.append(rq()[n-1].v[k-1][0]);
   node.append(' ۝'+arNum(k));
 }
 function paintArabic(){ document.querySelectorAll('#qVerses .qar').forEach(q=>fillArabic(q,openN,+q.dataset.k)); }
 function withTajweed(){
-  $('legendBox').hidden=!$('qTj').checked; $('tjStatus').textContent='';
+  $('legendBox').hidden=!$('qTj').checked||!!QR; $('tjStatus').textContent='';
   if(!$('qTj').checked){ paintArabic(); return; }
   loadTajweed().then(paintArabic).catch(()=>{ $('tjStatus').textContent='Could not load the colours. Showing plain text.'; });
 }
@@ -1467,7 +1532,7 @@ function noteEditor(card,n,k,btn){
   area.oninput=()=>{ const all=getNotes(); if(area.value.trim()) all[key]=area.value; else delete all[key]; store('qnotes',all); btn.textContent=area.value.trim()?'✎ Note •':'✎ Note'; };
   wrap.append(area,state); card.append(wrap); area.focus();
 }
-function verseText(n,k){ const s=QURAN[n-1]; return s.v[k-1][0]+'\n\n'+s.v[k-1][1]+'\n\nQuran '+n+':'+k+' ('+s.en+'). English: Pickthall.'; }
+function verseText(n,k){ const s=rq()[n-1]; return s.v[k-1][0]+'\n\n'+s.v[k-1][1]+'\n\nQuran '+n+':'+k+' ('+s.en+')'+(QR?', '+RIW_INFO[QRID][0]+' numbering':'')+'. English: Pickthall.'; }
 function shareVerse(n,k,btn){
   const text=verseText(n,k), done=m=>{ btn.textContent=m; setTimeout(()=>btn.textContent='↗ Share',2000); };
   if(window.HidayaApp&&HidayaApp.share){ HidayaApp.share(text); return; }
@@ -1475,27 +1540,31 @@ function shareVerse(n,k,btn){
   (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>done('✓ Copied'),()=>done('Could not copy'));
 }
 function renderSurah(n,a){
-  const s=QURAN[n-1]; if(!s) return;
+  const s=rq()[n-1]; if(!s) return;
+  const riw=!!QR, H=k=>riw?toHafsA(n,k):k;
+  a=a?(riw?fromHafsA(n,a):a):a; if(a>s.v.length) a=s.v.length;
   if(audio.n&&audio.n!==n) stopAudio();
-  openN=n; $('qHome').hidden=true; $('qRead').hidden=false; recordSpot(pageOf(n,a||1),n,a||1,'v'+n);
-  $('qTitle').textContent=s.n+'. '+s.en+'  ·  '+s.ar;
+  openN=n; $('qHome').hidden=true; $('qRead').hidden=false; recordSpot(pageOf(n,H(a||1)),n,H(a||1),'v'+n);
+  $('qTitle').textContent=s.n+'. '+s.en+'  ·  '+s.ar+(riw?'  ·  '+RIW_INFO[QRID][0]:'');
   $('qPrev').disabled=n<=1; $('qNext').disabled=n>=114;
   const box=$('qVerses'), marks=getMarks(), notes=getNotes();
-  box.replaceChildren();
-  const bas=QURAN[0].v[0][0];
-  if(n!==1&&n!==9&&!s.v[0][0].startsWith(bas)) box.append(el('div','basmala',bas));
+  box.replaceChildren(); box.classList.toggle('riw',riw);
+  const bas=riw?riwayaBasmalah():QURAN[0].v[0][0];
+  if(riw){ if(n!==9&&!startsBism(s.v[0][0])) box.append(el('div','basmala',bas)); }
+  else if(n!==1&&n!==9&&!s.v[0][0].startsWith(bas)) box.append(el('div','basmala',bas));
   s.v.forEach((v,i)=>{
-    const k=i+1, card=el('div','card ayah'); card.id='ay-'+k;
+    const k=i+1, hk=H(k), card=el('div','card ayah'); card.id='ay-'+k;
     const q=el('p','qar'); q.lang='ar'; q.dir='rtl'; q.dataset.k=k; fillArabic(q,n,k);
     const en=el('p','qen',v[1]); en.hidden=!$('qTrans').checked;
     const bar=el('div','vbar'); bar.append(el('span','vnum',n+':'+k));
     const play=button('act','▶ Play',()=>playVerse(n,k));
-    const has=()=>getMarks().some(m=>m.n===n&&m.a===k);
-    const mark=button('act',marks.some(m=>m.n===n&&m.a===k)?'★ Saved':'☆ Bookmark',()=>{ const had=has(), list=getMarks().filter(m=>!(m.n===n&&m.a===k)); if(!had) list.unshift({n,a:k}); store('qmarks',list); store('qlast',{n,a:k}); mark.textContent=had?'☆ Bookmark':'★ Saved'; });
-    const note=button('act',notes[n+':'+k]?'✎ Note •':'✎ Note',()=>noteEditor(card,n,k,note));
+    const has=()=>getMarks().some(m=>m.n===n&&m.a===hk);
+    const mark=button('act',marks.some(m=>m.n===n&&m.a===hk)?'★ Saved':'☆ Bookmark',()=>{ const had=has(), list=getMarks().filter(m=>!(m.n===n&&m.a===hk)); if(!had) list.unshift({n,a:hk}); store('qmarks',list); store('qlast',{n,a:hk}); mark.textContent=had?'☆ Bookmark':'★ Saved'; });
+    const note=button('act',notes[n+':'+hk]?'✎ Note •':'✎ Note',()=>noteEditor(card,n,hk,note));
     const share=button('act','↗ Share',()=>shareVerse(n,k,share));
-    const read=button('act','✓ Read up to here',()=>{ markRead(n,k); read.textContent='✓ Progress saved'; });
-    bar.append(play,mark,note,share,read,button('act','Word by word \u2197',()=>wordByWord(n,k)),button('act','Tafsir \u2197',()=>tafsir(n,k)),button('act','Picture',()=>versePicture(n,k)));
+    const read=button('act','✓ Read up to here',()=>{ markRead(n,hk); read.textContent='✓ Progress saved'; });
+    if(riw) bar.append(mark,note,share,read);
+    else bar.append(play,mark,note,share,read,button('act','Word by word \u2197',()=>wordByWord(n,k)),button('act','Tafsir \u2197',()=>tafsir(n,k)),button('act','Picture',()=>versePicture(n,k)));
     card.append(q,en,bar); box.append(card);
   });
   if(!a) store('qlast',{n,a:1});
@@ -2036,12 +2105,12 @@ function drawViewSeg(){ $('vwMushaf').classList.toggle('active',qview==='mushaf'
 function setQView(v){ qview=v; store('qview',v); drawViewSeg(); }
 function openQuran(n,a){
   a=a||1;
-  if(qview==='verses'){ openSurah(n,a); return; }
+  if(qview==='verses'||riwayaId()!=='hafs'){ go('quran'); loadQuran().then(()=>openSurah(n,a)); return; }
   go('mushaf'); loadQuran().then(()=>openReader(pageOf(n,a),n,a));
 }
 function showHub(){ go('quran'); }
 function toVerses(){ const [s,a]=spotVerse(mPage); go('quran'); loadQuran().then(()=>renderSurah(s,a)); }
-function toMushaf(){ const l=load('qlast'), n=openN, a=(l&&l.n===n)?l.a:1; go('mushaf'); loadQuran().then(()=>openReader(pageOf(n,a),n,a)); }
+function toMushaf(){ if(riwayaId()!=='hafs') return; const l=load('qlast'), n=openN, a=(l&&l.n===n)?l.a:1; go('mushaf'); loadQuran().then(()=>openReader(pageOf(n,a),n,a)); }
 function scrollToVerse(s,a){
   const node=document.querySelector('#mScroll .mv[data-s="'+s+'"][data-a="'+a+'"]');
   if(node) node.scrollIntoView({block:'start'});
@@ -2181,7 +2250,7 @@ async function downloadSurah(n,status){
 function deleteAudio(){ idb('readwrite',s=>s.clear()).then(()=>$('dlStatus').textContent='All downloaded audio was removed.').catch(()=>$('dlStatus').textContent='Could not remove downloads.'); }
 
 /* Backup and restore */
-const BACKUP_KEYS=['mosque','madhab','nisabMode','nisabStd','country','fxrows','home','cur','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','hbmarks','hbread','goals','qtheme','qrate','mpage','msize','mtj'];
+const BACKUP_KEYS=['riwaya','mosque','madhab','nisabMode','nisabStd','country','fxrows','home','cur','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','hbmarks','hbread','goals','qtheme','qrate','mpage','msize','mtj'];
 function backupText(){ const data={}; BACKUP_KEYS.forEach(k=>{ const v=load(k); if(v!==null) data[k]=v; }); return JSON.stringify({app:'islam-all-in-one',version:1,made:new Date().toISOString(),data}); }
 function makeBackup(){ $('backupBox').value=backupText(); $('backupStatus').textContent='Backup created below. Use Share or Copy and keep it somewhere outside this app, such as an email to yourself.'; }
 function makeEncBackup(){
@@ -2751,6 +2820,7 @@ function fillSection(name){
 }
 function show(name){
   if(!PAGES[name]) name='home';
+  if(name==='mushaf'&&riwayaId()!=='hafs') name='quran';
   autoScroll(false);
   if((page==='quran'||page==='mushaf')&&name!==page) stopAudio();
   if(page==='mushaf'){ setFull(false); closeVerse(); $('mHide').checked=false; setPractice(false); }

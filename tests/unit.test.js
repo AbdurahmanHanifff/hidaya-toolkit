@@ -30,6 +30,7 @@ test('removed features stay removed',()=>{const h=fs.readFileSync(P('index.html'
 test('every public file served is whitelisted and bundled for Android',()=>{
   const srv=fs.readFileSync(path.join(__dirname,'..','server.js'),'utf8'),sw=fs.readFileSync(P('sw.js'),'utf8'),
    act=fs.readFileSync(path.join(__dirname,'..','android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java'),'utf8');
+  const RW=['warsh','qalun','duri','shubah','bazzi','susi'];for(const r of RW){const f='riwayat/'+r+'.js';assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(act.includes('"/'+f+'"'),f+' android');assert.ok(fs.existsSync(P(f)));}
   for(const f of ['js/adhkar.js','js/vault.js','js/assistant.js','js/mosque.js','js/manzil.js','js/tajlearn.js']){assert.ok(srv.includes("'/"+f+"'"),f+' server');assert.ok(sw.includes("'/"+f+"'"),f+' sw');assert.ok(act.includes('"/'+f+'"'),f+' android');}});
 test('rulings: only IslamQA.org; app gives no fiqh statements of its own',()=>{
   const h=fs.readFileSync(P('index.html'),'utf8');
@@ -86,3 +87,11 @@ test('ask: ranking, transliteration, typos, Arabic and exact references',()=>{
 test('ask: performance budget on this machine',()=>{
   let t=Date.now();Assistant.answer('mercy',AD);const first=Date.now()-t;t=Date.now();for(let i=0;i<20;i++)Assistant.answer('forgiveness and mercy '+i,AD);const each=(Date.now()-t)/20;
   assert.ok(first<4000,'index build '+first+'ms');assert.ok(each<250,'query '+each+'ms');});
+test('riwayat data: shape, counts, mapping to Hafs and no empty verses',()=>{
+  const counts={warsh:6214,qalun:6214,duri:6217,shubah:6236,bazzi:6220,susi:6218};
+  for(const r of Object.keys(counts)){const R=load('riwayat/'+r+'.js').RIWAYA;assert.equal(R.v.length,114);assert.equal(R.map.length,114);
+    assert.equal(R.v.reduce((t,s)=>t+s.length,0),counts[r],r+' verse count');
+    R.v.forEach((s,i)=>{assert.equal(R.map[i].length,s.length);s.forEach((t,k)=>{assert.ok(t.length>2,r+' '+(i+1)+':'+(k+1));const [lo,hi]=R.map[i][k];assert.ok(lo>=1&&hi>=lo&&hi<=Q[i].v.length,r+' map '+(i+1)+':'+(k+1));});});
+    assert.match(R.meta.sha256,/^[0-9a-f]{64}$/);assert.ok(R.meta.font);
+    for(let i=0;i<114;i++){const cov=new Set();R.map[i].forEach(([lo,hi])=>{for(let x=lo;x<=hi;x++)cov.add(x);});for(let x=1;x<=Q[i].v.length;x++){if(!cov.has(x)&&!(i===0&&x===1))assert.fail(r+' Hafs verse '+(i+1)+':'+x+' not covered');}}}});
+test('riwayat: Hafs text is untouched (default riwayah keeps existing Quran data)',()=>{assert.equal(Q.reduce((t,s)=>t+s.v.length,0),6236);assert.equal(Q[0].v[0][0].startsWith('بِسۡمِ'),true);});
