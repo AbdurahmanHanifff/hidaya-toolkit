@@ -44,3 +44,6 @@ Android shell reset to the exact manifest, build type and native code of 3.3 (th
 
 ## Version 3.8
 Renamed to The Muslim's Companion (display name only; the package id and the update file name are unchanged so updates still install over older copies). The in-app Sources and licences page was removed on request (`docs/SOURCES.md` stays as a static reference). Home screen reworked: quick actions (Quran, Adhkar, Qibla, Ask), softer tiles and clearer section headings.
+
+## Version 3.9
+Safar: the page now shows the saved home and current location with times, can update the current location itself (and does so on opening when GPS is already allowed), and saves home with a confirmation. Updates: after one manual update, later versions download automatically while the app is open (Android still asks you to tap Install); a Settings switch turns this off. No native code changed.

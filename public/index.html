@@ -561,11 +561,13 @@
   </div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 3.8</p>
+    <p class="hint" id="updVer">Version 3.9</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
     <button class="btn alt" id="updNow" onclick="installUpdate()" hidden>Update now</button>
+    <label class="row" style="margin-top:10px"><input type="checkbox" id="autoUpd" onchange="store('autoUpd',this.checked)"> <span>Download new versions automatically when I open the app</span></label>
+    <p class="hint">After you update once by hand, later versions download by themselves while the app is open. Android always asks you to tap Install, so nothing installs silently.</p>
     <p class="hint" style="margin-top:10px">Updates come from this project's releases on GitHub. Your saved settings stay when an update installs over this app.</p>
   </div>
       <div class="card">
@@ -703,13 +705,20 @@
 
   <div class="tab" id="tab-safar">
     <p class="note rulenote" data-q="travel prayer shortening"></p>
+    <div class="card" id="safarWhere">
+      <h2>Where you are</h2>
+      <p id="safarHomeLine" role="status"></p>
+      <p id="safarCurLine" role="status"></p>
+      <button class="btn" id="safarGps" type="button" onclick="useGPS($('safarGpsMsg'))">Update my current location</button>
+      <p class="hint" id="safarGpsMsg" role="status" style="margin-top:8px"></p>
+    </div>
     <div class="card">
       <h2>Home location</h2>
       <button class="btn" onclick="setHomeFromCurrent()">Use my current location as home</button>
       <div class="row"><label for="homeCity">Or pick a city</label><input type="text" id="homeCity" list="cityList" placeholder="Home city" autocomplete="off" oninput="onCityPick('home')"></div>
       <div class="row"><label for="hlat">Home latitude</label><input type="number" id="hlat" step="any" oninput="onHomeInput()"></div>
       <div class="row"><label for="hlng">Home longitude</label><input type="number" id="hlng" step="any" oninput="onHomeInput()"></div>
-      <p class="hint">Saved in this browser only, when storage is available.</p>
+      <p class="hint">Your home is saved on this device and kept when you close the app. It is included in your backup.</p>
     </div>
     <div class="result">
       <div class="big" id="safarDist">-</div>
@@ -1146,13 +1155,13 @@ function onCityPick(which){
     cur = {lat:m[1], lng:m[2]};
     setTz(CITY_TZ[m[0]]||deviceTz);
     $('lat').value = m[1]; $('lng').value = m[2];
-    store('place', m[0]);
+    store('place', m[0]); store('curAt', Date.now());
     $('locStatus').textContent = 'Location set to '+m[0]+'. Use GPS or exact coordinates for more precision.';
     store('cur', cur);
   } else {
     home = {lat:m[1], lng:m[2]};
     $('hlat').value = m[1]; $('hlng').value = m[2];
-    store('home', home);
+    store('home', home); store('homeAt', Date.now()); store('homePlace', m[0]);
   }
   refreshAll();
 }
@@ -1167,8 +1176,8 @@ function onLocInput(){
   if(validLoc(cur)) store('cur', cur);
   refreshAll();
 }
-function useGPS(){
-  const st = $('locStatus');
+function useGPS(stEl,cb){
+  const st = stEl || $('locStatus');
   if(!navigator.geolocation){ st.textContent='GPS is not available here. Pick a city or type coordinates.'; return; }
   st.textContent='Locating...';
   try{
@@ -1176,21 +1185,22 @@ function useGPS(){
       cur = {lat:p.coords.latitude, lng:p.coords.longitude};
       setTz(deviceTz); store('place','My GPS location');
       $('lat').value = cur.lat.toFixed(5); $('lng').value = cur.lng.toFixed(5);
-      st.textContent = 'Location set (accuracy about '+Math.round(p.coords.accuracy)+' m).';
-      store('cur', cur); refreshAll();
+      $('locStatus').textContent = st.textContent = 'Location set (accuracy about '+Math.round(p.coords.accuracy)+' m).';
+      store('cur', cur); store('curAt', Date.now()); refreshAll(); if(cb) cb();
     }, err=>{
       st.textContent = 'GPS is blocked in this view ('+err.message+'). Pick a city or type coordinates instead.';
     }, {enableHighAccuracy:true, timeout:15000});
   }catch(e){ st.textContent='GPS is blocked in this view. Pick a city or type coordinates instead.'; }
 }
 function setHomeFromCurrent(){
-  if(!validLoc(cur)){ $('safarVerdict').innerHTML='<span class="no">Set your current location first.</span>'; return; }
+  if(!validLoc(cur)){ useGPS($('safarGpsMsg'), setHomeFromCurrent); $('safarGpsMsg').textContent='Finding your location, then saving it as home...'; return; }
   home = {...cur}; $('hlat').value=home.lat; $('hlng').value=home.lng;
-  store('home', home); renderSafar();
+  store('home', home); store('homeAt', Date.now()); store('homePlace', null); renderSafar();
+  $('safarGpsMsg').textContent='Home saved. It stays saved when you close the app.';
 }
 function onHomeInput(){
   home = {lat:parseFloat($('hlat').value), lng:parseFloat($('hlng').value)};
-  if(validLoc(home)) store('home', home);
+  if(validLoc(home)){ store('home', home); store('homeAt', Date.now()); store('homePlace', null); }
   renderSafar();
 }
 
@@ -1280,7 +1290,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.8';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.9';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){
@@ -1302,13 +1312,16 @@ async function checkUpdate(manual){
     const j=await r.json(), m=/-test\.(\d+)$/.exec(j.tag_name||''), build=m?+m[1]:0;
     const asset=(j.assets||[]).find(a=>a.name==='islam-all-in-one.apk');
     store('upchk',Date.now());
-    if(asset&&build>mine){ upd={build,url:asset.browser_download_url,notes:String(j.body||'').split('\n')[0].slice(0,140)}; showUpdate(); }
+    if(asset&&build>mine){ upd={build,url:asset.browser_download_url,notes:String(j.body||'').split('\n')[0].slice(0,140)}; showUpdate();
+      /* Automatic download: only after you have allowed installs once (a first manual update), and only while the app is open. Android always asks you to confirm the install itself. */
+      if(!manual&&load('autoUpd')!==false&&load('updAllowed')===true) installUpdate(true); }
     else{ upd=null; showUpdate(); if(manual) st.textContent='You have the latest version (build '+mine+').'; }
   }catch(e){ if(manual) st.textContent='Could not check for updates. Check your internet and try again.'; }
 }
-function installUpdate(){
+function installUpdate(auto){
   if(!upd||!window.HidayaApp||!HidayaApp.updateStart) return;
   const r=HidayaApp.updateStart(upd.url), st=$('updStatus');
+  if(r==='started') store('updAllowed',true);
   if(r==='permission') st.textContent='Allow installs from this app in the Android screen that just opened, then come back and tap Update now again.';
   else if(r==='started'){ $('updBar').hidden=false; $('updBar').value=0; $('updNow').disabled=true; st.textContent='Downloading the update...'; }
   else if(r==='busy') st.textContent='The update is already downloading.';
@@ -1322,8 +1335,9 @@ window.onUpdateEvent=e=>{
 };
 function initUpdates(){
   $('updVer').textContent='Version '+APP_VERSION+(appBuild()?' (build '+appBuild()+')':'');
+  $('autoUpd').checked=load('autoUpd')!==false;
   const last=Number(load('upchk'))||0;
-  if(appBuild()&&Date.now()-last>6*3600e3) setTimeout(()=>checkUpdate(false),4000);
+  if(appBuild()&&Date.now()-last>3600e3) setTimeout(()=>checkUpdate(false),4000);
 }
 /* Make-up calculator */
 let qcResult=null;
@@ -2338,7 +2352,7 @@ async function downloadSurah(n,status){
 function deleteAudio(){ idb('readwrite',s=>s.clear()).then(()=>$('dlStatus').textContent='All downloaded audio was removed.').catch(()=>$('dlStatus').textContent='Could not remove downloads.'); }
 
 /* Backup and restore */
-const BACKUP_KEYS=['riwaya','mosque','madhab','nisabMode','nisabStd','country','fxrows','home','cur','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','hbmarks','hbread','goals','qtheme','qrate','mpage','msize','mtj'];
+const BACKUP_KEYS=['riwaya','mosque','madhab','nisabMode','nisabStd','country','fxrows','home','autoUpd','cur','curAt','homeAt','homePlace','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','hbmarks','hbread','goals','qtheme','qrate','mpage','msize','mtj'];
 function backupText(){ const data={}; BACKUP_KEYS.forEach(k=>{ const v=load(k); if(v!==null) data[k]=v; }); return JSON.stringify({app:'islam-all-in-one',version:1,made:new Date().toISOString(),data}); }
 function makeBackup(){ $('backupBox').value=backupText(); $('backupStatus').textContent='Backup created below. Use Share or Copy and keep it somewhere outside this app, such as an email to yourself.'; }
 function makeEncBackup(){
@@ -2966,6 +2980,7 @@ function show(name){
   if(name==='hadith') drawHadith();
   if(name==='adhkar') drawAdhkar();
   if(name==='tajlearn'){ tajMode('learn'); drawTajLearn(); $('tlIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('learning tajweed')); }; }
+  if(name==='safar'&&navigator.permissions&&navigator.permissions.query){ navigator.permissions.query({name:'geolocation'}).then(r=>{ if(r.state==='granted') useGPS($('safarGpsMsg')); }).catch(()=>{}); }
   if(name==='hajj'){ drawHajj(); $('hjIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('hajj umrah')); }; }
   if(name==='manzil'){ drawManzil(); $('mzIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('ruqyah protection')); }; }
   if(name==='ask'){ $('askQ').focus({preventScroll:true}); }
@@ -3114,7 +3129,15 @@ function haversine(a,b){
   const h=Math.sin(dLat/2)**2+Math.cos(a.lat*dr)*Math.cos(b.lat*dr)*Math.sin(dLng/2)**2;
   return 2*R*Math.asin(Math.sqrt(h));
 }
+function ago(t){ if(!t) return ''; const m=Math.round((Date.now()-t)/60000); return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'; }
+function safarLines(){
+  const hp=load('homePlace'), ha=load('homeAt'), cp=load('place'), ca=load('curAt');
+  const fmt=p=>p.lat.toFixed(3)+', '+p.lng.toFixed(3);
+  $('safarHomeLine').textContent = validLoc(home) ? 'Home: '+(hp?hp+' ('+fmt(home)+')':fmt(home))+(ha?', saved '+ago(ha):'')+'.' : 'Home is not set yet. Use the buttons below.';
+  $('safarCurLine').textContent = validLoc(cur) ? 'Current location: '+(cp&&cp!=='My GPS location'&&cp!=='Custom location'?cp+' ':'')+'('+fmt(cur)+')'+(ca?', updated '+ago(ca):'')+'. Tap Update after you travel.' : 'Your current location is not set yet. Tap Update my current location.';
+}
 function renderSafar(){
+  safarLines();
   const thr = travelKm(), m = $('madhab').value;
   $('safarNotes').innerHTML = '<h2>Notes</h2>'+
     '<p class="hint">Threshold used: about '+thr.toFixed(1)+' km ('+(thr/1.609344).toFixed(1)+' mi).</p>'+
