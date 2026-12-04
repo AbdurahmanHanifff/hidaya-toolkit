@@ -38,3 +38,6 @@ Source and licence registry (`docs/SOURCES.md`, in-app Settings page, test). Che
 
 ## Version 3.6
 Travel notification removed. AI apps: Ask can share its sourced results out, and any app (for example Gemini) can send text in through Android's share sheet (or `?q=` on the web). Plain text only; no API keys, no network.
+
+## Version 3.7
+Android shell reset to the exact manifest, build type and native code of 3.3 (the last build Play Protect accepted), after three newer builds were warned. Only the bundled-file list differs. The Android share target added in 3.6 was removed again; sharing results out still works, and on the web `?q=` still opens Ask.
