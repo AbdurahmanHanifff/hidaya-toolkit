@@ -47,3 +47,6 @@ Renamed to The Muslim's Companion (display name only; the package id and the upd
 
 ## Version 3.9
 Safar: the page now shows the saved home and current location with times, can update the current location itself (and does so on opening when GPS is already allowed), and saves home with a confirmation. Updates: after one manual update, later versions download automatically while the app is open (Android still asks you to tap Install); a Settings switch turns this off. No native code changed.
+
+## Version 3.10
+Inheritance calculator moved from Knowledge to Tools.
