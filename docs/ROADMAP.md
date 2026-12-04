@@ -41,3 +41,6 @@ Travel notification removed. AI apps: Ask can share its sourced results out, and
 
 ## Version 3.7
 Android shell reset to the exact manifest, build type and native code of 3.3 (the last build Play Protect accepted), after three newer builds were warned. Only the bundled-file list differs. The Android share target added in 3.6 was removed again; sharing results out still works, and on the web `?q=` still opens Ask.
+
+## Version 3.8
+Renamed to The Muslim's Companion (display name only; the package id and the update file name are unchanged so updates still install over older copies). The in-app Sources and licences page was removed on request (`docs/SOURCES.md` stays as a static reference). Home screen reworked: quick actions (Quran, Adhkar, Qibla, Ask), softer tiles and clearer section headings.

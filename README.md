@@ -1,4 +1,4 @@
-# Islam All in One
+# The Muslim’s Companion
 
 An Islamic app for phones and tablets. No accounts, no ads, no build step.
 

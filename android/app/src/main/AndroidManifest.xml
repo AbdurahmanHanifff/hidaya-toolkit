@@ -13,7 +13,7 @@
 
     <application
         android:enableOnBackInvokedCallback="true"
-        android:label="Islam All in One"
+        android:label="The Muslim’s Companion"
         android:icon="@drawable/app_icon"
         android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">

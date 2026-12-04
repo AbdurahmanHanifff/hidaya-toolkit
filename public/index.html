@@ -12,7 +12,7 @@
 </style>
 </head>
 <body>
-<title>Islam All in One</title>
+<title>The Muslim’s Companion</title>
 <style>
   @font-face{font-family:"Amiri";font-weight:400;src:url("fonts/amiri-arabic-400.woff2") format("woff2");unicode-range:U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFF;font-display:swap}
   @font-face{font-family:"Amiri";font-weight:400;src:url("fonts/amiri-latin-400.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+2122,U+2212;font-display:swap}
@@ -516,12 +516,27 @@
   }
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
   @media (min-width:900px){.card{padding:24px}.grid{gap:18px}}
+
+  /* ===== v3.8 calm layout: quick actions, softer tiles, clearer hierarchy ===== */
+  .quick{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 18px}
+  .qk{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;min-height:84px;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);color:var(--ink);font-family:inherit;font-weight:600;font-size:.82rem;line-height:1.2;box-shadow:var(--shadow);transition:transform .2s var(--ease),border-color .2s;cursor:pointer}
+  .qk svg{width:26px;height:26px;fill:none;stroke:var(--c);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .qk:active{transform:scale(.97)}
+  @media (hover:hover){.qk:hover{border-color:var(--c)}}
+  .tile{background:var(--card);min-height:100px}
+  .tile .ico{background:color-mix(in srgb,var(--c) 13%,var(--card));color:var(--c);box-shadow:none;width:42px;height:42px;border-radius:13px}
+  .tile .ico svg{stroke:var(--c)}
+  .tile>span:last-child{font-weight:600;font-size:.95rem;letter-spacing:.002em}
+  h2.group{margin:26px 4px 12px;font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700;display:flex;align-items:center;gap:12px}
+  .gsearch{border-radius:16px;min-height:50px;margin:14px 0}
+  #tab-home .hero{margin-bottom:6px}
+  @media (min-width:900px){.quick{grid-template-columns:repeat(4,minmax(0,220px))}}
 </style>
 
 <div class="wrap">
   <header class="appbar">
     <button class="back" id="backBtn" onclick="goBack()" aria-label="Back" hidden>&#8592;</button>
-    <div class="titles"><h1 id="pageTitle" tabindex="-1">Islam All in One</h1><div class="sub" id="pageSub">Your daily Islamic companion</div></div>
+    <div class="titles"><h1 id="pageTitle" tabindex="-1">The Muslim’s Companion</h1><div class="sub" id="pageSub">Prayer, Quran and daily guidance</div></div>
     <button class="gear" id="gear" onclick="toggleSettings()" aria-expanded="false" aria-controls="settings" aria-label="Settings">&#9881;</button>
   </header>
 <nav class="bnav" id="bnav" aria-label="Main menu">
@@ -544,10 +559,9 @@
     <div class="row"><label for="tz">Time zone of this location</label><select id="tz" onchange="onTzChange()"></select></div>
     <p class="hint" id="locStatus">Used by Safar, Qibla and Prayer Times. If GPS is blocked, pick a city or type coordinates.</p>
   </div>
-      <div class="card"><h2>Sources and licences</h2><p class="hint">Where every text, translation and recitation comes from, and what you may do with it.</p><button class="btn" onclick="show('sources')">Open sources and licences</button></div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 3.7</p>
+    <p class="hint" id="updVer">Version 3.8</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
@@ -602,6 +616,12 @@
     </div>
     <input type="search" id="gSearch" class="gsearch" placeholder="Search everything: Quran, hadith, features..." aria-label="Search everything" autocomplete="off" oninput="queueGlobal()">
     <div id="gOut" hidden></div>
+    <div class="quick" role="group" aria-label="Quick actions">
+      <button class="qk" data-go="quran" style="--c:#12755a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg><span>Quran</span></button>
+      <button class="qk" data-go="adhkar" style="--c:#9a7d0a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3 11.2V17h6v-2.8A6 6 0 0 0 12 3zM9.5 20h5"/></svg><span>Adhkar</span></button>
+      <button class="qk" data-go="qibla" style="--c:#4a5fc1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 7-3 7-3-7z"/></svg><span>Qibla</span></button>
+      <button class="qk" data-go="ask" style="--c:#8a4fb3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Ask</span></button>
+    </div>
     <div class="card votd" id="votd" hidden><h2>Verse of the day</h2><p class="qar votdar" id="votdAr" lang="ar" dir="rtl"></p><p id="votdEn"></p><p class="hint" id="votdRef" style="margin:0 0 8px"></p><button class="act" onclick="votdRead()">Read in context</button></div>
     <button class="continue" id="homeResume" onclick="homeResume()" hidden></button>
     <button class="continue" id="updBanner" onclick="openSettings();$('updCard').scrollIntoView({block:'center'})" hidden></button>
@@ -861,11 +881,6 @@
     <h2 class="group">Authentic hadith about some of these passages</h2>
     <div id="mzHadith"></div>
     <p class="note"><a href="#" id="mzIq">Ruqyah and protection: search IslamQA.org</a></p>
-  </div>
-
-  <div class="tab" id="tab-sources">
-    <p class="note">Every dataset, edition and service the app uses, or has checked and not used, with its rights holder, licence and what is permitted. Where a page did not state something, it says so.</p>
-    <div id="srcList"></div>
   </div>
 
   <div class="tab" id="tab-hajj">
@@ -1265,7 +1280,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.7';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.8';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){
@@ -2426,19 +2441,6 @@ function drawManzil(){
   }).catch(()=>list.replaceChildren(el('p','hint','Could not load the data. Check your connection and try again.')));
 }
 
-/* Source and licence registry (js/sources.js) */
-function drawSources(){
-  const box=$('srcList'); box.replaceChildren(el('p','hint','Loading...'));
-  loadScript('js/sources.js','SOURCES').then(()=>{
-    const lab={bundled:'Bundled in the app',streamed:'Streamed, saved only when you ask',review:'In use, rights being confirmed',pending:'Not used yet: permission or credentials needed','not-integrated':'Checked and not used'}, out=[];
-    Object.keys(lab).forEach(k=>{ const l=SOURCES.byStatus(k); if(!l.length) return; out.push(el('h2','group',lab[k]));
-      l.forEach(e=>{ const d=el('details','card'); d.append(el('summary','',e.name));
-        [['Rights holder',e.holder],['Licence or terms',e.licence],['Credit',e.attribution],['Permitted use here',e.use],['Evidence',e.evidence]].forEach(r=>{ const p=el('p','pre'); p.append(el('b','',r[0]+': '),document.createTextNode(r[1])); d.append(p); });
-        out.push(d); }); });
-    box.replaceChildren(...out);
-  }).catch(()=>box.replaceChildren(el('p','hint','Could not load the registry.')));
-}
-
 /* Hajj and Umrah (js/hajj.js): sourced reading list */
 let hjGroup='';
 function drawHajj(){
@@ -2481,7 +2483,7 @@ function askShareText(q,r){
   const L=['Question: '+q,''];
   if(r.verses.length){ L.push('Quran (Pickthall translation):'); r.verses.forEach(v=>L.push(v.n+':'+v.a+' '+v.name+': '+v.en)); L.push(''); }
   if(r.hadith.length){ L.push('Hadith (Sahih or Hasan only, HadeethEnc):'); r.hadith.forEach(x=>L.push(citeLine(x)+'\n'+x[1]+'\n'+x[2]+'\n')); }
-  L.push('These are matching texts, not a ruling. Check the sources, and ask a qualified scholar or IslamQA.org for rulings. Shared from Islam All in One.');
+  L.push('These are matching texts, not a ruling. Check the sources, and ask a qualified scholar or IslamQA.org for rulings. Shared from The Muslim’s Companion.');
   return L.join('\n');
 }
 function receiveShared(text){
@@ -2921,7 +2923,7 @@ function initStudy(){ setReadTheme(load('qtheme')||''); setRate(load('qrate')||1
 
 /* Screens and navigation */
 const SECTIONS={worship:['Worship','Prayer, tracking and the calendar','prayer today qibla adhkar manzil hajj duas qada goals hijri ramadan'],quran:['Quran','Read, listen, learn and memorise','quran search saved plan quiz hifz tajlearn'],learn:['Learn','Hadith, rulings, seerah and more','books hadith ask rulings inherit seerah names'],tools:['Tools','Money, travel and everyday helpers','zakat safar places wallpaper backup']};
-const PAGES={tajlearn:['Learn Tajweed','Rules of recitation, with examples from the Quran'],manzil:['Al-Manzil','Quran passages traditionally recited for protection'],hajj:['Hajj & Umrah','Sourced hadith reading list'],sources:['Sources and licences','Rights holders, licences and permitted use'],adhkar:['Adhkar & Duas','From the graded hadith and the Quran'],ask:['Ask, with sources','Searches only the bundled Quran and Sahih/Hasan hadith'],sec_worship:['Worship','Prayer, tracking and the calendar'],sec_quran:['Quran','Read, listen, learn and memorise'],sec_learn:['Learn','Hadith, rulings, seerah and more'],sec_tools:['Tools','Money, travel and everyday helpers'],hifz:['Memoriser',''],seerah:['Seerah',''],names:['99 Names of Allah',''],mushaf:['Mushaf Book',''],hadith:['Hadith Library',''],rulings:['Ruling Search',''],inherit:['Inheritance',''],backup:['Backup & Restore',''],books:['Hadith Books',''],quiz:['Quran Quiz',''],goals:['My Goals',''],wallpaper:['Islamic Wallpapers',''],home:['Islam All in One','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques','']};
+const PAGES={tajlearn:['Learn Tajweed','Rules of recitation, with examples from the Quran'],manzil:['Al-Manzil','Quran passages traditionally recited for protection'],hajj:['Hajj & Umrah','Sourced hadith reading list'],adhkar:['Adhkar & Duas','From the graded hadith and the Quran'],ask:['Ask, with sources','Searches only the bundled Quran and Sahih/Hasan hadith'],sec_worship:['Worship','Prayer, tracking and the calendar'],sec_quran:['Quran','Read, listen, learn and memorise'],sec_learn:['Learn','Hadith, rulings, seerah and more'],sec_tools:['Tools','Money, travel and everyday helpers'],hifz:['Memoriser',''],seerah:['Seerah',''],names:['99 Names of Allah',''],mushaf:['Mushaf Book',''],hadith:['Hadith Library',''],rulings:['Ruling Search',''],inherit:['Inheritance',''],backup:['Backup & Restore',''],books:['Hadith Books',''],quiz:['Quran Quiz',''],goals:['My Goals',''],wallpaper:['Islamic Wallpapers',''],home:['The Muslim’s Companion','Your daily Islamic companion'],prayer:['Prayer Times',''],today:['My Day',''],qibla:['Qibla',''],duas:['Quranic Duas',''],quran:['Quran','Read and listen'],search:['Quran Search',''],saved:['Bookmarks & Notes',''],plan:['Reading Plan',''],hijri:['Hijri Calendar',''],ramadan:['Ramadan',''],zakat:['Zakat',''],safar:['Safar',''],qada:['Make-up',''],places:['Mosques','']};
 let page='home', depth=0;
 const reading = () => page==='quran' && !$('qRead').hidden;
 function navOf(name){
@@ -2964,7 +2966,6 @@ function show(name){
   if(name==='hadith') drawHadith();
   if(name==='adhkar') drawAdhkar();
   if(name==='tajlearn'){ tajMode('learn'); drawTajLearn(); $('tlIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('learning tajweed')); }; }
-  if(name==='sources') drawSources();
   if(name==='hajj'){ drawHajj(); $('hjIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('hajj umrah')); }; }
   if(name==='manzil'){ drawManzil(); $('mzIq').onclick=e=>{ e.preventDefault(); openExternal(islamqaSearchUrl('ruqyah protection')); }; }
   if(name==='ask'){ $('askQ').focus({preventScroll:true}); }
@@ -3097,7 +3098,7 @@ function syncReminders(){
   const on=load('remind')===true;
   const json=JSON.stringify(on&&validLoc(cur)?reminderList():[]);
   if(json!==lastSent){ lastSent=json; HidayaApp.schedule(json); }
-  $('remindStatus').textContent = !on ? 'Off.' : !validLoc(cur) ? 'Set your location to start reminders.' : !HidayaApp.canNotify() ? 'Allow notifications for Islam All in One in your phone settings.' : 'On for the next 14 days. Open the app at least every two weeks to renew. Battery saving can delay reminders. The sound is your phone\'s notification sound, not the adhan.';
+  $('remindStatus').textContent = !on ? 'Off.' : !validLoc(cur) ? 'Set your location to start reminders.' : !HidayaApp.canNotify() ? 'Allow notifications for The Muslim’s Companion in your phone settings.' : 'On for the next 14 days. Open the app at least every two weeks to renew. Battery saving can delay reminders. The sound is your phone\'s notification sound, not the adhan.';
 }
 function setReminders(on){ store('remind',on); if(on&&window.HidayaApp) HidayaApp.askPermission(); lastSent=''; syncReminders(); }
 function initReminders(){

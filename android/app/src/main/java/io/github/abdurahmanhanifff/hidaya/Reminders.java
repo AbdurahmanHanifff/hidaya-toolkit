@@ -66,7 +66,7 @@ public class Reminders extends BroadcastReceiver {
             PendingIntent open = PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class),
                     PendingIntent.FLAG_IMMUTABLE);
             String text = intent.getBooleanExtra("last", false)
-                    ? "Open Islam All in One to renew your reminders."
+                    ? "Open The Muslim’s Companion to renew your reminders."
                     : (intent.getStringExtra("note") != null && !intent.getStringExtra("note").isEmpty()
                         ? intent.getStringExtra("note")
                         : "Calculated time. Check your local mosque timetable.");
