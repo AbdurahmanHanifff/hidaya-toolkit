@@ -31,7 +31,10 @@ Done, with tests: mosque adhan/jama'ah times and reminders; Manzil with colour-c
 Still not built, with reasons: licensed word-by-word translation, verified tafsir, offline recitation packs (no cleared dataset or licence), Hajj/Umrah guide, other interface languages, extra adhkar (no verified source). On-device testing of prayer notifications and Qibla is still needed.
 
 ## Version 3.2
-Travel (musafir) notification, premium design layer, Hajj and Umrah reading list (27 graded hadith with grade and source numbers, grouped by topic; not a manual).
+Travel (musafir) notification (removed again in 3.6 at the owner's request: it was suspected of triggering Play Protect), premium design layer, Hajj and Umrah reading list (27 graded hadith with grade and source numbers, grouped by topic; not a manual).
 
 ## Version 3.4: sources
 Source and licence registry (`docs/SOURCES.md`, in-app Settings page, test). Checked Quran Foundation, tafsir_api, sahih-al-bukhari.com and Sunnah.com: none can be integrated yet (terms, credentials or permission missing); see the registry for exactly what each needs. The bundled tajweed-coloured text is flagged because its Quran.com origin may conflict with Quran Foundation's redistribution terms.
+
+## Version 3.6
+Travel notification removed. AI apps: Ask can share its sourced results out, and any app (for example Gemini) can send text in through Android's share sheet (or `?q=` on the web). Plain text only; no API keys, no network.

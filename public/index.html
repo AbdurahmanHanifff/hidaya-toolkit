@@ -547,7 +547,7 @@
       <div class="card"><h2>Sources and licences</h2><p class="hint">Where every text, translation and recitation comes from, and what you may do with it.</p><button class="btn" onclick="show('sources')">Open sources and licences</button></div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 3.5</p>
+    <p class="hint" id="updVer">Version 3.6</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
@@ -1171,7 +1171,7 @@ function useGPS(){
 function setHomeFromCurrent(){
   if(!validLoc(cur)){ $('safarVerdict').innerHTML='<span class="no">Set your current location first.</span>'; return; }
   home = {...cur}; $('hlat').value=home.lat; $('hlng').value=home.lng;
-  store('home', home); renderSafar(); syncReminders();
+  store('home', home); renderSafar();
 }
 function onHomeInput(){
   home = {lat:parseFloat($('hlat').value), lng:parseFloat($('hlng').value)};
@@ -1265,7 +1265,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.5';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.6';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){
@@ -1346,7 +1346,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRiwaya(); initRuleNotes(); refreshRuleNotes();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRiwaya(); initRuleNotes(); refreshRuleNotes(); initShareIn();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -2476,6 +2476,23 @@ function drawAdhkar(){
   }).catch(()=>st.replaceChildren(el('p','hint','Could not load the data. Check your connection and try again.')));
 }
 function citeLine(r){ return 'HadeethEnc #'+r[0]+' \u00B7 '+String(r[4]).replace(/[\[\]]/g,'')+(r[6]?' \u00B7 '+String(r[6]).split('\n')[0].slice(0,90):''); }
+/* Share out: plain text with sources, for an AI app or any other app. Share in: text sent to this app (Android share sheet, or ?q= on the web) fills the Ask box. */
+function askShareText(q,r){
+  const L=['Question: '+q,''];
+  if(r.verses.length){ L.push('Quran (Pickthall translation):'); r.verses.forEach(v=>L.push(v.n+':'+v.a+' '+v.name+': '+v.en)); L.push(''); }
+  if(r.hadith.length){ L.push('Hadith (Sahih or Hasan only, HadeethEnc):'); r.hadith.forEach(x=>L.push(citeLine(x)+'\n'+x[1]+'\n'+x[2]+'\n')); }
+  L.push('These are matching texts, not a ruling. Check the sources, and ask a qualified scholar or IslamQA.org for rulings. Shared from Islam All in One.');
+  return L.join('\n');
+}
+function receiveShared(text){
+  const t=String(text||'').replace(/\s+/g,' ').trim().slice(0,300); if(t.length<2) return;
+  show('ask'); $('askQ').value=t; askGo();
+}
+function initShareIn(){
+  try{ if(window.HidayaApp&&HidayaApp.takeShared){ const t=HidayaApp.takeShared(); if(t) receiveShared(t); } }catch(e){}
+  try{ const q=new URLSearchParams(location.search).get('q'); if(q) receiveShared(q); }catch(e){}
+}
+
 function askGo(ev){
   if(ev) ev.preventDefault();
   const q=$('askQ').value.trim().slice(0,300), note=$('askNote'), out=$('askOut'); out.replaceChildren();
@@ -2493,6 +2510,11 @@ function askGo(ev){
     if(r.hadith.length){ parts.push(el('h2','group','Hadith (Sahih or Hasan only)')); r.hadith.forEach(x=>{ const d=hadithCard(x); const cl=el('p','hint cite',citeLine(x)); d.prepend(cl); parts.push(d); }); }
     const bits=[]; if(r.fixed.length) bits.push('Spelling corrected: '+r.fixed.map(f=>f[0]).join(', ')+'.'); if(r.expanded.length) bits.push('Also searched: '+r.expanded.join('; ')+'.');
     note.textContent=(r.verses.length||r.hadith.length)?'Found '+r.verses.length+' verse(s) and '+r.hadith.length+' hadith, best matches first. '+bits.join(' '):'Nothing matched. Try one or two plain key words, for example "mercy" or "neighbour". '+bits.join(' ');
+    if(r.verses.length||r.hadith.length){
+      const txt=askShareText(q,r), row=el('div','card');
+      row.append(el('p','hint','Send these sourced results to an AI app or any other app. Only the question and the matching texts below are shared, with their sources. Nothing else leaves your device.'));
+      const b=button('btn','\u2197 Share results with sources',()=>shareText(txt,b)); b.type='button'; row.append(b); parts.unshift(row);
+    }
     out.replaceChildren(...parts);
   }).catch(()=>{ note.textContent='Could not load the data. Check your connection and try again.'; });
 }
@@ -3067,26 +3089,7 @@ function reminderList(){
     PRAYERS.forEach(([n,k])=>{ if(isFinite(t[k])){ const at=base+Math.round((t[k]-tz)*60)*60000; if(at>now) out.push({at,name:n,time:hm(t[k])}); } });
     out.push(...mosqueReminders(day,tz,t,base,now));
   }
-  const tn=musafirNotice(now); if(tn) out.push(tn);
   return out.sort((a,b)=>a.at-b.at);
-}
-/* Travel notice: once when your location moves past the travel distance set in Settings, and once when you are back inside it.
-   It only compares distance with the setting. Whether you are a musafir is a ruling: the text points to IslamQA. */
-function musafirState(){
-  if(!validLoc(cur)||!validLoc(home)) return null;
-  const km=haversine(home,cur), thr=travelKm();
-  return {km, thr, away:km>=thr};
-}
-function musafirNotice(now){
-  const st=musafirState(); if(!st) return null;
-  const prev=load('musafirAway')===true;
-  if(st.away===prev){ const k=load('musafirPending'); return k&&k.at>now?k:null; }
-  store('musafirAway',st.away);
-  const n=musafirMake(st,now); store('musafirPending',n); return n;
-}
-function musafirMake(st,now){
-  return {at:now+4000,name:st.away?'You may be travelling':'Back within your home area',time:'',
-    note:st.away?('About '+Math.round(st.km)+' km from home, past the '+Math.round(st.thr)+' km setting. Open Safar, and see IslamQA for what travelling means for your prayers.'):('About '+Math.round(st.km)+' km from home, inside the '+Math.round(st.thr)+' km setting.')};
 }
 let lastSent='';
 function syncReminders(){

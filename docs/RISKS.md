@@ -9,3 +9,5 @@
 7. **Data size.** About 8 MB hadith, 2 MB Quran, 2 MB tajweed, and about 1.4 MB per extra riwaya (lazy-loaded, only when chosen). Size budgets are enforced by a test.
 8. **Secrets.** The repository is public; a test scans for tokens and private keys. Never paste tokens into chat or commit them.
 9. **Backups.** AES-256-GCM with PBKDF2-SHA256 (250,000 rounds). A forgotten passphrase cannot be recovered.
+10. **Share target.** The app accepts text/plain from any app and only puts it (cut to 300 characters) in the Ask box as plain text; it is never run as HTML. AI apps can be wrong, so shared results carry sources and a note that they are not rulings.
+11. **Play Protect.** Unrecognised-developer and public-key warnings for sideloaded builds can only be removed with a private signing key and store distribution.

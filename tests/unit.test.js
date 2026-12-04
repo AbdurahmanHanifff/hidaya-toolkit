@@ -154,3 +154,10 @@ test('android: published build is a non-debuggable release with the same package
   const g=fs.readFileSync(path.join(ROOT,'android/app/build.gradle'),'utf8'),w=fs.readFileSync(path.join(ROOT,'.github/workflows/android-apk.yml'),'utf8');
   assert.match(g,/release \{ applicationIdSuffix '\.test'; signingConfig signingConfigs\.test; debuggable false/);
   assert.match(w,/assembleRelease/);assert.match(w,/apk\/release\/app-release\.apk/);});
+test('android: the only added entry point is a text/plain share target, and there is no location tracking notice',()=>{
+  const man=fs.readFileSync(path.join(ROOT,'android/app/src/main/AndroidManifest.xml'),'utf8'),h=fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8');
+  const filters=[...man.matchAll(/<action android:name="android\.intent\.action\.(\w+)"/g)].map(m=>m[1]);
+  assert.deepEqual(filters.sort(),['BOOT_COMPLETED','MAIN','MY_PACKAGE_REPLACED','SEND','TIME_SET']);
+  assert.match(man,/mimeType="text\/plain"/);assert.ok(!/ACCESS_BACKGROUND_LOCATION/.test(man));
+  assert.ok(!/musafirNotice|musafirAway/.test(h),'travel notification was removed on request');
+  assert.ok(/function receiveShared/.test(h)&&/function askShareText/.test(h));});
