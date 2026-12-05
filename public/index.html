@@ -582,7 +582,7 @@
   </div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 3.11</p>
+    <p class="hint" id="updVer">Version 3.12</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
@@ -1209,11 +1209,35 @@ function useGPS(stEl,cb){
       setTz(deviceTz); store('place','My GPS location');
       $('lat').value = cur.lat.toFixed(5); $('lng').value = cur.lng.toFixed(5);
       $('locStatus').textContent = st.textContent = 'Location set (accuracy about '+Math.round(p.coords.accuracy)+' m).';
-      store('cur', cur); store('curAt', Date.now()); refreshAll(); if(cb) cb();
+      store('cur', cur); store('curAt', Date.now()); store('gpsOK', true); refreshAll(); if(cb) cb();
     }, err=>{
       st.textContent = 'GPS is blocked in this view ('+err.message+'). Pick a city or type coordinates instead.';
     }, {enableHighAccuracy:true, timeout:15000});
   }catch(e){ st.textContent='GPS is blocked in this view. Pick a city or type coordinates instead.'; }
+}
+/* Automatic location: once a GPS fix has worked, the app refreshes it on its own (on opening, when you come back to the app, and every 10 minutes while it is open).
+   It never asks for permission by itself and does nothing if you picked a city or typed coordinates. */
+let autoLocBusy=false;
+function autoLocate(fresh){
+  if(autoLocBusy||!navigator.geolocation||load('gpsOK')!==true) return;
+  const place=load('place'); if(place&&place!=='My GPS location') return;
+  autoLocBusy=true;
+  const done=()=>{ autoLocBusy=false; };
+  try{
+    navigator.geolocation.getCurrentPosition(p=>{
+      const n={lat:p.coords.latitude,lng:p.coords.longitude}, moved=validLoc(cur)?haversine(cur,n):Infinity;
+      store('curAt',Date.now());
+      if(moved>=1){ cur=n; setTz(deviceTz); store('place','My GPS location'); $('lat').value=cur.lat.toFixed(5); $('lng').value=cur.lng.toFixed(5); store('cur',cur); refreshAll(); }
+      else if(typeof safarLines==='function') safarLines();
+      if(typeof homeSafarDraw==='function') homeSafarDraw();
+      done();
+    }, done, {enableHighAccuracy:false, timeout:20000, maximumAge:fresh?0:120000});
+  }catch(e){ done(); }
+}
+function initAutoLocate(){
+  autoLocate();
+  document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') autoLocate(true); });
+  setInterval(()=>{ if(document.visibilityState==='visible') autoLocate(true); },10*60*1000);
 }
 function setHomeFromCurrent(){
   if(!validLoc(cur)){ useGPS($('safarGpsMsg'), setHomeFromCurrent); $('safarGpsMsg').textContent='Finding your location, then saving it as home...'; return; }
@@ -1313,7 +1337,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.11';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.12';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){
@@ -1398,7 +1422,7 @@ function bumpQada(k,n){ qada[k]=Math.max(0,(qada[k]||0)+n); store('qada',qada); 
 function initExtras(){
   const saved=load('qada'); QADA.forEach(([k])=>{ qada[k]=Math.max(0,parseInt(saved&&saved[k],10)||0); });
   $('qadaRows').innerHTML=QADA.map(([k,n])=>'<div class="row"><label>'+n+'</label><span><button class="step" onclick="bumpQada(\''+k+'\',-1)" aria-label="Remove one '+n+'">&minus;</button><span class="count" id="q-'+k+'">0</span><button class="step" onclick="bumpQada(\''+k+'\',1)" aria-label="Add one '+n+'">+</button></span></div>').join('');
-  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRiwaya(); initRuleNotes(); refreshRuleNotes(); initShareIn();
+  drawQada(); initTheme(); initQuran(); drawLog(); initNav(); initInherit(); initMushaf(); initPopular(); initMoney(); initUpdates(); initVotd(); syncNav(page); initWall(); initStudy(); initRiwaya(); initRuleNotes(); refreshRuleNotes(); initShareIn(); initAutoLocate();
   $('rTopics').replaceChildren(...['Wudu','Prayer while travelling','Fasting and illness','Zakat on gold','Riba and loans','Nikah','Inheritance','Hajj and Umrah'].map(t=>button('act',t,()=>searchRulings(t))));
 }
 
@@ -2375,7 +2399,7 @@ async function downloadSurah(n,status){
 function deleteAudio(){ idb('readwrite',s=>s.clear()).then(()=>$('dlStatus').textContent='All downloaded audio was removed.').catch(()=>$('dlStatus').textContent='Could not remove downloads.'); }
 
 /* Backup and restore */
-const BACKUP_KEYS=['riwaya','mosque','madhab','nisabMode','nisabStd','country','fxrows','home','autoUpd','cur','curAt','homeAt','homePlace','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','hbmarks','hbread','goals','qtheme','qrate','mpage','msize','mtj'];
+const BACKUP_KEYS=['riwaya','mosque','madhab','nisabMode','nisabStd','country','fxrows','home','autoUpd','gpsOK','cur','curAt','homeAt','homePlace','tz','place','pmethod2','hadj','hawl','qada','praylog','theme','remind','qlast','qmarks','qnotes','qdone','qdays','qdaylog','qsize','qtrans','qtj','reciter','repeat','autonext','rfasts','rulings','hbmarks','hbread','goals','qtheme','qrate','mpage','msize','mtj'];
 function backupText(){ const data={}; BACKUP_KEYS.forEach(k=>{ const v=load(k); if(v!==null) data[k]=v; }); return JSON.stringify({app:'islam-all-in-one',version:1,made:new Date().toISOString(),data}); }
 function makeBackup(){ $('backupBox').value=backupText(); $('backupStatus').textContent='Backup created below. Use Share or Copy and keep it somewhere outside this app, such as an email to yourself.'; }
 function makeEncBackup(){

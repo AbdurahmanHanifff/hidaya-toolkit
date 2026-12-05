@@ -53,3 +53,6 @@ Inheritance calculator moved from Knowledge to Tools.
 
 ## Version 3.11
 Zakat and Safar: the result box (do you owe zakat, are you a musafir) is now at the top, above the inputs. Home screen reduced to what is glanceable: the clock, a Safar status card, search, four quick actions and the verse of the day. All other features are reached from the bottom menu.
+
+## Version 3.12
+Automatic location: after one successful GPS fix the app refreshes your location by itself on opening, when you return to it, and every 10 minutes while it is open. It never asks for permission by itself and never overrides a city or coordinates you chose. Only while the app is open: background tracking is deliberately not used.
