@@ -446,10 +446,9 @@
     body.typing .bnav{display:flex}
     #scrollStop{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
     /* home: hero and today on the left, all features on the right */
-    #tab-home.active{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);column-gap:28px;align-items:start}
-    #tab-home>*{grid-column:1}
-    #tab-home>#menu{grid-column:2;grid-row:1/span 8}
-    #tab-home>.hero{position:sticky;top:76px}
+    #tab-home.active{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);column-gap:28px;align-items:start;grid-auto-rows:min-content;align-content:start}
+    #tab-home>*{grid-column:2}
+    #tab-home>.hero{grid-column:1;grid-row:1/span 8;position:sticky;top:76px}
     #menu .group:first-child{margin-top:0}
     #menu .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
     #menu .grid .tile:last-child:nth-child(odd){grid-column:auto;flex-direction:column;align-items:flex-start;min-height:132px}
@@ -531,6 +530,28 @@
   .gsearch{border-radius:16px;min-height:50px;margin:14px 0}
   #tab-home .hero{margin-bottom:6px}
   @media (min-width:900px){.quick{grid-template-columns:repeat(4,minmax(0,220px))}}
+
+  /* v3.11 home: clock, verse, quick actions, Safar, search only */
+  .homesafar{display:grid;gap:4px;width:100%;text-align:left;cursor:pointer;color:var(--ink);font-family:inherit;margin:0 0 16px}
+  .homesafar .hs-t{font-size:.78rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700}
+  .homesafar .hs-d{font-family:"Source Serif 4",Georgia,serif;font-size:1.7rem;font-weight:700}
+  .homesafar .hs-v{font-size:.95rem;color:var(--muted)}
+  .homesafar.past{border-color:var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card))}
+  .homesafar.past .hs-v{color:var(--ink);font-weight:600}
+  #tab-safar .result,#tab-zakat .result{border:2px solid var(--accent);border-radius:var(--radius);margin-bottom:16px}
+
+  /* v3.11 glanceable home: everything on one phone screen */
+  @media (max-width:899px){
+    #tab-home .hero{padding:14px 16px}
+    #tab-home .hero .ringwrap{width:150px;height:150px}
+    #tab-home .hero .btn{padding:8px 14px;min-height:40px}
+    #tab-home .homesafar{padding:12px 16px;margin-bottom:12px}
+    #tab-home .homesafar .hs-d{font-size:1.35rem}
+    #tab-home .quick{margin-bottom:12px}
+    #tab-home .qk{min-height:70px;padding:10px 4px}
+    #votd{padding:12px 16px}
+    #votd .vtr,#votd .en{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  }
 </style>
 
 <div class="wrap">
@@ -561,7 +582,7 @@
   </div>
       <div class="card" id="updCard">
     <h2>App updates</h2>
-    <p class="hint" id="updVer">Version 3.10</p>
+    <p class="hint" id="updVer">Version 3.11</p>
     <p id="updStatus" aria-live="polite">Tap the button to look for a newer version.</p>
     <progress id="updBar" max="100" value="0" hidden style="width:100%"></progress>
     <button class="btn" id="updCheck" onclick="checkUpdate(true)">Check for updates</button>
@@ -616,6 +637,9 @@
         <div class="ringtext"><div class="rname" id="heroName">Welcome</div><div class="rtime" id="heroLeft">--</div><div class="rsub" id="heroAt"></div></div></div>
       <button class="btn herobtn" id="heroSet" onclick="openSettings()">Set my location</button>
     </div>
+    <button class="card homesafar" id="homeSafar" type="button" data-go="safar" aria-label="Open Safar">
+      <span class="hs-t">Safar</span><span class="hs-d" id="hsDist">-</span><span class="hs-v" id="hsVerdict">Set your home and current location.</span>
+    </button>
     <input type="search" id="gSearch" class="gsearch" placeholder="Search everything: Quran, hadith, features..." aria-label="Search everything" autocomplete="off" oninput="queueGlobal()">
     <div id="gOut" hidden></div>
     <div class="quick" role="group" aria-label="Quick actions">
@@ -625,9 +649,8 @@
       <button class="qk" data-go="ask" style="--c:#8a4fb3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Ask</span></button>
     </div>
     <div class="card votd" id="votd" hidden><h2>Verse of the day</h2><p class="qar votdar" id="votdAr" lang="ar" dir="rtl"></p><p id="votdEn"></p><p class="hint" id="votdRef" style="margin:0 0 8px"></p><button class="act" onclick="votdRead()">Read in context</button></div>
-    <button class="continue" id="homeResume" onclick="homeResume()" hidden></button>
     <button class="continue" id="updBanner" onclick="openSettings();$('updCard').scrollIntoView({block:'center'})" hidden></button>
-    <div id="menu">
+    <div id="menu" hidden>
     <h2 class="group">Worship</h2><div class="grid"><button class="tile" data-go="prayer" style="--c:#0f8a66;--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span>Prayer Times</span></button><button class="tile" data-go="today" style="--c:#d08411;--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>My Day</span></button><button class="tile" data-go="qibla" style="--c:#2563b8;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg></span><span>Qibla</span></button><button class="tile" data-go="duas" style="--c:#b8447a;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z"/></svg></span><span>Quranic Duas</span></button><button class="tile" data-go="manzil" style="--c:#2f9e6b;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Al-Manzil</span></button><button class="tile" data-go="hajj" style="--c:#b8892e;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="13" rx="1"/><path d="M6 10h12M12 3v3"/></svg></span><span>Hajj &amp; Umrah</span></button><button class="tile" data-go="adhkar" style="--c:#2a7f8f;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.600 6.600l2.100 2.100M18.400 6.600l-2.100 2.100M3 14h18M6 14a6 6 0 0 1 12 0M4 19h16"/></svg></span><span>Adhkar &amp; Duas</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="goals" style="--c:#b0552a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.500 2 3.500H5"/></svg></span><span>My Goals</span></button></div>
     <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="quran" style="--c:#12755a;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Quran</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button><button class="tile" data-go="quiz" style="--c:#2f7d4f;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"/></svg></span><span>Quran Quiz</span></button><button class="tile" data-go="tajlearn" style="--c:#c4663a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg></span><span>Learn Tajweed</span></button><button class="tile" data-go="hifz" style="--c:#0f7d6b;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg></span><span>Memoriser</span></button></div>
     <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="books" style="--c:#7a3b2e;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.800-1 3.200 15.500-3.800.800z"/></svg></span><span>Hadith Books</span></button><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith</span></button><button class="tile" data-go="ask" style="--c:#6a4fb0;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.500-4.500M9 9.500a2 2 0 1 1 2.500 1.900c-.5.200-.5.600-.5 1.100"/></svg></span><span>Ask, with sources</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button><button class="tile" data-go="seerah" style="--c:#a05a2c;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8V5M12 16v3M18 8V5"/></svg></span><span>Seerah</span></button><button class="tile" data-go="names" style="--c:#b0891d;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg></span><span>99 Names</span></button></div>
@@ -652,6 +675,13 @@
 
   <div class="tab" id="tab-zakat">
     <p class="note rulenote" data-q="zakat"></p>
+    <div class="result">
+      <div class="tot"><span id="nisabLabel">Nisab threshold</span><span id="nisabVal">-</span></div>
+      <div class="tot"><span>Net zakatable wealth</span><span id="netVal">-</span></div>
+      <div class="big" id="zakatAmount" style="margin-top:8px">-</div>
+      <div class="label">Zakat due (2.5%)</div>
+      <div id="statusMsg" style="margin-top:8px"></div>
+    </div>
     <div class="card">
       <h2>Country and metal prices</h2>
       <div class="row"><label for="countrySearch">Country</label><select id="countrySearch" aria-label="Country" onchange="onCountryPick()" style="width:100%;max-width:300px"></select></div>
@@ -689,13 +719,6 @@
     <div class="card"><h2>Deductible debts</h2>
       <div class="row"><label for="debts">Debts due now or this year</label><input type="number" id="debts" value="0" oninput="calc()"></div>
     </div>
-    <div class="result">
-      <div class="tot"><span id="nisabLabel">Nisab threshold</span><span id="nisabVal">-</span></div>
-      <div class="tot"><span>Net zakatable wealth</span><span id="netVal">-</span></div>
-      <div class="big" id="zakatAmount" style="margin-top:8px">-</div>
-      <div class="label">Zakat due (2.5%)</div>
-      <div id="statusMsg" style="margin-top:8px"></div>
-    </div>
     <div class="card"><h2>My Zakat date</h2>
       <div class="row"><label for="hawlStart">Date my wealth first reached Nisab</label><input type="date" id="hawlStart" onchange="renderHawl()"></div>
       <p class="hint" id="hawlOut" style="margin:0">Enter the date to see when one lunar year completes.</p>
@@ -705,6 +728,11 @@
 
   <div class="tab" id="tab-safar">
     <p class="note rulenote" data-q="travel prayer shortening"></p>
+    <div class="result">
+      <div class="big" id="safarDist">-</div>
+      <div class="label">Straight-line distance from home</div>
+      <div id="safarVerdict" style="margin-top:10px"></div>
+    </div>
     <div class="card" id="safarWhere">
       <h2>Where you are</h2>
       <p id="safarHomeLine" role="status"></p>
@@ -719,11 +747,6 @@
       <div class="row"><label for="hlat">Home latitude</label><input type="number" id="hlat" step="any" oninput="onHomeInput()"></div>
       <div class="row"><label for="hlng">Home longitude</label><input type="number" id="hlng" step="any" oninput="onHomeInput()"></div>
       <p class="hint">Your home is saved on this device and kept when you close the app. It is included in your backup.</p>
-    </div>
-    <div class="result">
-      <div class="big" id="safarDist">-</div>
-      <div class="label">Straight-line distance from home</div>
-      <div id="safarVerdict" style="margin-top:10px"></div>
     </div>
     <div class="card" id="safarNotes"></div>
   </div>
@@ -1290,7 +1313,7 @@ function renderHawl(){
 const QADA=[['fajr','Fajr'],['dhuhr','Dhuhr'],['asr','Asr'],['maghrib','Maghrib'],['isha','Isha'],['witr','Witr (if you make it up)'],['fast','Fasts']];
 let qada={};
 /* In-app updates (Android app); in a browser the page is reloaded to get the newest version */
-const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.10';
+const UPDATE_REPO='AbdurahmanHanifff/hidaya-toolkit', APP_VERSION='3.11';
 let upd=null;
 const appBuild=()=>{ try{ return window.HidayaApp&&HidayaApp.appBuild?Number(HidayaApp.appBuild())||0:0; }catch(e){ return 0; } };
 function showUpdate(){
@@ -2998,7 +3021,7 @@ function show(name){
 function renderPage(){
   const needs=['quran','saved','plan','duas'].includes(page);
   const draw=()=>{
-    if(page==='home'){ $('homeResume').hidden=true; }
+    if(page==='home'){ const hr=$('homeResume'); if(hr) hr.hidden=true; }
     if(page==='quran') drawQuranHome();
     if(page==='quran'&&!$('qList').querySelector('button')&&!$('qSearch').value) drawSurahs();
     if(page==='saved') drawSaved();
@@ -3136,8 +3159,16 @@ function safarLines(){
   $('safarHomeLine').textContent = validLoc(home) ? 'Home: '+(hp?hp+' ('+fmt(home)+')':fmt(home))+(ha?', saved '+ago(ha):'')+'.' : 'Home is not set yet. Use the buttons below.';
   $('safarCurLine').textContent = validLoc(cur) ? 'Current location: '+(cp&&cp!=='My GPS location'&&cp!=='Custom location'?cp+' ':'')+'('+fmt(cur)+')'+(ca?', updated '+ago(ca):'')+'. Tap Update after you travel.' : 'Your current location is not set yet. Tap Update my current location.';
 }
+function homeSafarDraw(){
+  if(!$('hsVerdict')) return;
+  if(!validLoc(cur)||!validLoc(home)){ $('hsDist').textContent='-'; $('hsVerdict').textContent=validLoc(home)?'Tap to update your current location.':'Set your home to see this at a glance.'; return; }
+  const km=haversine(home,cur), thr=travelKm();
+  $('hsDist').textContent=km.toFixed(1)+' km from home';
+  $('hsVerdict').textContent = km>=thr ? 'Past the threshold: likely a traveller (musafir)' : Math.max(0,thr-km).toFixed(1)+' km short of the threshold: likely not yet a traveller';
+  $('homeSafar').classList.toggle('past',km>=thr);
+}
 function renderSafar(){
-  safarLines();
+  safarLines(); homeSafarDraw();
   const thr = travelKm(), m = $('madhab').value;
   $('safarNotes').innerHTML = '<h2>Notes</h2>'+
     '<p class="hint">Threshold used: about '+thr.toFixed(1)+' km ('+(thr/1.609344).toFixed(1)+' mi).</p>'+

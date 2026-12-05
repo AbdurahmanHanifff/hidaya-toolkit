@@ -50,3 +50,6 @@ Safar: the page now shows the saved home and current location with times, can up
 
 ## Version 3.10
 Inheritance calculator moved from Knowledge to Tools.
+
+## Version 3.11
+Zakat and Safar: the result box (do you owe zakat, are you a musafir) is now at the top, above the inputs. Home screen reduced to what is glanceable: the clock, a Safar status card, search, four quick actions and the verse of the day. All other features are reached from the bottom menu.
