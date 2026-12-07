@@ -69,6 +69,7 @@ public class MainActivity extends Activity {
             "/riwayat/UthmanicSousi-v-3.0.woff2",
             "/js/tajlearn.js",
             "/js/hajj.js",
+            "/js/sources.js",
             "/js/manzil.js",
             "/js/mosque.js",
             "/js/assistant.js",
@@ -90,9 +91,19 @@ public class MainActivity extends Activity {
     private LinearLayout pagePanel;
     private WebView pageView;
 
+    // Text another app (for example an AI assistant) shared with us. Only used to fill the search box.
+    private String pendingShared = "";
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        try {
+            Intent in = getIntent();
+            if (in != null && Intent.ACTION_SEND.equals(in.getAction()) && "text/plain".equals(in.getType())) {
+                CharSequence t = in.getCharSequenceExtra(Intent.EXTRA_TEXT);
+                if (t != null) pendingShared = t.toString().substring(0, Math.min(t.length(), 2000));
+            }
+        } catch (Throwable ignored) { }
         try { scheduleDailyPrices(); } catch (Throwable ignored) { }
         web = new WebView(this);
         FrameLayout root = new FrameLayout(this);
@@ -364,6 +375,13 @@ public class MainActivity extends Activity {
             } catch (IOException | RuntimeException e) {
                 return false;
             }
+        }
+
+        @JavascriptInterface
+        public String takeShared() {
+            String t = pendingShared;
+            pendingShared = "";
+            return t == null ? "" : t;
         }
 
         @JavascriptInterface

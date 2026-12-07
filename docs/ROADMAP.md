@@ -56,3 +56,6 @@ Zakat and Safar: the result box (do you owe zakat, are you a musafir) is now at 
 
 ## Version 3.12
 Automatic location: after one successful GPS fix the app refreshes your location by itself on opening, when you return to it, and every 10 minutes while it is open. It never asks for permission by itself and never overrides a city or coordinates you chose. Only while the app is open: background tracking is deliberately not used.
+
+## Version 3.13
+Added back on request: Tasbih counter, Zakat al-Fitr calculator, the Sources and licences page, the travel (musafir) notification and the Android text share target. Not added back: halal places (as asked) and the old home menu (the home stays glanceable).
