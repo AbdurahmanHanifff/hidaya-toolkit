@@ -59,3 +59,6 @@ Automatic location: after one successful GPS fix the app refreshes your location
 
 ## Version 3.13
 Added back on request: Tasbih counter, Zakat al-Fitr calculator, the Sources and licences page, the travel (musafir) notification and the Android text share target. Not added back: halal places (as asked) and the old home menu (the home stays glanceable).
+
+## Version 3.14
+Android system bars: status and navigation bars use the app's green with white icons (branch hidaya-3.14-dev, written by the owner). New development workflow builds and verifies a debug APK on every push to that branch without publishing.
