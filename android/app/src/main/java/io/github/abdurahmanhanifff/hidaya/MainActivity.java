@@ -105,6 +105,19 @@ public class MainActivity extends Activity {
             }
         } catch (Throwable ignored) { }
         try { scheduleDailyPrices(); } catch (Throwable ignored) { }
+
+        // Match the Android system bars to the app chrome. Keep light-status-bar mode
+        // disabled so status icons remain white on the dark green surface. On Android 15+
+        // the OS enforces edge-to-edge; the root view's matching background paints behind it.
+        final int appChrome = Color.rgb(14, 107, 80);
+        getWindow().setStatusBarColor(appChrome);
+        getWindow().setNavigationBarColor(appChrome);
+        getWindow().getDecorView().setSystemUiVisibility(0);
+        if (Build.VERSION.SDK_INT >= 29) {
+            getWindow().setStatusBarContrastEnforced(false);
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
+
         web = new WebView(this);
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(Color.rgb(14, 107, 80));
