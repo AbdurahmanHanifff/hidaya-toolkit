@@ -109,7 +109,7 @@ public class MainActivity extends Activity {
         // Match the Android system bars to the app chrome. Keep light-status-bar mode
         // disabled so status icons remain white on the dark green surface. On Android 15+
         // the OS enforces edge-to-edge; the root view's matching background paints behind it.
-        final int appChrome = Color.rgb(14, 107, 80);
+        final int appChrome = Color.rgb(17, 23, 21); // Match the dark page surface behind Android 15+ transparent system bars.
         getWindow().setStatusBarColor(appChrome);
         getWindow().setNavigationBarColor(appChrome);
         getWindow().getDecorView().setSystemUiVisibility(0);
@@ -340,6 +340,29 @@ public class MainActivity extends Activity {
     }
 
     private class Bridge {
+        /** Synchronises Android system-bar surfaces with the active web-app theme. */
+        @JavascriptInterface
+        public void systemBars(String color, boolean darkIcons) {
+            if (color == null || !color.matches("#[0-9a-fA-F]{6}")) return;
+            final int surface;
+            try {
+                surface = Color.parseColor(color);
+            } catch (IllegalArgumentException ignored) {
+                return;
+            }
+            runOnUiThread(() -> {
+                getWindow().setStatusBarColor(surface);
+                getWindow().setNavigationBarColor(surface);
+                int flags = getWindow().getDecorView().getSystemUiVisibility();
+                flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+                if (darkIcons) {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
+                getWindow().getDecorView().setSystemUiVisibility(flags);
+                if (frame != null) frame.setBackgroundColor(surface);
+            });
+        }
+
         /** The build number of this installed app. */
         @JavascriptInterface
         public int appBuild() {
