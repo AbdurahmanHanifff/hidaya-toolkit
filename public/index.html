@@ -3579,5 +3579,33 @@ function setTz(z){
 })();
 </script>
 <script>if("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(()=>{});</script>
+<script>
+/* Keep Android's edge-to-edge system-bar surfaces in sync with the page theme.
+   Android 15+ makes system bars transparent, so the native root background must match --bg. */
+(function syncAndroidSystemBars(){
+  function apply(){
+    if(!window.HidayaApp || typeof HidayaApp.systemBars !== 'function') return;
+    const surface = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || '#111715';
+    const rgb = surface.match(/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i) ? surface : '#111715';
+    const probe = document.createElement('span');
+    probe.style.color = rgb;
+    document.documentElement.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    const values = color.match(/\d+/g);
+    if (!values || values.length < 3) return;
+    const hex = '#' + values.slice(0,3).map(v => Number(v).toString(16).padStart(2,'0')).join('');
+    const luminance = (0.2126 * Number(values[0]) + 0.7152 * Number(values[1]) + 0.0722 * Number(values[2])) / 255;
+    HidayaApp.systemBars(hex, luminance > 0.62);
+  }
+  apply();
+  new MutationObserver(apply).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  const scheme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+  if (scheme) {
+    if (scheme.addEventListener) scheme.addEventListener('change', apply);
+    else if (scheme.addListener) scheme.addListener(apply);
+  }
+})();
+</script>
 </body>
 </html>
