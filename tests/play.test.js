@@ -56,3 +56,11 @@ test('Play variant removes both exact-alarm permissions while test variant retai
   assert.ok(workflow.includes('lintRelease'));
   assert.ok(workflow.includes('USE_EXACT_ALARM SCHEDULE_EXACT_ALARM'));
 });
+
+test('HadeethEnc is gated for review until the partial-corpus terms are confirmed', () => {
+  const sources = require('../public/js/sources.js');
+  const entry = sources.entries.find(item => item.id === 'hadeethenc');
+  assert.equal(entry.status, 'review');
+  assert.match(entry.use, /partial selection/);
+  assert.match(entry.licence, /seven conditions/);
+});
