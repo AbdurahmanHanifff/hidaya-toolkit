@@ -37,3 +37,41 @@ jobs:
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test runner
+        run: npm install --no-save playwright@1.56.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Start local app
+        run: |
+          PORT=3999 node server.js > /tmp/hidaya-server.log 2>&1 &
+          echo $! > /tmp/hidaya-server.pid
+          for i in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:3999/ > /dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/hidaya-server.log
+          exit 1
+      - name: Run browser, offline, accessibility and feature regressions
+        env:
+          PORT: '3999'
+          BASE: 'http://127.0.0.1:3999/'
+        run: |
+          set -e
+          for test in tests/e2e.js tests/e2e2.js tests/autoloc.js tests/autoupdate.js tests/hajj.js tests/musafir.js tests/restored.js tests/safar.js tests/share.js tests/sources.js; do
+            echo "::group::$test"
+            node "$test"
+            echo "::endgroup::"
+          done
+      - name: Stop local app
+        if: always()
+        run: |
+          if [ -f /tmp/hidaya-server.pid ]; then kill "$(cat /tmp/hidaya-server.pid)" || true; fi
