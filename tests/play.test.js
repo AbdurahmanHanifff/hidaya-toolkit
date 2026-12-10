@@ -34,3 +34,12 @@ test('Play store documents exist and the listing respects Play limits', () => {
   assert.ok(field('Short description').length > 0 && field('Short description').length <= 80, 'short <= 80');
   assert.ok(l.split('Full description:')[1].trim().length <= 4000, 'full <= 4000');
 });
+
+test('Play bundle is blocked while any bundled source remains under rights review', () => {
+  const gate = read('tools/check-play-content.js');
+  const workflow = read('.github/workflows/play-bundle.yml');
+  const sources = require('../public/js/sources.js');
+  assert.ok(gate.includes("byStatus('review')"));
+  assert.ok(workflow.includes('node tools/check-play-content.js'));
+  assert.ok(sources.byStatus('review').some(entry => entry.id === 'tajweed'));
+});
