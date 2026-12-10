@@ -23,7 +23,7 @@
 - `npm test`: unit tests, source/data checks, Android static guards, permissions and size budgets.
 - `tests/e2e.js` and `tests/e2e2.js`: browser behaviour, offline operation, migration, accessibility and performance.
 - Additional Playwright scripts cover location, updates, Hajj, reminders, Safar, share-in/out and source registry.
-- GitHub Actions `quality.yml` runs Node tests, Android compilation, APK signature and full asset checks, and the browser regression suite.
+- GitHub Actions `quality.yml` runs JavaScript syntax checks, Node tests, Android compilation and Lint, APK signature and full asset checks, and the browser regression suite. The main-branch release workflow applies the same critical gates before publishing a GitHub test release. Actions are pinned to immutable commit SHAs.
 
 ## Content rules
 
