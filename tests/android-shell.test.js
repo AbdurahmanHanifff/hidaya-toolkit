@@ -149,3 +149,8 @@ test('launcher uses adaptive and monochrome vector icon layers on every supporte
   assert.ok(adaptive.includes('@drawable/ic_launcher_monochrome'));
   assert.ok(!adaptive.includes('app_icon.png'));
 });
+
+test('debug APK artifact receives a monotonically increasing version code', () => {
+  const workflow = read('.github/workflows/quality.yml');
+  assert.ok(workflow.includes(':app:assembleDebug -PbuildNumber=${{ github.run_number }}'));
+});
