@@ -136,3 +136,16 @@ test('development quality workflow builds and verifies a debug APK without publi
   assert.ok(!workflow.includes('gh release create'));
   assert.ok(!workflow.includes('softprops/action-gh-release'));
 });
+
+test('launcher uses adaptive, legacy and monochrome icon layers', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  assert.ok(manifest.includes('android:icon="@mipmap/ic_launcher"'));
+  assert.ok(manifest.includes('android:roundIcon="@mipmap/ic_launcher"'));
+  assert.ok(!manifest.includes('android:icon="@drawable/app_icon"'));
+  const adaptive = read('android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml');
+  assert.ok(adaptive.includes('<adaptive-icon'));
+  assert.ok(adaptive.includes('@drawable/ic_launcher_foreground'));
+  assert.ok(adaptive.includes('@drawable/ic_launcher_monochrome'));
+  assert.ok(read('android/app/src/main/res/drawable/ic_launcher_legacy.xml').includes('@drawable/ic_launcher_foreground'));
+  assert.ok(read('android/app/src/main/res/values/ic_launcher.xml').includes('@drawable/ic_launcher_legacy'));
+});
