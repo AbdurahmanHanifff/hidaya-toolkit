@@ -42,7 +42,7 @@ jobs:
           gradle-version: '9.6.0'
           cache-provider: basic
       - name: Compile Android test APK
-        run: gradle -p android :app:assembleDebug --no-daemon
+        run: gradle -p android :app:assembleDebug -PbuildNumber=${{ github.run_number }} --no-daemon
       - name: Run Android Lint
         run: |
           set +e
