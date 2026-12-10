@@ -35,7 +35,13 @@ jobs:
       - name: Compile Android test APK
         run: gradle -p android :app:assembleDebug --no-daemon
       - name: Run Android Lint
-        run: gradle -p android :app:lintDebug --no-daemon
+        run: |
+          set +e
+          gradle -p android :app:lintDebug --no-daemon
+          lint_status=$?
+          report=android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
+          if [ -f "$report" ]; then cat "$report"; fi
+          exit "$lint_status"
       - name: Verify APK signature and bundled assets
         run: node tools/verify-apk.js android/app/build/outputs/apk/debug/app-debug.apk --keystore android/app/islam-all-in-one-test.keystore --public public --strict
       - uses: actions/upload-artifact@v4
