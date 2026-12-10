@@ -14,10 +14,11 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '22'
+          node-version: '24'
+          package-manager-cache: false
       - name: Check JavaScript syntax
         run: |
           set -e
@@ -29,13 +30,14 @@ jobs:
         run: |
           node tools/gen-sources.js
           git diff --exit-code -- docs/SOURCES.md
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
           gradle-version: '9.6.0'
+          cache-provider: basic
       - name: Compile Android test APK
         run: gradle -p android :app:assembleDebug --no-daemon
       - name: Run Android Lint
@@ -57,7 +59,7 @@ jobs:
           grep -aq ACCESS_FINE_LOCATION release-manifest.bin
       - name: Verify APK signature and bundled assets
         run: node tools/verify-apk.js android/app/build/outputs/apk/debug/app-debug.apk --keystore android/app/islam-all-in-one-test.keystore --public public --strict
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: muslims-companion-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
@@ -68,10 +70,11 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '22'
+          node-version: '24'
+          package-manager-cache: false
       - name: Install browser test runner
         run: npm install --no-save playwright@1.56.1
       - name: Install Chromium
