@@ -40,7 +40,7 @@ It runs JavaScript checks and tests, blocks if any bundled source is still marke
 
 ## Content and scholarly review blockers
 1. **Tajweed-colouring dataset:** still requires a clear redistribution right from Quran Foundation, a properly licensed replacement dataset, or removal from the Play build. A permissive licence on a wrapper package does not license the underlying data.
-2. **HadeethEnc English:** the publisher's republication terms permit reuse subject to unchanged text, source attribution, version information, correction reporting, keeping the dataset current and no inappropriate ads. The current bundled data identifies version 1.25.0 and is displayed without ads. Preserve those conditions and re-check the publisher's current version and terms before each public release.
+2. **HadeethEnc English:** the publisher's republication terms permit reuse subject to unchanged text, source attribution, version information, correction reporting, keeping the dataset current and no inappropriate ads. The official version check confirms v1.25.0 is current. The app selects only Sahih and Hasan entries; obtain written confirmation that this partial selection complies with the no-deletion condition before Play distribution.
 3. The inheritance calculator has not been reviewed by a qualified scholar. Keep it clearly labelled as a calculation aid, not a ruling.
 4. The privacy policy contact placeholder must be replaced before submission.
 5. The status-bar/edge-to-edge fix and reminder behaviour still need physical-device confirmation. Automated browser tests cannot establish real-device appearance or alarm delivery.
