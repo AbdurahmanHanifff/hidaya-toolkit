@@ -25,6 +25,10 @@ jobs:
           node --check server.js
       - name: Run automated tests
         run: npm test
+      - name: Verify generated source registry documentation
+        run: |
+          node tools/gen-sources.js
+          git diff --exit-code -- docs/SOURCES.md
       - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
         with:
           distribution: temurin
