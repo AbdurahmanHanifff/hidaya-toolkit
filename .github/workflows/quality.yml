@@ -1,7 +1,7 @@
 name: Development quality checks
 on:
   push:
-    branches: [hidaya-3.14-dev]
+    branches: [hidaya-3.14-dev, fix/android-top-bar-background, codex/hidaya-3.14-hardening]
   pull_request:
     branches: [main]
   workflow_dispatch:
