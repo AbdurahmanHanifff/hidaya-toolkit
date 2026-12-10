@@ -21,7 +21,7 @@ Rule used for every row: nothing is added unless its source is traceable and its
 - CI runs syntax checks, unit tests, browser regression, Android lint, strict APK verification and an unsigned Play bundle build.
 
 ## Licence items resolved or open
-- **HadeethEnc:** resolved on 2026-12-10. Its API documentation sets reuse terms that allow offline bundling with credit, meaning left unaltered, no inappropriate ads, and free access to translations. It names no formal licence, so keep a copy of that page and consider confirming by email before a store release.
+- **HadeethEnc:** the publisher's current terms allow republishing translations subject to seven conditions, and the official version check confirms English v1.25.0 remains current on 2026-12-10. The app includes only Sahih and Hasan entries; the terms do not expressly clarify whether this partial selection complies with the no-deletion condition. Obtain written confirmation before Play distribution.
 - **Tajweed colour data: still open.** It derives from Quran.com data whose developer terms forbid redistribution. A CC BY 4.0 annotation dataset (cpfair/quran-tajweed, over Tanzil text under Tanzil's terms) is a possible replacement, but swapping it means regenerating the data and re-checking every colour mark, which needs review by someone who knows tajweed. Decide before the Play release: obtain permission from Quran Foundation, replace the data, or remove tajweed colouring from the store build.
 
 ## Suggested order
