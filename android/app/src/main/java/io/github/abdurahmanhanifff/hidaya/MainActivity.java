@@ -41,6 +41,12 @@ import java.net.URL;
 public class MainActivity extends Activity {
     private static final java.util.Set<String> BUNDLED = new java.util.HashSet<>(java.util.Arrays.asList(
             "/index.html",
+            "/manifest.webmanifest",
+            "/icon-192.png",
+            "/icon-512.png",
+            "/quran-font-LICENSE.txt",
+            "/tajweed-LICENSE.txt",
+            "/fonts/LICENSE.txt",
             "/books/bukhari.js",
             "/books/muslim.js",
             "/books/abudawud.js",
@@ -106,21 +112,21 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
         try { scheduleDailyPrices(); } catch (Throwable ignored) { }
 
-        // Match the Android system bars to the app chrome. Keep light-status-bar mode
-        // disabled so status icons remain white on the dark green surface. On Android 15+
-        // the OS enforces edge-to-edge; the root view's matching background paints behind it.
-        final int appChrome = Color.rgb(17, 23, 21); // Match the dark page surface behind Android 15+ transparent system bars.
-        getWindow().setStatusBarColor(appChrome);
-        getWindow().setNavigationBarColor(appChrome);
-        getWindow().getDecorView().setSystemUiVisibility(0);
-        if (Build.VERSION.SDK_INT >= 29) {
-            getWindow().setStatusBarContrastEnforced(false);
-            getWindow().setNavigationBarContrastEnforced(false);
+        // Start with the light page surface. The bundled page immediately synchronises
+        // this to its actual saved/system theme through Bridge.systemBars().
+        final int initialSurface = Color.rgb(247, 244, 236);
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Explicitly opt into edge-to-edge on Android 11+; Android 15+ enforces this
+            // for targetSdk 35+, but earlier versions need the opt-in.
+            getWindow().setDecorFitsSystemWindows(false);
         }
+        applySystemBars(initialSurface, true);
 
         web = new WebView(this);
+        web.setBackgroundColor(initialSurface);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(14, 107, 80));
+        root.setBackgroundColor(initialSurface);
+        root.setClipToPadding(false);
         root.addView(web);
         if (Build.VERSION.SDK_INT >= 30) {
             // Keep the page clear of the status bar, navigation bar and keyboard.
@@ -151,7 +157,11 @@ public class MainActivity extends Activity {
                 String type;
                 if (path.endsWith(".html")) type = "text/html";
                 else if (path.endsWith(".js")) type = "text/javascript";
-                else type = "font/woff2";
+                else if (path.endsWith(".png")) type = "image/png";
+                else if (path.endsWith(".webmanifest")) type = "application/manifest+json";
+                else if (path.endsWith(".txt")) type = "text/plain";
+                else if (path.endsWith(".woff2")) type = "font/woff2";
+                else return null;
                 try {
                     return new WebResourceResponse(type, "utf-8", getAssets().open(path.substring(1)));
                 } catch (IOException e) {
@@ -181,7 +191,7 @@ public class MainActivity extends Activity {
         web.setWebChromeClient(new WebChromeClient() {
             @Override
             public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback cb) {
-                if (!Uri.parse(origin).getHost().equals(HOST)) {
+                if (!HOST.equals(Uri.parse(origin).getHost())) {
                     cb.invoke(origin, false, false);
                 } else if (hasLocation()) {
                     cb.invoke(origin, true, false);
@@ -339,6 +349,34 @@ public class MainActivity extends Activity {
         handleBack();
     }
 
+    /** Applies a theme-matched system-bar surface without relying on deprecated API 35 colours. */
+    private void applySystemBars(int surface, boolean darkIcons) {
+        android.view.Window window = getWindow();
+        window.getDecorView().setBackgroundColor(surface);
+        if (Build.VERSION.SDK_INT >= 30) {
+            // Transparent bars reveal the decor/root background, which is kept in sync with --bg.
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+            final int appearance = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                    | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
+            WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) controller.setSystemBarsAppearance(darkIcons ? appearance : 0, appearance);
+        } else {
+            window.setStatusBarColor(surface);
+            window.setNavigationBarColor(surface);
+            int flags = window.getDecorView().getSystemUiVisibility();
+            flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+            if (darkIcons) flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+            window.getDecorView().setSystemUiVisibility(flags);
+        }
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+        }
+        if (frame != null) frame.setBackgroundColor(surface);
+        if (web != null) web.setBackgroundColor(surface);
+    }
+
     private class Bridge {
         /** Synchronises Android system-bar surfaces with the active web-app theme. */
         @JavascriptInterface
@@ -350,17 +388,7 @@ public class MainActivity extends Activity {
             } catch (IllegalArgumentException ignored) {
                 return;
             }
-            runOnUiThread(() -> {
-                getWindow().setStatusBarColor(surface);
-                getWindow().setNavigationBarColor(surface);
-                int flags = getWindow().getDecorView().getSystemUiVisibility();
-                flags &= ~(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-                if (darkIcons) {
-                    flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
-                }
-                getWindow().getDecorView().setSystemUiVisibility(flags);
-                if (frame != null) frame.setBackgroundColor(surface);
-            });
+            runOnUiThread(() -> applySystemBars(surface, darkIcons));
         }
 
         /** The build number of this installed app. */
