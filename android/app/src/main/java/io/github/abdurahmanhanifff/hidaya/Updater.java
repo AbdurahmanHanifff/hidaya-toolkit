@@ -21,7 +21,6 @@ import java.net.URL;
 public class Updater {
     interface Events { void emit(String json); }
 
-    private static final String ALLOWED = "https://github.com/AbdurahmanHanifff/hidaya-toolkit/releases/download/";
     private static final String ACTION = "io.github.abdurahmanhanifff.hidaya.UPDATE_STATUS";
 
     private final Activity act;
@@ -61,6 +60,9 @@ public class Updater {
     }
 
     private void download(String address) {
+        PackageInstaller installer = null;
+        int sessionId = -1;
+        boolean committed = false;
         try {
             state("downloading", 0, "");
             HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
@@ -85,10 +87,10 @@ public class Updater {
                 c.disconnect();
                 throw new IOException("APK download exceeds size limit");
             }
-            PackageInstaller pi = act.getPackageManager().getPackageInstaller();
+            installer = act.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
-            int id = pi.createSession(params);
-            PackageInstaller.Session session = pi.openSession(id);
+            sessionId = installer.createSession(params);
+            PackageInstaller.Session session = installer.openSession(sessionId);
             try (InputStream in = c.getInputStream(); OutputStream out = session.openWrite("update", 0, total > 0 ? total : -1)) {
                 byte[] buf = new byte[65536];
                 long done = 0;
@@ -132,11 +134,15 @@ public class Updater {
             else act.registerReceiver(receiver, filter);
             Intent intent = new Intent(ACTION).setPackage(act.getPackageName());
             int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0);
-            PendingIntent pending = PendingIntent.getBroadcast(act, id, intent, flags);
+            PendingIntent pending = PendingIntent.getBroadcast(act, sessionId, intent, flags);
             state("installing", 100, "");
             session.commit(pending.getIntentSender());
+            committed = true;
             session.close();
         } catch (Exception e) {
+            if (installer != null && sessionId >= 0 && !committed) {
+                try { installer.abandonSession(sessionId); } catch (Exception ignored) { }
+            }
             busy = false;
             state("failed", 0, e.getClass().getSimpleName());
         }
