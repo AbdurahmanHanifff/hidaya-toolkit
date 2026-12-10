@@ -33,6 +33,7 @@ public class PriceJob extends JobService {
         c.setConnectTimeout(10000);
         c.setReadTimeout(15000);
         c.setRequestMethod("GET");
+        c.setInstanceFollowRedirects(false);
         c.setRequestProperty("Accept", "application/json");
         try {
             int status = c.getResponseCode();
