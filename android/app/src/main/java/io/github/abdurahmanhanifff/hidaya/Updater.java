@@ -12,6 +12,7 @@ import android.os.Build;
 import android.provider.Settings;
 
 import java.io.InputStream;
+import java.io.IOException;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
@@ -25,7 +26,7 @@ public class Updater {
 
     private final Activity act;
     private final Events events;
-    private boolean busy = false;
+    private volatile boolean busy = false;
 
     Updater(Activity act, Events events) {
         this.act = act;
@@ -34,7 +35,14 @@ public class Updater {
 
     /** Returns started, permission, busy or bad. */
     String start(final String url) {
-        if (url == null || !url.startsWith(ALLOWED) || !url.endsWith(".apk")) return "bad";
+        if (url == null) return "bad";
+        Uri candidate = Uri.parse(url);
+        String path = candidate.getPath();
+        if (!"https".equals(candidate.getScheme()) || !"github.com".equals(candidate.getHost())
+                || candidate.getUserInfo() != null || candidate.getPort() != -1
+                || candidate.getQuery() != null || candidate.getFragment() != null
+                || path == null || !path.startsWith("/AbdurahmanHanifff/hidaya-toolkit/releases/download/")
+                || !path.endsWith(".apk")) return "bad";
         if (busy) return "busy";
         if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
             Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName()));
@@ -47,16 +55,36 @@ public class Updater {
     }
 
     private void state(String s, int pct, String msg) {
-        events.emit("{\"state\":\"" + s + "\",\"pct\":" + pct + ",\"msg\":\"" + (msg == null ? "" : msg.replace("\"", "'").replace("\n", " ")) + "\"}");
+        // Never interpolate installer-provided text into executable JavaScript without JSON escaping.
+        events.emit("{\"state\":" + org.json.JSONObject.quote(s)
+                + ",\"pct\":" + pct + ",\"msg\":" + org.json.JSONObject.quote(msg == null ? "" : msg) + "}");
     }
 
     private void download(String address) {
         try {
             state("downloading", 0, "");
             HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
+            c.setInstanceFollowRedirects(true);
             c.setConnectTimeout(20000);
             c.setReadTimeout(30000);
+            int response = c.getResponseCode();
+            URL finalUrl = c.getURL();
+            String finalHost = finalUrl.getHost();
+            boolean trustedHost = "github.com".equals(finalHost)
+                    || "release-assets.githubusercontent.com".equals(finalHost)
+                    || "objects.githubusercontent.com".equals(finalHost)
+                    || "github-releases.githubusercontent.com".equals(finalHost)
+                    || "objects-origin.githubusercontent.com".equals(finalHost);
+            if (!"https".equals(finalUrl.getProtocol()) || !trustedHost || response != HttpURLConnection.HTTP_OK) {
+                c.disconnect();
+                throw new IOException("Untrusted or unsuccessful APK download");
+            }
             long total = c.getContentLengthLong();
+            final long maxApkBytes = 200L * 1024L * 1024L;
+            if (total > maxApkBytes) {
+                c.disconnect();
+                throw new IOException("APK download exceeds size limit");
+            }
             PackageInstaller pi = act.getPackageManager().getPackageInstaller();
             PackageInstaller.SessionParams params = new PackageInstaller.SessionParams(PackageInstaller.SessionParams.MODE_FULL_INSTALL);
             int id = pi.createSession(params);
@@ -68,6 +96,7 @@ public class Updater {
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
                     done += n;
+                    if (done > maxApkBytes) throw new IOException("APK download exceeds size limit");
                     if (total > 0) {
                         int pct = (int) (done * 100 / total);
                         if (pct != last) { last = pct; state("downloading", pct, ""); }
