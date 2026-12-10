@@ -40,7 +40,7 @@ test('Android theme bridge uses a validated colour and a single native surface u
 
 test('Android serves every public asset with its correct MIME family', () => {
   const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java');
-  const match = java.match(/private static final Set<String> BUNDLED = new HashSet<>\(Arrays\.asList\(([\s\S]*?)\)\);/);
+  const match = java.match(/BUNDLED = new [\\w.]+<>\\(new [\\w.]+\\.asList\\(([\\s\\S]*?)\\)\\);/);
   assert.ok(match, 'BUNDLED allowlist must be parseable');
   const bundled = new Set([...match[1].matchAll(/"\/([^"]+)"/g)].map(m => m[1]));
   const publicFiles = new Set(walk(path.join(root, 'public')));
