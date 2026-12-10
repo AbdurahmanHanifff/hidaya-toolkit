@@ -22,7 +22,7 @@ The manual GitHub Actions workflow **Build Play bundle** requires the four repos
 - `UPLOAD_KEY_ALIAS`
 - `UPLOAD_KEY_PASSWORD`
 
-It runs JavaScript checks and tests, Android release lint, builds the AAB, verifies that the merged Play manifest excludes package-installation and exact-alarm permissions, checks that the bundle is not signed with the public test key, and stores the result as a private workflow artifact. It does not publish a public release.
+It runs JavaScript checks and tests, blocks if any bundled source is still marked for rights review, runs Android release lint, builds the AAB, verifies that the merged Play manifest excludes package-installation and exact-alarm permissions, checks that the bundle is not signed with the public test key, and stores the result as a private workflow artifact. It does not publish a public release. At present the content-rights gate will stop the Play build because the bundled tajweed-colouring dataset is not cleared for redistribution.
 
 ## Owner steps
 1. Create and verify the Google Play developer account.
