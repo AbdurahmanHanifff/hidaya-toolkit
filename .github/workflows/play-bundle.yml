@@ -1,0 +1,50 @@
+name: Build Play bundle
+# Manual only. Builds the signed Google Play App Bundle (.aab) using YOUR upload key from repository secrets.
+# The result is a private workflow artifact, never a public release.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    env:
+      UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
+      HIDAYA_UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+      HIDAYA_UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+      HIDAYA_UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+    steps:
+      - name: Require the upload key secrets
+        run: |
+          for v in UPLOAD_KEYSTORE_BASE64 HIDAYA_UPLOAD_STORE_PASSWORD HIDAYA_UPLOAD_KEY_ALIAS HIDAYA_UPLOAD_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Missing repository secret for $v. See docs/PLAY-STORE.md step 3."; exit 1; fi
+          done
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Run automated tests
+        run: npm test
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+        with: { gradle-version: '8.14.3' }
+      - name: Decode upload key
+        run: |
+          echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          echo "HIDAYA_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+      - name: Build signed release bundle
+        run: gradle -p android :app:bundleRelease -PbuildNumber=${{ github.run_number }} --no-daemon
+      - name: Confirm it is not signed with the public test key
+        run: |
+          keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | tee cert.txt
+          if grep -qi "2d:5d:81:44:b5:99:52:ba" cert.txt; then echo "::error::Bundle is signed with the public test key"; exit 1; fi
+      - name: Remove key material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: muslims-companion-play-aab
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
+          retention-days: 14

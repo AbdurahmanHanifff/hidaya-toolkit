@@ -64,3 +64,5 @@ Added back on request: Tasbih counter, Zakat al-Fitr calculator, the Sources and
 Android shell hardening is in development on `codex/hidaya-3.14-hardening`: explicit edge-to-edge layout on API 30+, theme-matched transparent system bars and icon contrast, full public-asset allowlist and MIME handling, safer APK updater validation, strict APK asset verification, and broader Node/Playwright/Android CI. The branch is not a production release. Physical testing on the affected tablet, private production signing and a separate Play Protect/developer-verification review remain outstanding.
 
 - 3.15: published the owner's hardening branch (edge-to-edge/system-bar sync, stricter updater URL validation, backup exclusion, CI lint + strict APK verification). Status-bar fix still needs physical-device confirmation.
+
+- Play prep: release build type (AAB, no self-updater, no install permission, env-only upload key), Build Play bundle workflow, privacy policy draft, listing text, store graphics, docs/PLAY-STORE.md. Nothing submitted; owner steps listed there.

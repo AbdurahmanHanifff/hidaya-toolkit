@@ -1379,7 +1379,9 @@ function showUpdate(){
   $('updBanner').hidden=!has; $('updNow').hidden=!has;
   if(has){ $('updBanner').textContent='\u2B07  Update available: build '+upd.build+'. Tap to update'; $('updStatus').textContent='A newer version is ready (build '+upd.build+')'+(upd.notes?': '+upd.notes:'.'); }
 }
+const selfUpdateOK=()=>{ try{ return !(window.HidayaApp&&HidayaApp.canSelfUpdate&&!HidayaApp.canSelfUpdate()); }catch(e){ return true; } };
 async function checkUpdate(manual){
+  if(!selfUpdateOK()) return;
   const st=$('updStatus'), mine=appBuild();
   $('updVer').textContent='Version '+APP_VERSION+(mine?' (build '+mine+')':'');
   if(!mine){
@@ -1415,6 +1417,7 @@ window.onUpdateEvent=e=>{
   else if(e.state==='failed'){ $('updBar').hidden=true; $('updNow').disabled=false; st.textContent='The update could not be installed'+(e.msg?' ('+e.msg+')':'')+'. You can also download it from the releases page.'; }
 };
 function initUpdates(){
+  if(!selfUpdateOK()){ const c=$('updCard'); if(c) c.innerHTML='<h2>App updates</h2><p class="hint" id="updVer">Version '+APP_VERSION+'</p><p class="hint">This app updates through Google Play.</p>'; return; }
   $('updVer').textContent='Version '+APP_VERSION+(appBuild()?' (build '+appBuild()+')':'');
   $('autoUpd').checked=load('autoUpd')!==false;
   const last=Number(load('upchk'))||0;

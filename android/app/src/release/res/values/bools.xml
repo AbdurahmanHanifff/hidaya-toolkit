@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Play policy: an app installed from Google Play must update only through Google Play. -->
+    <bool name="self_update_enabled">false</bool>
+</resources>

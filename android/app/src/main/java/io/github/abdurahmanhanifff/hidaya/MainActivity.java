@@ -409,10 +409,17 @@ public class MainActivity extends Activity {
             }
         }
 
+        /** False in the Google Play build, which must update only through Google Play. */
+        @JavascriptInterface
+        public boolean canSelfUpdate() {
+            return getResources().getBoolean(R.bool.self_update_enabled);
+        }
+
         /** Downloads a newer APK from this project's releases and opens the installer. */
         @JavascriptInterface
         public String updateStart(String url) {
             try {
+                if (!getResources().getBoolean(R.bool.self_update_enabled)) return "bad";
                 if (updater == null) {
                     updater = new Updater(MainActivity.this, json -> runOnUiThread(() ->
                             web.evaluateJavascript("window.onUpdateEvent&&onUpdateEvent(" + json + ")", null)));

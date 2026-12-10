@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Test (sideload) builds can update themselves from GitHub releases. The Play build overrides this to false. -->
+    <bool name="self_update_enabled">true</bool>
+</resources>
