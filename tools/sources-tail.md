@@ -7,4 +7,4 @@
 
 3. **Tafsir**: pick one English edition, find its rights holder, and ask for written permission or an open licence before it is added.
 4. **sahih-al-bukhari.com**: read its terms and contact the owner before any use.
-5. **HadeethEnc**: confirm the reuse terms with hadeethenc.com.
+5. **HadeethEnc**: ask the publisher to confirm that selecting only Sahih and Hasan entries from the English dataset complies with the no-deletion condition; keep the source/version metadata and update to each new publisher version.
