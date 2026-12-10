@@ -64,3 +64,10 @@ test('HadeethEnc is gated for review until the partial-corpus terms are confirme
   assert.match(entry.use, /partial selection/);
   assert.match(entry.licence, /seven conditions/);
 });
+
+test('Android build tooling uses current stable AGP and a compatible Gradle release', () => {
+  assert.ok(read('android/build.gradle').includes("version '9.5.0'"));
+  for (const workflow of ['.github/workflows/quality.yml', '.github/workflows/android-apk.yml', '.github/workflows/play-bundle.yml']) {
+    assert.ok(read(workflow).includes("gradle-version: '9.6.0'"), workflow + ' must use Gradle 9.6.0');
+  }
+});
