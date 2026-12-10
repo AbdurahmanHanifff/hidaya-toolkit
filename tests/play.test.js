@@ -100,3 +100,9 @@ test('CI actions use current Node 24-compatible releases pinned by immutable com
     assert.ok(read(file).includes('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'));
   }
 });
+
+test('Gradle configuration and build caches are enabled for repeatable CI builds', () => {
+  const properties = read('android/gradle.properties');
+  assert.ok(properties.includes('org.gradle.configuration-cache=true'));
+  assert.ok(properties.includes('org.gradle.caching=true'));
+});
