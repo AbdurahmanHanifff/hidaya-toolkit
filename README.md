@@ -5,7 +5,7 @@ An Islamic app for phones and tablets. No accounts, no ads, no build step.
 - Prayer times, Qibla, daily tracker, make-up prayers, Safar
 - Quran reader with tajweed colours and recitation, 604-page Mushaf book view (two facing pages on tablets held sideways), search, bookmarks, notes, reading plan
 - Seven hadith books offline in Arabic (Sunan and Muwatta filtered to Sahih/Hasan), three more as web links
-- Quran study tools: page colours, auto-scroll, recitation speed, verse-group repeat; word by word and tafsir open from Quran.com
+- Quran study tools: page colours, auto-scroll, recitation speed and verse-group repeat; word-by-word and tafsir are external Quran.com study links, not bundled or available as offline datasets
 - Quran quiz and personal goals; web pages open inside the Android app
 - Hadith search (entries graded Sahih or Hasan), ruling search on IslamQA.org, and your own saved rulings for offline reading
 - Hijri calendar with Ramadan, Hajj and Islamic New Year countdowns, Ramadan page
