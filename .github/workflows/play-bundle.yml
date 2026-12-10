@@ -19,22 +19,39 @@ jobs:
           for v in UPLOAD_KEYSTORE_BASE64 HIDAYA_UPLOAD_STORE_PASSWORD HIDAYA_UPLOAD_KEY_ALIAS HIDAYA_UPLOAD_KEY_PASSWORD; do
             if [ -z "${!v}" ]; then echo "::error::Missing repository secret for $v. See docs/PLAY-STORE.md step 3."; exit 1; fi
           done
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '22'
-      - name: Run automated tests
-        run: npm test
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+          node-version: '24'
+          package-manager-cache: false
+      - name: Check JavaScript syntax and run tests
+        run: |
+          set -e
+          find public tests tools -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do node --check "$file"; done
+          node --check server.js
+          npm test
+          node tools/gen-sources.js
+          git diff --exit-code -- docs/SOURCES.md
+      - name: Block Play bundle until bundled content rights are cleared
+        run: node tools/check-play-content.js
+      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
         with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
-        with: { gradle-version: '8.14.3' }
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
+        with:
+          gradle-version: '9.6.0'
+          cache-provider: basic
       - name: Decode upload key
         run: |
           echo "$UPLOAD_KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
           echo "HIDAYA_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
-      - name: Build signed release bundle
-        run: gradle -p android :app:bundleRelease -PbuildNumber=${{ github.run_number }} --no-daemon
+      - name: Lint, build and verify Play bundle permissions
+        run: |
+          gradle -p android :app:lintRelease :app:bundleRelease -PbuildNumber=${{ github.run_number }} --no-daemon
+          test -f android/app/build/outputs/bundle/release/app-release.aab
+          unzip -p android/app/build/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml > release-manifest.bin
+          for permission in REQUEST_INSTALL_PACKAGES USE_EXACT_ALARM SCHEDULE_EXACT_ALARM; do
+            if grep -aq "$permission" release-manifest.bin; then echo "::error::Play build still requests $permission"; exit 1; fi
+          done
       - name: Confirm it is not signed with the public test key
         run: |
           keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | tee cert.txt
@@ -42,7 +59,7 @@ jobs:
       - name: Remove key material
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: muslims-companion-play-aab
           path: android/app/build/outputs/bundle/release/app-release.aab

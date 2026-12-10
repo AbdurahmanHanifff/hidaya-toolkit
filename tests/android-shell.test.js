@@ -91,6 +91,34 @@ test('Android backup rules exclude app-private data on both modern and legacy An
   assert.match(read('android/app/src/main/res/xml/backup_rules.xml'), /<exclude domain="root" path="\."\s*\/>/);
 });
 
+test('Play release strips package installation and restricted exact-alarm permissions', () => {
+  const rel = read('android/app/src/release/AndroidManifest.xml');
+  assert.match(rel, /REQUEST_INSTALL_PACKAGES" tools:node="remove"/);
+  assert.match(rel, /USE_EXACT_ALARM" tools:node="remove"/);
+  const main = read('android/app/src/main/AndroidManifest.xml');
+  assert.ok(main.includes('android.permission.USE_EXACT_ALARM'), 'test build retains exact reminders');
+  const workflow = read('.github/workflows/quality.yml');
+  assert.ok(workflow.includes('USE_EXACT_ALARM'), 'CI must inspect the merged Play manifest');
+  assert.ok(workflow.includes('REQUEST_INSTALL_PACKAGES'), 'CI must inspect installer permission removal');
+});
+
+test('boot reminder restoration receiver is not exported to other apps', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  assert.match(manifest, /<receiver android:name="\.RestoreReminders" android:exported="false">/);
+});
+
+test('background price requests are bounded and stop when Android stops the job', () => {
+  const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/PriceJob.java');
+  assert.ok(java.includes('MAX_RESPONSE_BYTES = 1024 * 1024'));
+  assert.ok(java.includes('c.getContentLengthLong()'));
+  assert.ok(java.includes('out.size() + n > MAX_RESPONSE_BYTES'));
+  assert.ok(java.includes('activeConnection = c'));
+  assert.ok(java.includes('generation.incrementAndGet()'));
+  assert.ok(java.includes('c.disconnect()'));
+  assert.ok(java.includes('task.interrupt()'));
+  assert.ok(java.includes('if (run == generation.get()) jobFinished(params, again)'));
+});
+
 test('main-branch release automation is gated by tests, lint and strict APK verification', () => {
   const workflow = read('.github/workflows/android-apk.yml');
   const publish = workflow.indexOf('gh release create');
@@ -104,7 +132,25 @@ test('development quality workflow builds and verifies a debug APK without publi
   assert.ok(workflow.includes('npm test'));
   assert.ok(workflow.includes(':app:assembleDebug'));
   assert.ok(workflow.includes('tools/verify-apk.js'));
-  assert.ok(workflow.includes('actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'));
+  assert.ok(workflow.includes('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'));
   assert.ok(!workflow.includes('gh release create'));
   assert.ok(!workflow.includes('softprops/action-gh-release'));
+});
+
+test('launcher uses adaptive and monochrome vector icon layers on every supported Android version', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  assert.ok(manifest.includes('android:icon="@mipmap/ic_launcher"'));
+  assert.ok(manifest.includes('android:roundIcon="@mipmap/ic_launcher"'));
+  assert.ok(!manifest.includes('android:icon="@drawable/app_icon"'));
+  assert.ok(read('android/app/build.gradle').includes('minSdk 26'));
+  const adaptive = read('android/app/src/main/res/mipmap-anydpi/ic_launcher.xml');
+  assert.ok(adaptive.includes('<adaptive-icon'));
+  assert.ok(adaptive.includes('@drawable/ic_launcher_foreground'));
+  assert.ok(adaptive.includes('@drawable/ic_launcher_monochrome'));
+  assert.ok(!adaptive.includes('app_icon.png'));
+});
+
+test('debug APK artifact receives a monotonically increasing version code', () => {
+  const workflow = read('.github/workflows/quality.yml');
+  assert.ok(workflow.includes(':app:assembleDebug -PbuildNumber=${{ github.run_number }}'));
 });

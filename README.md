@@ -19,9 +19,9 @@ Quran text, hadith, calculators, calendar and wallpapers work offline in the And
 ## Credits
 - Quran Arabic: QuranEnc.com Uthmani text, packaged by risan/quran-json (CC BY-SA 4.0). `public/quran.js` combines it with the translation and is shared under the same licence.
 - English: M. M. Pickthall (1930), via fawazahmed0/quran-api.
-- Tajweed-coloured text: Quran.com API data, packaged by react-native-quran-tajweed (MIT, see `public/tajweed-LICENSE.txt`).
+- Tajweed-coloured text: the wrapper package is MIT, but its underlying Quran.com/Quran Foundation data is not cleared for redistribution as a bundled dataset. This remains a release blocker; see `docs/SOURCES.md`.
 - Recitation audio: streamed from cdn.islamic.network (Islamic Network).
-- Hadith: HadeethEnc.com, English v1.25.0, taken from the unmodified copy at Younes12345698/hadeethenc-mirror. Entries graded Sahih or Hasan only; field text unaltered; see https://hadeethenc.com for the terms.
+- Hadith: HadeethEnc.com, English v1.25.0, taken from the unmodified copy at Younes12345698/hadeethenc-mirror. The app includes Sahih and Hasan entries only; the publisher's terms are recorded in `docs/SOURCES.md`, and written confirmation of this partial selection is still required before Play distribution.
 - Hadith books: Arabic text and grades from fawazahmed0/hadith-api (released under the Unlicense). No English translations from it are included.
 - Mushaf page boundaries: quran-meta (MIT).
 - Interface fonts: Amiri and Source Sans 3 (SIL Open Font License, `public/fonts/LICENSE.txt`).

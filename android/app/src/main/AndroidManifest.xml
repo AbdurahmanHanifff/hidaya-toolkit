@@ -15,7 +15,8 @@
         android:label="The Muslim’s Companion"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
-        android:icon="@drawable/app_icon"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
         android:allowBackup="false"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
         <activity
@@ -35,7 +36,7 @@
         </activity>
         <service android:name=".PriceJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
         <receiver android:name=".Reminders" android:exported="false" />
-        <receiver android:name=".RestoreReminders" android:exported="true">
+        <receiver android:name=".RestoreReminders" android:exported="false">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />

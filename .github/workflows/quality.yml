@@ -1,7 +1,7 @@
 name: Development quality checks
 on:
   push:
-    branches: [hidaya-3.14-dev, fix/android-top-bar-background, codex/hidaya-3.14-hardening, play-prep]
+    branches: [hidaya-3.14-dev, fix/android-top-bar-background, codex/hidaya-3.14-hardening, play-prep, audit/v3.15-release-hardening]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -14,10 +14,14 @@ jobs:
   test-and-build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '22'
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate workflow YAML
+        run: |
+          ruby -e 'require "yaml"; ARGV.each { |file| YAML.load_file(file, aliases: true) }' .github/workflows/*.yml .github/dependabot.yml
       - name: Check JavaScript syntax
         run: |
           set -e
@@ -25,15 +29,20 @@ jobs:
           node --check server.js
       - name: Run automated tests
         run: npm test
-      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+      - name: Verify generated source registry documentation
+        run: |
+          node tools/gen-sources.js
+          git diff --exit-code -- docs/SOURCES.md
+      - uses: actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.6.0'
+          cache-provider: basic
       - name: Compile Android test APK
-        run: gradle -p android :app:assembleDebug --no-daemon
+        run: gradle -p android :app:assembleDebug -PbuildNumber=${{ github.run_number }} --no-daemon
       - name: Run Android Lint
         run: |
           set +e
@@ -42,17 +51,18 @@ jobs:
           report=android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
           if [ -f "$report" ]; then cat "$report"; fi
           exit "$lint_status"
-      - name: Compile the Google Play release bundle (unsigned compile check)
+      - name: Compile and inspect the Google Play release bundle
         run: |
-          gradle -p android :app:bundleRelease --no-daemon
+          gradle -p android :app:lintRelease :app:bundleRelease --no-daemon
           test -f android/app/build/outputs/bundle/release/app-release.aab
-          # The Play build must not carry the installer permission.
           unzip -p android/app/build/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml > release-manifest.bin
-          if grep -aq REQUEST_INSTALL_PACKAGES release-manifest.bin; then echo '::error::Play build still requests REQUEST_INSTALL_PACKAGES'; exit 1; fi
+          for permission in REQUEST_INSTALL_PACKAGES USE_EXACT_ALARM SCHEDULE_EXACT_ALARM; do
+            if grep -aq "$permission" release-manifest.bin; then echo "::error::Play build still requests $permission"; exit 1; fi
+          done
           grep -aq ACCESS_FINE_LOCATION release-manifest.bin
       - name: Verify APK signature and bundled assets
         run: node tools/verify-apk.js android/app/build/outputs/apk/debug/app-debug.apk --keystore android/app/islam-all-in-one-test.keystore --public public --strict
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: muslims-companion-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
@@ -63,12 +73,13 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
-          node-version: '22'
+          node-version: '24'
+          package-manager-cache: false
       - name: Install browser test runner
-        run: npm install --no-save playwright@1.56.1
+        run: npm install --no-save playwright@1.65.2
       - name: Install Chromium
         run: npx playwright install --with-deps chromium
       - name: Start local app
