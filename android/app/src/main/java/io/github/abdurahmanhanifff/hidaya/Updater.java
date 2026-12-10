@@ -1,6 +1,7 @@
 package io.github.abdurahmanhanifff.hidaya;
 
 import android.app.Activity;
+import android.annotation.SuppressLint;
 import android.app.PendingIntent;
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -43,7 +44,7 @@ public class Updater {
                 || path == null || !path.startsWith("/AbdurahmanHanifff/hidaya-toolkit/releases/download/")
                 || !path.endsWith(".apk")) return "bad";
         if (busy) return "busy";
-        if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
+        if (!act.getPackageManager().canRequestPackageInstalls()) {
             Intent i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + act.getPackageName()));
             act.startActivity(i);
             return "permission";
@@ -59,6 +60,8 @@ public class Updater {
                 + ",\"pct\":" + pct + ",\"msg\":" + org.json.JSONObject.quote(msg == null ? "" : msg) + "}");
     }
 
+    // The pre-33 branch uses the legacy overload because flag constants were added in API 33.
+    @SuppressLint("UnspecifiedRegisterReceiverFlag")
     private void download(String address) {
         PackageInstaller installer = null;
         int sessionId = -1;
@@ -111,6 +114,7 @@ public class Updater {
             BroadcastReceiver receiver = new BroadcastReceiver() {
                 @Override
                 @SuppressWarnings("deprecation")
+                @SuppressLint("UnsafeIntentLaunch") // EXTRA_INTENT is supplied by the system PackageInstaller through a private receiver.
                 public void onReceive(Context context, Intent intent) {
                     int status = intent.getIntExtra(PackageInstaller.EXTRA_STATUS, -1);
                     if (status == PackageInstaller.STATUS_PENDING_USER_ACTION) {
