@@ -10,52 +10,99 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.concurrent.atomic.AtomicInteger;
 
-/** Once a day, in the background, fetches gold and silver prices and exchange rates and saves them. */
+/** Once a day, fetches market prices with bounded I/O and cancellable work. */
 public class PriceJob extends JobService {
     static final String PREFS = "market";
+    private static final int MAX_RESPONSE_BYTES = 1024 * 1024;
+    private final AtomicInteger generation = new AtomicInteger();
+    private volatile Thread worker;
+    private volatile HttpURLConnection activeConnection;
 
-    private static String get(String address) throws Exception {
+    private String get(String address, int run) throws Exception {
+        if (Thread.currentThread().isInterrupted() || run != generation.get()) {
+            throw new InterruptedException("Price job stopped");
+        }
         HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
-        c.setConnectTimeout(15000);
-        c.setReadTimeout(20000);
-        try (InputStream in = c.getInputStream()) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buf = new byte[8192];
-            int n;
-            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-            return out.toString("UTF-8");
+        activeConnection = c;
+        c.setConnectTimeout(10000);
+        c.setReadTimeout(15000);
+        c.setRequestMethod("GET");
+        c.setRequestProperty("Accept", "application/json");
+        try {
+            int status = c.getResponseCode();
+            if (status != HttpURLConnection.HTTP_OK) {
+                throw new java.io.IOException("Price service returned HTTP " + status);
+            }
+            long length = c.getContentLengthLong();
+            if (length > MAX_RESPONSE_BYTES) {
+                throw new java.io.IOException("Price response exceeds size limit");
+            }
+            try (InputStream in = c.getInputStream();
+                 ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    if (Thread.currentThread().isInterrupted() || run != generation.get()) {
+                        throw new InterruptedException("Price job stopped");
+                    }
+                    if (out.size() + n > MAX_RESPONSE_BYTES) {
+                        throw new java.io.IOException("Price response exceeds size limit");
+                    }
+                    out.write(buf, 0, n);
+                }
+                return out.toString(StandardCharsets.UTF_8.name());
+            }
         } finally {
+            if (activeConnection == c) activeConnection = null;
             c.disconnect();
         }
     }
 
     @Override
     public boolean onStartJob(final JobParameters params) {
-        new Thread(() -> {
+        final int run = generation.incrementAndGet();
+        Thread task = new Thread(() -> {
             boolean again = false;
             try {
-                double au = new JSONObject(get("https://api.gold-api.com/price/XAU")).getDouble("price");
-                double ag = new JSONObject(get("https://api.gold-api.com/price/XAG")).getDouble("price");
-                JSONObject rates = new JSONObject(get("https://open.er-api.com/v6/latest/USD")).getJSONObject("rates");
-                if (au > 500 && au < 50000 && ag > 5 && ag < 2000 && ag < au && rates.optDouble("USD") == 1.0) {
+                double au = new JSONObject(get("https://api.gold-api.com/price/XAU", run)).getDouble("price");
+                double ag = new JSONObject(get("https://api.gold-api.com/price/XAG", run)).getDouble("price");
+                JSONObject rates = new JSONObject(get("https://open.er-api.com/v6/latest/USD", run)).getJSONObject("rates");
+                if (run == generation.get() && au > 500 && au < 50000 && ag > 5 && ag < 2000
+                        && ag < au && rates.optDouble("USD") == 1.0) {
                     JSONObject saved = new JSONObject();
                     saved.put("t", System.currentTimeMillis());
                     saved.put("au", au);
                     saved.put("ag", ag);
                     saved.put("rates", rates);
                     getSharedPreferences(PREFS, MODE_PRIVATE).edit().putString("data", saved.toString()).apply();
-                } else again = true;
+                } else if (run == generation.get()) {
+                    again = true;
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                again = true;
             } catch (Exception e) {
                 again = true;
+            } finally {
+                if (worker == Thread.currentThread()) worker = null;
+                if (run == generation.get()) jobFinished(params, again);
             }
-            jobFinished(params, again);
-        }).start();
+        }, "HidayaPriceJob");
+        worker = task;
+        task.start();
         return true;
     }
 
     @Override
     public boolean onStopJob(JobParameters params) {
+        generation.incrementAndGet();
+        HttpURLConnection c = activeConnection;
+        if (c != null) c.disconnect();
+        Thread task = worker;
+        if (task != null) task.interrupt();
         return true;
     }
 }
