@@ -51,7 +51,12 @@ const pub=opt('--public');if(pub){
   const inApk=new Set(list.map(x=>x.slice(7))),walk=d=>fs.readdirSync(d,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(d,e.name)).map(x=>e.name+'/'+x):[e.name]);
   const repo=new Set(walk(pub));let same=0,diff=[],missing=[];
   for(const f of repo){if(!inApk.has(f)){missing.push(f);continue;}const a=cp.spawnSync('unzip',['-p',apkPath,'assets/'+f],{maxBuffer:1<<28}).stdout,b=fs.readFileSync(path.join(pub,f));if(crypto.createHash('sha256').update(a).digest('hex')===crypto.createHash('sha256').update(b).digest('hex'))same++;else diff.push(f);}
-  console.log('INFO assets: '+same+' identical, '+diff.length+' different'+(diff.length?' ('+diff.slice(0,6).join(', ')+')':'')+', '+missing.length+' in repo but not in the APK'+(missing.length?' ('+missing.slice(0,8).join(', ')+')':''));
-  if(args.includes('--strict')){ok(diff.length===0,'every bundled asset equals the repository file');}
+  const extra=[...inApk].filter(f=>!repo.has(f));
+  console.log('INFO assets: '+same+' identical, '+diff.length+' different'+(diff.length?' ('+diff.slice(0,6).join(', ')+')':'')+', '+missing.length+' missing from APK'+(missing.length?' ('+missing.slice(0,8).join(', ')+')':'')+', '+extra.length+' unexpected in APK'+(extra.length?' ('+extra.slice(0,8).join(', ')+')':''));
+  if(args.includes('--strict')){
+    ok(diff.length===0,'every shared bundled asset equals the repository file');
+    ok(missing.length===0,'every public asset is present in the APK');
+    ok(extra.length===0,'APK contains no untracked public assets');
+  }
 }
 console.log(fails?fails+' CHECK(S) FAILED':'APK INTEGRITY OK');process.exit(fails?1:0);
