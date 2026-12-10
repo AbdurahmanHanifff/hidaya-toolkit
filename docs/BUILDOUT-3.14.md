@@ -23,8 +23,10 @@ This is a development branch, not a production release approval.
 ## Verification
 
 GitHub Actions must pass both jobs:
-- `test-and-build`: Node unit/static tests, Android debug compilation, APK signature and complete asset verification.
+- `test-and-build`: repository-wide JavaScript syntax checks, Node unit/static tests, Android debug compilation, Android Lint, APK signature and complete asset verification.
 - `browser-regression`: Chromium end-to-end, offline, migration, accessibility, location, updater, Hajj, Safar, share and sources tests.
+
+All GitHub Actions are pinned to immutable commit SHAs. The main-branch test-release workflow now runs JavaScript checks, unit tests, Android compilation, Lint and strict APK verification before it is allowed to create a GitHub test release.
 
 A successful CI run verifies reproducible code/build checks. It does **not** prove the black bar is visually fixed on the user's exact tablet.
 
