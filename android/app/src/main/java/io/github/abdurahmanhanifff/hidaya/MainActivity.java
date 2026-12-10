@@ -12,6 +12,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -86,7 +87,8 @@ public class MainActivity extends Activity {
             "/fonts/amiri-latin-700.woff2",
             "/fonts/source-400.woff2",
             "/fonts/source-600.woff2",
-            "/fonts/source-700.woff2"));
+            "/fonts/source-700.woff2",
+            "/sw.js"));
     // Reserved Android domain. The page is read from inside the app, not the internet.
     private static final String HOST = "appassets.androidplatform.net";
     private WebView web;
