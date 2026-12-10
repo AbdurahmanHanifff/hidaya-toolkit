@@ -43,3 +43,16 @@ test('Play bundle is blocked while any bundled source remains under rights revie
   assert.ok(workflow.includes('node tools/check-play-content.js'));
   assert.ok(sources.byStatus('review').some(entry => entry.id === 'tajweed'));
 });
+
+test('Play variant removes both exact-alarm permissions while test variant retains them', () => {
+  const main = read('android/app/src/main/AndroidManifest.xml');
+  const release = read('android/app/src/release/AndroidManifest.xml');
+  assert.ok(main.includes('android.permission.USE_EXACT_ALARM'));
+  assert.ok(main.includes('android.permission.SCHEDULE_EXACT_ALARM'));
+  assert.match(release, /USE_EXACT_ALARM" tools:node="remove"/);
+  assert.match(release, /SCHEDULE_EXACT_ALARM" tools:node="remove"/);
+  const workflow = read('.github/workflows/play-bundle.yml');
+  assert.ok(workflow.includes('node tools/check-play-content.js'));
+  assert.ok(workflow.includes('lintRelease'));
+  assert.ok(workflow.includes('USE_EXACT_ALARM SCHEDULE_EXACT_ALARM'));
+});
