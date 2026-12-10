@@ -81,3 +81,22 @@ test('bundled HadeethEnc dataset version matches the rights registry', () => {
   assert.ok(entry.name.includes('v' + version[1]), 'registry version must match the actual dataset');
   assert.ok(entry.evidence.includes('/check/en/v' + version[1]), 'registry must include the publisher version check');
 });
+
+test('CI actions use current Node 24-compatible releases pinned by immutable commit SHA', () => {
+  const files = ['.github/workflows/quality.yml', '.github/workflows/android-apk.yml', '.github/workflows/play-bundle.yml'];
+  const pins = [
+    'actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1',
+    'actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1',
+    'actions/setup-java@dd06d9cba3e5552c54d9f8ea23572deb30010f7c',
+    'gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c'
+  ];
+  for (const file of files) {
+    const workflow = read(file);
+    for (const pin of pins) assert.ok(workflow.includes(pin), file + ' missing ' + pin);
+    assert.ok(workflow.includes("node-version: '24'"), file + ' must test Node 24');
+    assert.ok(workflow.includes('cache-provider: basic'), file + ' must use open caching');
+  }
+  for (const file of ['.github/workflows/quality.yml', '.github/workflows/play-bundle.yml']) {
+    assert.ok(read(file).includes('actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9'));
+  }
+});
