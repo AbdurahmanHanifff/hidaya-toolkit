@@ -31,7 +31,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a
         with:
-          gradle-version: '8.14.3'
+          gradle-version: '9.6.0'
       - name: Compile Android test APK
         run: gradle -p android :app:assembleDebug --no-daemon
       - name: Run Android Lint
