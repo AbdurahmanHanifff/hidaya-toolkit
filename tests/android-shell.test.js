@@ -104,7 +104,7 @@ test('development quality workflow builds and verifies a debug APK without publi
   assert.ok(workflow.includes('npm test'));
   assert.ok(workflow.includes(':app:assembleDebug'));
   assert.ok(workflow.includes('tools/verify-apk.js'));
-  assert.ok(workflow.includes('actions/upload-artifact@v4'));
+  assert.ok(workflow.includes('actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02'));
   assert.ok(!workflow.includes('gh release create'));
   assert.ok(!workflow.includes('softprops/action-gh-release'));
 });
