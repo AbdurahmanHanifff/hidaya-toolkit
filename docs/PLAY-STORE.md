@@ -3,6 +3,8 @@
 Status: the repository is prepared for an owner-controlled Play submission, but nothing has been submitted. The upload key must remain private and must never be sent in chat or committed to the repository.
 
 ## Build variants
+
+The Android build uses the latest stable Android Gradle Plugin 9.5.0 with Gradle 9.6.0. It compiles and targets API 36, the current stable Android platform and the Google Play minimum for new apps and updates from 31 August 2026. API 37 belongs to Android 17, which remains in beta, so the project deliberately does not target it until stable release.
 | Item | Test build (GitHub) | Play build |
 |---|---|---|
 | Gradle build type | `debug` | `release` |
