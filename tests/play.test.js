@@ -71,3 +71,13 @@ test('Android build tooling uses current stable AGP and a compatible Gradle rele
     assert.ok(read(workflow).includes("gradle-version: '9.6.0'"), workflow + ' must use Gradle 9.6.0');
   }
 });
+
+test('bundled HadeethEnc dataset version matches the rights registry', () => {
+  const sources = require('../public/js/sources.js');
+  const entry = sources.entries.find(item => item.id === 'hadeethenc');
+  const data = read('public/hadith.js');
+  const version = /"version":"([^"]+)"/.exec(data);
+  assert.ok(version, 'hadith dataset must declare its publisher version');
+  assert.ok(entry.name.includes('v' + version[1]), 'registry version must match the actual dataset');
+  assert.ok(entry.evidence.includes('/check/en/v' + version[1]), 'registry must include the publisher version check');
+});
