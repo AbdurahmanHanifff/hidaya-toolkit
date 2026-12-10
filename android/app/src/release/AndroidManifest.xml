@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    <!-- The Play build never installs packages, so it must not request this permission. -->
+    <!-- The Play build updates only through Google Play. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" tools:node="remove" />
+    <!-- Prayer reminders remain available, but use Android's inexact scheduling in the Play build.
+         USE_EXACT_ALARM is restricted to alarm-clock and calendar core use cases. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
 </manifest>
