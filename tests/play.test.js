@@ -106,3 +106,7 @@ test('Gradle configuration and build caches are enabled for repeatable CI builds
   assert.ok(properties.includes('org.gradle.configuration-cache=true'));
   assert.ok(properties.includes('org.gradle.caching=true'));
 });
+
+test('browser regression runner is pinned to the latest stable Playwright release', () => {
+  assert.ok(read('.github/workflows/quality.yml').includes('playwright@1.65.2'));
+});
