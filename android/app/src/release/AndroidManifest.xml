@@ -6,4 +6,5 @@
     <!-- Prayer reminders remain available, but use Android's inexact scheduling in the Play build.
          USE_EXACT_ALARM is restricted to alarm-clock and calendar core use cases. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" tools:node="remove" />
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 </manifest>
