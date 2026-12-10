@@ -106,24 +106,43 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
         try { scheduleDailyPrices(); } catch (Throwable ignored) { }
 
-        // Match the Android system bars to the app chrome. Keep light-status-bar mode
-        // disabled so status icons remain white on the dark green surface. On Android 15+
-        // the OS enforces edge-to-edge; the root view's matching background paints behind it.
+        // Draw the app surface behind modern transparent system bars. Setting only
+        // statusBarColor is not sufficient on Android 15+ because edge-to-edge is enforced
+        // for apps targeting API 35+. The decor, native root and WebView must share a
+        // deterministic background so no default (often black) window surface can show.
         final int appChrome = Color.rgb(14, 107, 80);
-        getWindow().setStatusBarColor(appChrome);
-        getWindow().setNavigationBarColor(appChrome);
-        getWindow().getDecorView().setSystemUiVisibility(0);
-        if (Build.VERSION.SDK_INT >= 29) {
-            getWindow().setStatusBarContrastEnforced(false);
-            getWindow().setNavigationBarContrastEnforced(false);
+        final android.view.Window window = getWindow();
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS
+                | android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        window.getDecorView().setBackgroundColor(appChrome);
+
+        if (Build.VERSION.SDK_INT >= 30) {
+            window.setDecorFitsSystemWindows(false);
+            window.setStatusBarColor(Color.TRANSPARENT);
+            window.setNavigationBarColor(Color.TRANSPARENT);
+            window.setStatusBarContrastEnforced(false);
+            window.setNavigationBarContrastEnforced(false);
+            android.view.WindowInsetsController controller = window.getInsetsController();
+            if (controller != null) {
+                controller.setSystemBarsAppearance(0,
+                        android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                                | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+            }
+        } else {
+            window.setStatusBarColor(appChrome);
+            window.setNavigationBarColor(appChrome);
+            window.getDecorView().setSystemUiVisibility(0);
         }
 
         web = new WebView(this);
+        web.setBackgroundColor(appChrome);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(Color.rgb(14, 107, 80));
+        root.setBackgroundColor(appChrome);
         root.addView(web);
         if (Build.VERSION.SDK_INT >= 30) {
-            // Keep the page clear of the status bar, navigation bar and keyboard.
+            // Apply insets to the content child area while the root's background continues
+            // behind the transparent system bars. Include IME insets to avoid keyboard overlap.
             root.setOnApplyWindowInsetsListener((View v, WindowInsets in) -> {
                 android.graphics.Insets b = in.getInsets(WindowInsets.Type.systemBars()
                         | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
