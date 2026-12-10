@@ -36,6 +36,8 @@ test('Android theme bridge uses a validated colour and a single native surface u
   assert.match(java, /color\.matches\("#\[0-9a-fA-F\]\{6\}"\)/);
   assert.match(java, /runOnUiThread\(\(\) -> applySystemBars\(surface, darkIcons\)\)/);
   assert.ok(java.includes('HOST.equals(Uri.parse(origin).getHost())'), 'geolocation origin check must be null-safe');
+  assert.ok(java.includes('Build.VERSION.SDK_INT >= 28 ? (int) info.getLongVersionCode() : info.versionCode'),
+    'version-code lookup must support the minimum API level');
 });
 
 test('Android serves every public asset with its correct MIME family', () => {
@@ -77,6 +79,24 @@ test('APK updater validates release URLs, redirect hosts, size and JSON-escapes 
   assert.ok(updater.includes('response != HttpURLConnection.HTTP_OK'));
   assert.ok(updater.includes('maxApkBytes = 200L * 1024L * 1024L'));
   assert.ok(updater.includes('org.json.JSONObject.quote(msg == null ? "" : msg)'));
+  assert.ok(updater.includes('@SuppressLint("UnspecifiedRegisterReceiverFlag")'));
+  assert.ok(updater.includes('@SuppressLint("UnsafeIntentLaunch")'));
+});
+
+test('Android backup rules exclude app-private data on both modern and legacy Android', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  assert.ok(manifest.includes('android:dataExtractionRules="@xml/data_extraction_rules"'));
+  assert.ok(manifest.includes('android:fullBackupContent="@xml/backup_rules"'));
+  assert.match(read('android/app/src/main/res/xml/data_extraction_rules.xml'), /<exclude domain="root" path="\."\s*\/>/);
+  assert.match(read('android/app/src/main/res/xml/backup_rules.xml'), /<exclude domain="root" path="\."\s*\/>/);
+});
+
+test('main-branch release automation is gated by tests, lint and strict APK verification', () => {
+  const workflow = read('.github/workflows/android-apk.yml');
+  const publish = workflow.indexOf('gh release create');
+  assert.ok(workflow.indexOf('run: npm test') >= 0 && workflow.indexOf('run: gradle -p android :app:lintDebug') >= 0);
+  assert.ok(workflow.indexOf('tools/verify-apk.js') >= 0 && publish > workflow.indexOf('tools/verify-apk.js'));
+  assert.ok(!workflow.includes('actions/checkout@v4'));
 });
 
 test('development quality workflow builds and verifies a debug APK without publishing a release', () => {
