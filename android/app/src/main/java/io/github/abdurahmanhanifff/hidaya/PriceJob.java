@@ -2,8 +2,6 @@ package io.github.abdurahmanhanifff.hidaya;
 
 import android.app.job.JobParameters;
 import android.app.job.JobService;
-import android.content.SharedPreferences;
-
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
@@ -27,6 +25,11 @@ public class PriceJob extends JobService {
         }
         HttpURLConnection c = (HttpURLConnection) new URL(address).openConnection();
         activeConnection = c;
+        if (Thread.currentThread().isInterrupted() || run != generation.get()) {
+            activeConnection = null;
+            c.disconnect();
+            throw new InterruptedException("Price job stopped");
+        }
         c.setConnectTimeout(10000);
         c.setReadTimeout(15000);
         c.setRequestMethod("GET");
@@ -53,7 +56,7 @@ public class PriceJob extends JobService {
                     }
                     out.write(buf, 0, n);
                 }
-                return out.toString(StandardCharsets.UTF_8.name());
+                return new String(out.toByteArray(), StandardCharsets.UTF_8);
             }
         } finally {
             if (activeConnection == c) activeConnection = null;
