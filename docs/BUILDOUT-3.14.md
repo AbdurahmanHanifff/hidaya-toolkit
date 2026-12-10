@@ -1,35 +1,46 @@
-# 3.14 development buildout
+# 3.14 hardening and Android rendering pass
 
-This document records the first isolated development pass. It is not a production release approval.
+This is a development branch, not a production release approval.
 
-## Baseline inspected
+## Repository baseline
 
-- Base: `main` at `544c6d4d2372751250802fd7de6680df518d4fda` (the v3.13 test-build source).
-- Latest published test release at audit time: `v3.13-test.39`.
-- Work branch: `hidaya-3.14-dev`.
-- The Android wrapper is a WebView shell loading the bundled `public/index.html`; app assets are explicitly allowlisted in `MainActivity.BUNDLED`.
-- Existing automated unit tests cover source grading, Quran references, backup encryption, Ask safeguards, mosque-time parsing, Manzil, tajweed lessons, riwayat mapping, history calculations, and Android packaging guards.
+- The current main branch at the start of this pass was `fc9bbc80a6ee980a351df101b87d1caa6d721d8a` (v3.14 test build 40).
+- An existing draft PR #2 already contained a dynamic theme-to-system-bar bridge. That work was retained and hardened rather than overwritten.
+- The app is a native Android WebView shell around the bundled `public/` application.
+- The public repository intentionally contains a fixed test signing key. It is not suitable for production or Play distribution.
 
-## Changes in this pass
+## Findings fixed in this pass
 
-1. Android system-bar styling now explicitly uses the app's dark green chrome and white status-bar icons. Contrast enforcement is disabled on Android 10+; the root view already paints the same colour behind enforced edge-to-edge system bars on Android 15+.
-2. Added regression tests for system-bar configuration and for the development build workflow.
-3. Expanded `npm test` to run all `tests/*.test.js` files.
-4. Added a development-only GitHub Actions workflow. It runs Node tests, compiles the debug APK, and uploads the APK as a short-lived Actions artifact. It does not create or publish a GitHub release.
+1. **Edge-to-edge configuration was implicit.** The shell relied on Android 15's enforced edge-to-edge behaviour and did not explicitly opt in on Android 11–14. It now calls `setDecorFitsSystemWindows(false)` on API 30+, uses transparent system bars, and applies status/navigation/cutout/IME insets to the root content view.
+2. **Native and WebView surfaces could disagree.** The root began green while the page's dark surface was near-black; the native bridge now applies the computed page surface to the decor, root frame and WebView, and uses the modern `WindowInsetsController` appearance API on Android 11+.
+3. **Legacy and modern icon handling was mixed.** System icon contrast is now handled with `WindowInsetsController` on API 30+ and the legacy view flags only on older Android versions.
+4. **Android asset MIME handling was too broad.** PNGs, web manifests and text files could be served as fonts. The allowlist now covers every file in `public/`, and MIME types are selected by extension.
+5. **Native WebView attempted browser service-worker registration.** The service worker now registers only in ordinary browsers; the Android shell already serves its bundled files locally.
+6. **APK verification could report success while assets were missing.** Strict mode now fails on differing, missing or unexpected APK assets.
+7. **APK updater input and status handling needed hardening.** It validates the exact HTTPS GitHub release URL shape, checks the final redirect host and HTTP status, caps downloads at 200 MiB, JSON-escapes installer messages, and abandons uncommitted installer sessions after failures.
+8. **Regression coverage was incomplete.** Added static Android/theme/asset/updater tests and a Playwright CI job for browser, offline, accessibility, migration, feature and performance regressions.
 
-## Verification still required
+## Verification
 
-- GitHub Actions must complete the test and Android compile jobs; a successful file write is not proof of a successful build.
-- Install and test the resulting APK on physical Android devices, including Android 15/16, for status-bar contrast, edge-to-edge insets, alarms, reboot restoration, Qibla sensor behaviour, WebView navigation, audio and updates.
-- Compare the built APK's bundled assets with the source using `tools/verify-apk.js` before distributing a test build.
-- Google Play Protect cannot be conclusively diagnosed from source alone. The current debug APK is signed with a public test keystore committed in this public repository. Do not use that key for production. A private owner-controlled signing key and Play Console/developer verification are separate owner-controlled decisions; this branch does not change signing.
+GitHub Actions must pass both jobs:
+- `test-and-build`: Node unit/static tests, Android debug compilation, APK signature and complete asset verification.
+- `browser-regression`: Chromium end-to-end, offline, migration, accessibility, location, updater, Hajj, Safar, share and sources tests.
 
-## Features intentionally not fabricated
+A successful CI run verifies reproducible code/build checks. It does **not** prove the black bar is visually fixed on the user's exact tablet.
 
-The repository's source registry and audit identify missing redistribution permissions or verified datasets for English word-by-word Quran translation, tafsir, and offline recitation packs. This branch does not copy copyrighted content, invent licences, add unverified hadith, or generate religious rulings. A step-by-step Hajj/Umrah guide also remains gated on a named, reviewed scholarly source. These features can be implemented when an authorised dataset or source is supplied and checked.
+## Physical-device checks still required
 
-## Release safety
+Install the generated test APK on the affected tablet and check:
+- status bar in light, dark and automatic themes;
+- Android 15/16, portrait/landscape, gesture and three-button navigation;
+- cutouts, keyboard open/closed, rotation and activity resume;
+- prayer reminders, reboot restoration, Qibla sensor, external WebView navigation, audio and in-app updates.
 
-- All changes are confined to `hidaya-3.14-dev`.
-- `main`, production signing, and published releases are unchanged.
-- The existing release workflow is attached to pushes on `main`; do not merge this branch until its checks and physical-device review are satisfactory.
+## Release and content safeguards
+
+- No production signing key is added, replaced or changed.
+- The public test key must never be used for Play distribution.
+- Play Protect warnings cannot be conclusively diagnosed or cleared by source edits alone; private owner-controlled signing and developer verification remain separate requirements.
+- Word-by-word Quran translation, tafsir editions and offline recitation packs remain gated on confirmed redistribution rights and verified sources. No licence or religious content is invented.
+- Inheritance calculations remain marked as not scholar-reviewed; the app must not present generated rulings as fatwas.
+- The main branch and published releases are not changed by this branch.
