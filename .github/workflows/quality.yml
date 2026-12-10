@@ -79,7 +79,7 @@ jobs:
           BASE: 'http://127.0.0.1:3999/'
         run: |
           set -e
-          for test in tests/e2e.js tests/e2e2.js tests/autoloc.js tests/autoupdate.js tests/hajj.js tests/musafir.js tests/restored.js tests/safar.js tests/share.js tests/sources.js; do
+          for test in tests/e2e.js tests/e2e2.js tests/system-bars.js tests/autoloc.js tests/autoupdate.js tests/hajj.js tests/musafir.js tests/restored.js tests/safar.js tests/share.js tests/sources.js; do
             echo "::group::$test"
             node "$test"
             echo "::endgroup::"
