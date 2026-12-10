@@ -1,6 +1,7 @@
 package io.github.abdurahmanhanifff.hidaya;
 
 import android.Manifest;
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.app.NotificationManager;
 import android.content.ActivityNotFoundException;
@@ -102,6 +103,7 @@ public class MainActivity extends Activity {
     // Text another app (for example an AI assistant) shared with us. Only used to fill the search box.
     private String pendingShared = "";
 
+    @SuppressLint("SetJavaScriptEnabled")
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -249,6 +251,7 @@ public class MainActivity extends Activity {
      * Shows a web page inside the app. This view deliberately gets no JavaScript bridge,
      * no file access and no location, so outside websites cannot use anything in the app.
      */
+    @SuppressLint("SetJavaScriptEnabled")
     private void openPage(Uri first) {
         closePage();
         pagePanel = new LinearLayout(this);
@@ -345,6 +348,8 @@ public class MainActivity extends Activity {
         });
     }
 
+    // API 33+ uses OnBackInvokedDispatcher above; retain this fallback for API 26–32.
+    @SuppressLint("GestureBackNavigation")
     @Override
     @SuppressWarnings("deprecation")
     public void onBackPressed() {
@@ -397,7 +402,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public int appBuild() {
             try {
-                return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+                android.content.pm.PackageInfo info = getPackageManager().getPackageInfo(getPackageName(), 0);
+                return Build.VERSION.SDK_INT >= 28 ? (int) info.getLongVersionCode() : info.versionCode;
             } catch (Throwable e) {
                 return 0;
             }
