@@ -12,7 +12,7 @@ This document records the first isolated development pass. It is not a productio
 
 ## Changes in this pass
 
-1. Android system-bar styling now explicitly uses the app's dark green chrome and white status-bar icons. Contrast enforcement is disabled on Android 10+; the root view already paints the same colour behind enforced edge-to-edge system bars on Android 15+.
+1. Android system-bar handling now explicitly opts into edge-to-edge on Android 11+ (including Android 15/16), makes both system bars transparent, paints the decor/root/WebView surfaces the same dark green, and explicitly requests white status/navigation icons. Insets are applied to the root content area so page content remains clear of the status bar, cutouts, navigation bar and keyboard. Android 10 and older retain the solid-colour system-bar fallback. Regression tests cover these configuration requirements.
 2. Added regression tests for system-bar configuration and for the development build workflow.
 3. Expanded `npm test` to run all `tests/*.test.js` files.
 4. Added a development-only GitHub Actions workflow. It runs Node tests, compiles the debug APK, and uploads the APK as a short-lived Actions artifact. It does not create or publish a GitHub release.
@@ -20,7 +20,7 @@ This document records the first isolated development pass. It is not a productio
 ## Verification still required
 
 - GitHub Actions must complete the test and Android compile jobs; a successful file write is not proof of a successful build.
-- Install and test the resulting APK on physical Android devices, including Android 15/16, for status-bar contrast, edge-to-edge insets, alarms, reboot restoration, Qibla sensor behaviour, WebView navigation, audio and updates.
+- Install and test the resulting APK on the affected physical tablet first, then Android 15/16 devices, for status-bar rendering in light/dark app themes, portrait/landscape, cutouts, gesture and three-button navigation, keyboard/insets, alarms, reboot restoration, Qibla sensor behaviour, WebView navigation, audio and updates. A CI build cannot prove the black bar is fixed on the user's hardware.
 - Compare the built APK's bundled assets with the source using `tools/verify-apk.js` before distributing a test build.
 - Google Play Protect cannot be conclusively diagnosed from source alone. The current debug APK is signed with a public test keystore committed in this public repository. Do not use that key for production. A private owner-controlled signing key and Play Console/developer verification are separate owner-controlled decisions; this branch does not change signing.
 
