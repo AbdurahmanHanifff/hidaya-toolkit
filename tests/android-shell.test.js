@@ -13,7 +13,7 @@ const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =
 test('Android 11+ explicitly draws edge-to-edge with transparent system bars', () => {
   const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java');
   for (const expected of [
-    'window.setDecorFitsSystemWindows(false);',
+    'getWindow().setDecorFitsSystemWindows(false);',
     'window.setStatusBarColor(Color.TRANSPARENT);',
     'window.setNavigationBarColor(Color.TRANSPARENT);',
     'WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS',
