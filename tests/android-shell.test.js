@@ -6,17 +6,25 @@ const path = require('node:path');
 const root = path.join(__dirname, '..');
 const read = p => fs.readFileSync(path.join(root, p), 'utf8');
 
-test('Android system bars use the app chrome and preserve light icon contrast', () => {
+test('Android 15+ draws transparent system bars over the app chrome', () => {
   const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java');
   for (const expected of [
-    'final int appChrome = Color.rgb(14, 107, 80);',
-    'getWindow().setStatusBarColor(appChrome);',
-    'getWindow().setNavigationBarColor(appChrome);',
-    'getWindow().getDecorView().setSystemUiVisibility(0);',
-    'setStatusBarContrastEnforced(false);',
-    'root.setBackgroundColor(Color.rgb(14, 107, 80));'
-  ]) assert.ok(java.includes(expected), 'missing Android chrome setting: ' + expected);
-  assert.ok(!java.includes('SYSTEM_UI_FLAG_LIGHT_STATUS_BAR'));
+    'window.setDecorFitsSystemWindows(false);',
+    'window.setStatusBarColor(Color.TRANSPARENT);',
+    'window.setNavigationBarColor(Color.TRANSPARENT);',
+    'window.setStatusBarContrastEnforced(false);',
+    'window.setNavigationBarContrastEnforced(false);',
+    'window.getDecorView().setBackgroundColor(appChrome);',
+    'web.setBackgroundColor(appChrome);',
+    'root.setBackgroundColor(appChrome);',
+    'WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS',
+    'WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS',
+    'WindowInsets.Type.systemBars()',
+    'WindowInsets.Type.displayCutout()',
+    'WindowInsets.Type.ime()'
+  ]) assert.ok(java.includes(expected), 'missing edge-to-edge setting: ' + expected);
+  assert.ok(java.includes('window.setStatusBarColor(appChrome);'), 'legacy Android fallback missing');
+  assert.ok(java.includes('return WindowInsets.CONSUMED;'), 'root must own inset application');
 });
 
 test('development quality workflow builds an APK artifact without publishing a release', () => {
