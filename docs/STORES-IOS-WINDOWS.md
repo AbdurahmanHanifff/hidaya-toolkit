@@ -30,6 +30,12 @@ Status: the repo is **prepared** for both, nothing is submitted. Steps marked OW
 ### Chosen route
 Package the **hosted web app as a PWA**. Microsoft's PWABuilder turns a live HTTPS address into an MSIX package for the Store, so there is no separate Windows code to maintain and Windows uses Edge's built-in location support. `public/manifest.webmanifest` was filled in for this (id, scope, description, categories, display modes).
 
+### Hosting the app (not hosted yet)
+Pick one; both give an HTTPS address at the root, which is what the Store package needs.
+- **Netlify (free, simplest):** sign in at netlify.com with GitHub, choose "Import an existing project", pick this repo, leave the build command empty and keep the publish folder `public` (already set in `netlify.toml`). You get an address like `https://your-name.netlify.app`; a custom domain is optional.
+- **Railway:** new project, "Deploy from GitHub repo", pick this repo. It runs `npm start` (`server.js`) on its own; then generate a public domain in Settings. Railway's free allowance is limited, so check its current pricing.
+After deploying, open the address on a phone and in Edge: the app should load and Edge should offer "Install app". Every push to `main` redeploys it.
+
 ### OWNER steps
 1. Host the app on the **root** of an HTTPS address, for example by deploying this repo on Railway (`node server.js`) or another host. A project page under a sub-path will not work because the app uses root-relative paths. Check it loads and that "Install app" shows in Edge.
 2. Open pwabuilder.com, enter the address, review the report, choose Windows (Microsoft Store) and download the package. You need your **Partner Center** publisher details (publisher id and display name) from your Microsoft developer account (one-time registration fee).

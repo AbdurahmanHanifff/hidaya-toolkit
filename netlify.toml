@@ -1,0 +1,13 @@
+# Optional: host the web app as a free static site on Netlify (publish the public folder, no build step).
+[build]
+  publish = "public"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
