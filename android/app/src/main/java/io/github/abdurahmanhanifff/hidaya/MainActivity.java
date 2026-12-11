@@ -174,6 +174,25 @@ public class MainActivity extends Activity {
                 }
             }
 
+            /** Remove the duplicate web-page top safe-area gap on Android.
+             * The native root view already applies the real status-bar inset. The
+             * page's generic 20dp top padding was adding a second blank strip below it.
+             */
+            @Override
+            public void onPageFinished(WebView v, String url) {
+                super.onPageFinished(v, url);
+                if (v == web && HOST.equals(Uri.parse(url).getHost())) {
+                    v.evaluateJavascript(
+                            "(function(){"
+                            + "var s=document.getElementById('hidaya-android-insets');"
+                            + "if(!s){s=document.createElement('style');s.id='hidaya-android-insets';"
+                            + "document.head.appendChild(s);}"
+                            + "s.textContent='html{padding-top:0!important}body{padding-top:0!important;margin-top:0!important}';"
+                            + "})();",
+                            null);
+                }
+            }
+
             /** If the page's renderer dies, reload instead of taking the whole app down. */
             @Override
             public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
