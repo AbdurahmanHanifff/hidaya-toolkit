@@ -1128,6 +1128,7 @@
   <footer>General guidance only, not a fatwa. For a ruling on your situation, ask a qualified scholar.</footer>
 </div>
 
+<script src="js/ios-bridge.js"></script>
 <script src="faraid.js"></script>
 <script>
 /* World Magnetic Model 2025 code from the "geomagnetism" package, Apache-2.0 */
@@ -2460,7 +2461,7 @@ async function downloadSurah(n,status){
       const key=audioKey(n,a);
       if(await idb('readonly',s=>s.count(key))) continue;
       /* the Android app fetches these itself, so browser cross-site rules do not apply */
-      const url=window.HidayaApp?ayahUrl(n,a).replace('https://cdn.islamic.network/','/cdn-audio/'):ayahUrl(n,a);
+      const url=(window.HidayaApp&&!HidayaApp.isIOS)?ayahUrl(n,a).replace('https://cdn.islamic.network/','/cdn-audio/'):ayahUrl(n,a);
       const r=await fetch(url); if(!r.ok) throw new Error(r.status);
       const blob=await r.blob(); await idb('readwrite',s=>s.put(blob,key));
     }
@@ -3270,7 +3271,7 @@ function syncReminders(){
 function setReminders(on){ store('remind',on); if(on&&window.HidayaApp) HidayaApp.askPermission(); lastSent=''; syncReminders(); }
 function initReminders(){
   mosqueLoad().then(()=>{ mosqueDrawForm(); renderPrayer(); });
-  if(!window.HidayaApp){ $('remind').disabled=true; $('remindStatus').textContent='Available in the Android app.'; return; }
+  if(!window.HidayaApp){ $('remind').disabled=true; $('remindStatus').textContent='Available in the Android and iPhone apps.'; return; }
   $('remind').checked=load('remind')===true; syncReminders();
   document.addEventListener('visibilitychange',()=>{ if(!document.hidden) syncReminders(); });
 }

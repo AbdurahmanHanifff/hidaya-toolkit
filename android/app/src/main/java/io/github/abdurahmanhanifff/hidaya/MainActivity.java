@@ -78,6 +78,7 @@ public class MainActivity extends Activity {
             "/js/tajlearn.js",
             "/js/hajj.js",
             "/js/sources.js",
+            "/js/ios-bridge.js",
             "/js/manzil.js",
             "/js/mosque.js",
             "/js/assistant.js",

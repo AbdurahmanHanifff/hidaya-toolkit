@@ -1,0 +1,6 @@
+{
+  "appId": "io.github.abdurahmanhanifff.hidaya",
+  "appName": "The Muslim’s Companion",
+  "webDir": "../public",
+  "ios": { "contentInset": "never", "backgroundColor": "#071A15" }
+}

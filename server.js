@@ -33,6 +33,7 @@ const files = {
   '/js/mosque.js': ['js/mosque.js', 'text/javascript; charset=utf-8'],
   '/js/hajj.js': ['js/hajj.js', 'text/javascript; charset=utf-8'],
   '/js/sources.js': ['js/sources.js', 'text/javascript; charset=utf-8'],
+  '/js/ios-bridge.js': ['js/ios-bridge.js', 'text/javascript; charset=utf-8'],
   '/js/manzil.js': ['js/manzil.js', 'text/javascript; charset=utf-8'],
   '/js/tajlearn.js': ['js/tajlearn.js', 'text/javascript; charset=utf-8'],
   '/js/history.js': ['js/history.js', 'text/javascript; charset=utf-8'],
