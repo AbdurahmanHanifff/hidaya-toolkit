@@ -68,3 +68,5 @@ Android shell hardening is in development on `codex/hidaya-3.14-hardening`: expl
 - Play prep: release build type (AAB, no self-updater, no install permission, env-only upload key), Build Play bundle workflow, privacy policy draft, listing text, store graphics, docs/PLAY-STORE.md. Nothing submitted; owner steps listed there.
 
 - 3.15 follow-up: docs/GAP-REPORT.md added; HadeethEnc reuse terms confirmed (see docs/SOURCES.md); tajweed data licence still open.
+
+- iOS and Windows prep: Capacitor iOS wrapper (ios-shell, CI compile check), iOS bridge, store screenshots for iPhone/iPad/Windows, PWA manifest hardening, docs/STORES-IOS-WINDOWS.md. Nothing submitted; not run on devices.
