@@ -1,7 +1,7 @@
 name: Development quality checks
 on:
   push:
-    branches: [hidaya-3.14-dev, fix/android-top-bar-background, codex/hidaya-3.14-hardening, play-prep]
+    branches: [hidaya-3.14-dev, fix/android-top-bar-background, codex/hidaya-3.14-hardening]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -42,14 +42,6 @@ jobs:
           report=android/app/build/intermediates/lint_intermediate_text_report/debug/lintReportDebug/lint-results-debug.txt
           if [ -f "$report" ]; then cat "$report"; fi
           exit "$lint_status"
-      - name: Compile the Google Play release bundle (unsigned compile check)
-        run: |
-          gradle -p android :app:bundleRelease --no-daemon
-          test -f android/app/build/outputs/bundle/release/app-release.aab
-          # The Play build must not carry the installer permission.
-          unzip -p android/app/build/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml > release-manifest.bin
-          if grep -aq REQUEST_INSTALL_PACKAGES release-manifest.bin; then echo '::error::Play build still requests REQUEST_INSTALL_PACKAGES'; exit 1; fi
-          grep -aq ACCESS_FINE_LOCATION release-manifest.bin
       - name: Verify APK signature and bundled assets
         run: node tools/verify-apk.js android/app/build/outputs/apk/debug/app-debug.apk --keystore android/app/islam-all-in-one-test.keystore --public public --strict
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

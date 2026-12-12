@@ -20,27 +20,8 @@ android {
             keyPassword 'islamallinone'
         }
     }
-    // Play upload key: supplied only through environment variables (or -P properties) on a trusted machine or CI secret.
-    // Nothing secret is stored in this repository. Without them the release bundle is built unsigned.
-    def uploadStore = System.getenv('HIDAYA_UPLOAD_STORE_FILE') ?: project.findProperty('uploadStoreFile')
-    if (uploadStore) {
-        signingConfigs {
-            upload {
-                storeFile file(uploadStore)
-                storePassword System.getenv('HIDAYA_UPLOAD_STORE_PASSWORD') ?: project.findProperty('uploadStorePassword')
-                keyAlias System.getenv('HIDAYA_UPLOAD_KEY_ALIAS') ?: project.findProperty('uploadKeyAlias')
-                keyPassword System.getenv('HIDAYA_UPLOAD_KEY_PASSWORD') ?: project.findProperty('uploadKeyPassword')
-            }
-        }
-    }
     buildTypes {
-        // debug = the GitHub test build (public test key, can self-update, package id ends in .test)
         debug { applicationIdSuffix '.test'; signingConfig signingConfigs.test }
-        // release = the Google Play build (no self-update, no install permission)
-        release {
-            minifyEnabled false
-            if (uploadStore) signingConfig signingConfigs.upload
-        }
     }
     // The app uses the same page as the website.
     sourceSets { main { assets.srcDirs = ['../../public'] } }
