@@ -4,15 +4,20 @@ const fs = require('node:fs');
 const path = require('node:path');
 const read = p => fs.readFileSync(path.join(__dirname, '..', p), 'utf8');
 
-test('Play (release) build cannot install packages or self-update', () => {
+test('Play (release) build cannot install packages, self-update, or request restricted exact alarms', () => {
   const rel = read('android/app/src/release/AndroidManifest.xml');
   assert.match(rel, /REQUEST_INSTALL_PACKAGES[^>]*tools:node="remove"/);
-  assert.match(read('android/app/src/release/res/values/bools.xml'), /self_update_enabled">false</);
-  assert.match(read('android/app/src/main/res/values/bools.xml'), /self_update_enabled">true</);
+  assert.match(rel, /USE_EXACT_ALARM[^>]*tools:node="remove"/);
+  assert.match(rel, /SCHEDULE_EXACT_ALARM[^>]*tools:remove="android:maxSdkVersion"/);
+  assert.match(read('android/app/src/release/res/values/bools.xml'), /self_update_enabled">false/);
+  assert.match(read('android/app/src/main/res/values/bools.xml'), /self_update_enabled">true/);
   const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java');
   assert.ok(java.includes('canSelfUpdate'));
   assert.ok(java.includes('if (!getResources().getBoolean(R.bool.self_update_enabled)) return "bad";'));
   assert.ok(read('public/index.html').includes('This app updates through Google Play.'));
+  const reminders = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/Reminders.java');
+  assert.ok(reminders.includes('am.canScheduleExactAlarms()'));
+  assert.ok(reminders.includes('am.setAndAllowWhileIdle'), 'must fall back to inexact alarms without special access');
 });
 
 test('release signing comes only from the environment, never from the repository', () => {
