@@ -1,3 +1,5 @@
+# Recovery release: rebuild the exact build-41 source tree after main was restored to that baseline.
+# This republishes the known-good source as the newest test APK; it does not constitute Play Protect clearance.
 name: Build Android APK
 on:
   workflow_dispatch:
