@@ -35,6 +35,13 @@ jobs:
           echo "HIDAYA_UPLOAD_STORE_FILE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
       - name: Build signed release bundle
         run: gradle -p android :app:bundleRelease -PbuildNumber=${{ github.run_number }} --no-daemon
+      - name: Verify final Play manifest permissions
+        run: |
+          unzip -p android/app/build/outputs/bundle/release/app-release.aab base/manifest/AndroidManifest.xml > release-manifest.bin
+          for permission in REQUEST_INSTALL_PACKAGES USE_EXACT_ALARM; do
+            if grep -aq "$permission" release-manifest.bin; then echo "::error::Play bundle contains $permission"; exit 1; fi
+          done
+          grep -aq SCHEDULE_EXACT_ALARM release-manifest.bin
       - name: Confirm it is not signed with the public test key
         run: |
           keytool -printcert -jarfile android/app/build/outputs/bundle/release/app-release.aab | tee cert.txt
