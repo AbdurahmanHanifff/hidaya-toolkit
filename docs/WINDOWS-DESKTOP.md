@@ -15,7 +15,7 @@ The NSIS installer is per-user by default, offers an install location, and creat
 ## Desktop security
 
 - The renderer has context isolation enabled, Node integration disabled and Chromium sandboxing enabled.
-- The app serves a fixed allowlist of local assets on a loopback-only ephemeral port.
+- The app serves a fixed allowlist of local assets on a fixed loopback-only port so local browser storage remains persistent between launches.
 - External links are opened in the system browser; the app does not navigate its privileged window to external sites.
 - No production signing certificate, private key or auto-update credential is bundled.
 
