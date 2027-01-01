@@ -1,0 +1,51 @@
+'use strict';
+
+const { app, BrowserWindow, shell } = require('electron');
+const { createServer } = require('../server');
+
+let server;
+let appOrigin;
+
+function isAppUrl(raw) {
+  try { return new URL(raw).origin === appOrigin; }
+  catch { return false; }
+}
+
+async function openWindow() {
+  server = createServer();
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const address = server.address();
+  appOrigin = 'http://127.0.0.1:' + address.port;
+
+  const window = new BrowserWindow({
+    width:1440, height:940, minWidth:920, minHeight:680,
+    show:false, backgroundColor:'#f6f4ee',
+    title:"The Muslim's Companion", autoHideMenuBar:true,
+    webPreferences:{ contextIsolation:true, nodeIntegration:false, sandbox:true }
+  });
+  window.once('ready-to-show', () => window.show());
+  window.webContents.setWindowOpenHandler(({url}) => {
+    if (!isAppUrl(url)) shell.openExternal(url);
+    return {action:'deny'};
+  });
+  window.webContents.on('will-navigate', (event,url) => {
+    if (!isAppUrl(url)) { event.preventDefault(); shell.openExternal(url); }
+  });
+  window.on('closed', () => { if (BrowserWindow.getAllWindows().length === 0 && server) { server.close(); server = null; } });
+  await window.loadURL(appOrigin);
+}
+
+app.whenReady().then(async () => {
+  app.setAppUserModelId('org.hidayatoolkit.companion');
+  await openWindow();
+  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) openWindow(); });
+}).catch(error => {
+  console.error("Unable to start The Muslim's Companion:", error);
+  app.quit();
+});
+
+app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('before-quit', () => { if (server) server.close(); });
