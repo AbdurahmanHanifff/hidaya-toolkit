@@ -1,0 +1,38 @@
+name: Windows desktop build
+on:
+  push:
+    branches: [revamp/windows-desktop]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: windows-desktop-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Run existing application tests
+        run: npm test
+      - name: Check desktop entry point
+        run: node --check electron/main.cjs
+      - name: Build Windows installer and portable executable
+        run: npm run build:win
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: hidaya-toolkit-windows-x64
+          path: |
+            dist-windows/*.exe
+            dist-windows/*.blockmap
+          if-no-files-found: error
+          retention-days: 14
