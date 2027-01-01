@@ -22,7 +22,7 @@ async function openWindow() {
   server = createServer();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    server.listen(43821, '127.0.0.1', resolve);
   });
   const address = server.address();
   appOrigin = 'http://127.0.0.1:' + address.port;
