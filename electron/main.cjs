@@ -6,6 +6,13 @@ const { createServer } = require('../server');
 let server;
 let appOrigin;
 
+function closeServer() {
+  if (!server) return;
+  const active = server;
+  server = null;
+  if (active.listening) active.close();
+}
+
 function isAppUrl(raw) {
   try { return new URL(raw).origin === appOrigin; }
   catch { return false; }
@@ -34,7 +41,7 @@ async function openWindow() {
   window.webContents.on('will-navigate', (event,url) => {
     if (!isAppUrl(url)) { event.preventDefault(); shell.openExternal(url); }
   });
-  window.on('closed', () => { if (BrowserWindow.getAllWindows().length === 0 && server) { server.close(); server = null; } });
+  window.on('closed', () => { if (BrowserWindow.getAllWindows().length === 0) closeServer(); });
   await window.loadURL(appOrigin);
 }
 
@@ -48,4 +55,4 @@ app.whenReady().then(async () => {
 });
 
 app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', () => { if (server) server.close(); });
+app.on('before-quit', closeServer);
