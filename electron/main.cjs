@@ -18,6 +18,13 @@ function isAppUrl(raw) {
   catch { return false; }
 }
 
+function openExternalSafely(raw) {
+  try {
+    const url = new URL(raw);
+    if (['https:', 'http:', 'mailto:'].includes(url.protocol)) shell.openExternal(url.href);
+  } catch { /* Ignore malformed or unsupported external URLs. */ }
+}
+
 async function openWindow() {
   server = createServer();
   await new Promise((resolve, reject) => {
@@ -35,11 +42,11 @@ async function openWindow() {
   });
   window.once('ready-to-show', () => window.show());
   window.webContents.setWindowOpenHandler(({url}) => {
-    if (!isAppUrl(url)) shell.openExternal(url);
+    if (!isAppUrl(url)) openExternalSafely(url);
     return {action:'deny'};
   });
   window.webContents.on('will-navigate', (event,url) => {
-    if (!isAppUrl(url)) { event.preventDefault(); shell.openExternal(url); }
+    if (!isAppUrl(url)) { event.preventDefault(); openExternalSafely(url); }
   });
   window.on('closed', () => { if (BrowserWindow.getAllWindows().length === 0) closeServer(); });
   await window.loadURL(appOrigin);
