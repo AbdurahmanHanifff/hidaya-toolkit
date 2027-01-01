@@ -42,6 +42,7 @@ test('Electron renderer is isolated from Node and external navigation is denied'
   assert.match(source, /contextIsolation:\s*true/);
   assert.match(source, /nodeIntegration:\s*false/);
   assert.match(source, /sandbox:\s*true/);
+  assert.match(source, /requestSingleInstanceLock/);
   assert.match(source, /setWindowOpenHandler/);
   assert.match(source, /will-navigate/);
   assert.match(source, /listen\(43821, '127\.0\.0\.1'/);
