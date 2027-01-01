@@ -45,14 +45,26 @@ async function openWindow() {
   await window.loadURL(appOrigin);
 }
 
-app.whenReady().then(async () => {
-  app.setAppUserModelId('org.hidayatoolkit.companion');
-  await openWindow();
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) openWindow(); });
-}).catch(error => {
-  console.error("Unable to start The Muslim's Companion:", error);
+const hasSingleInstanceLock = app.requestSingleInstanceLock();
+if (!hasSingleInstanceLock) {
   app.quit();
-});
-
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
-app.on('before-quit', closeServer);
+} else {
+  app.on('second-instance', () => {
+    const existing = BrowserWindow.getAllWindows()[0];
+    if (existing) {
+      if (existing.isMinimized()) existing.restore();
+      existing.show();
+      existing.focus();
+    }
+  });
+  app.whenReady().then(async () => {
+    app.setAppUserModelId('org.hidayatoolkit.companion');
+    await openWindow();
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) openWindow(); });
+  }).catch(error => {
+    console.error("Unable to start The Muslim's Companion:", error);
+    app.quit();
+  });
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+  app.on('before-quit', closeServer);
+}
