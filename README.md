@@ -53,3 +53,8 @@ Adhkar & Duas centre (graded hadith and Quran only), Ask with sources (offline s
 
 ## Version 3.1 (in development)
 Mosque times, Manzil, tajweed lessons, seven riwayat, madhab-linked IslamQA, improved Ask, history charts, more tests. See `docs/ROADMAP.md`, `docs/AUDIT.md` and `docs/RISKS.md`. Check an APK with `node tools/verify-apk.js <apk> --keystore android/app/islam-all-in-one-test.keystore --public public`.
+
+
+## Windows desktop
+
+A Windows x64 desktop edition is being prepared on the `revamp/windows-desktop` branch. It packages the offline-first app in a native desktop window and builds both an NSIS installer and a portable executable. Build instructions and security notes are in [docs/WINDOWS-DESKTOP.md](docs/WINDOWS-DESKTOP.md). CI artifacts are available from the branch's successful Windows workflow run once that workflow is enabled; they are not a signed Microsoft Store release.
