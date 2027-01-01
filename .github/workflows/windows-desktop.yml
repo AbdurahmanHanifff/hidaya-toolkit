@@ -2,8 +2,6 @@ name: Windows desktop build
 on:
   push:
     branches: [revamp/windows-desktop]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
