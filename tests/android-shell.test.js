@@ -48,10 +48,11 @@ test('Android serves every public asset with its correct MIME family', () => {
   assert.ok(marker >= 0 && listStart >= 0 && listEnd > listStart, 'BUNDLED allowlist must be parseable');
   const listBody = java.slice(java.indexOf('(', listStart) + 1, listEnd);
   const bundled = new Set([...listBody.matchAll(/"\/([^"]+)"/g)].map(m => m[1]));
-  const publicFiles = new Set(walk(path.join(root, 'public')));
+  const publicFiles = new Set(walk(path.join(root, 'public')).map(file => file.split(path.sep).join('/')));
   for (const file of publicFiles) assert.ok(bundled.has(file), 'Android asset allowlist missing public/' + file);
   for (const [suffix, mime] of [
     ['.png', 'image/png'],
+    ['.css', 'text/css'],
     ['.webmanifest', 'application/manifest+json'],
     ['.txt', 'text/plain'],
     ['.woff2', 'font/woff2'],
