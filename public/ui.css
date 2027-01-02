@@ -756,3 +756,54 @@ html body footer {
     outline: 2px solid Highlight;
   }
 }
+
+
+/* Mid-size landscape tablets need a tighter work area than full desktop monitors. */
+@media (min-width: 900px) and (max-width: 1119px) and (min-height: 500px) and (orientation: landscape) {
+  html body {
+    padding: 24px 24px 68px 264px;
+  }
+
+  html body .wrap {
+    width: 100%;
+    max-width: none;
+  }
+
+  html body .bnav {
+    left: 16px;
+    top: 16px;
+    bottom: 16px;
+    width: 220px;
+  }
+
+  html body .player {
+    left: 264px;
+    right: 24px;
+  }
+
+  html body #tab-home.active {
+    grid-template-columns: minmax(270px, 300px) minmax(0, 1fr);
+    column-gap: 18px;
+  }
+
+  html body #tab-home.active > .hero {
+    min-height: 366px;
+    padding: 23px 18px;
+  }
+
+  html body #tab-home .hero .ringwrap {
+    width: 168px;
+  }
+
+  html body #tab-home .quick {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-block: 8px 14px;
+  }
+
+  html body #tab-home .qk {
+    min-height: 82px;
+    padding: 10px;
+    border-radius: 16px;
+  }
+}
