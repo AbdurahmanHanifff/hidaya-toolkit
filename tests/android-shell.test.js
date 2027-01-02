@@ -109,3 +109,24 @@ test('development quality workflow builds and verifies a debug APK without publi
   assert.ok(!workflow.includes('gh release create'));
   assert.ok(!workflow.includes('softprops/action-gh-release'));
 });
+
+
+test('Android app and external-page chrome use the premium native palette', () => {
+  const manifest = read('android/app/src/main/AndroidManifest.xml');
+  const styles = read('android/app/src/main/res/values/styles.xml');
+  const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java');
+  assert.ok(manifest.includes('android:theme="@style/AppTheme"'));
+  assert.ok(styles.includes('android:windowBackground">#F3F6F2'));
+  assert.ok(styles.includes('android:colorAccent">#176B53'));
+  assert.ok(java.includes('Color.rgb(243, 246, 242)'));
+  assert.ok(java.includes('Color.rgb(18, 63, 50)'));
+});
+
+test('PWA cache revision explicitly includes the refreshed UI stylesheet', () => {
+  const sw = read('public/sw.js');
+  const manifest = read('public/manifest.webmanifest');
+  assert.ok(sw.includes("const CACHE = 'hidaya-v40'"));
+  assert.ok(sw.includes("['/', '/ui.css', '/manifest.webmanifest'"));
+  assert.ok(manifest.includes('"background_color":"#f3f6f2"'));
+  assert.ok(manifest.includes('"theme_color":"#176b53"'));
+});

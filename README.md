@@ -57,4 +57,4 @@ Mosque times, Manzil, tajweed lessons, seven riwayat, madhab-linked IslamQA, imp
 
 ## Windows desktop
 
-A Windows x64 installer and portable app are available under Releases. They are not code-signed, so Windows may warn before running them. Build instructions and security notes are in [docs/WINDOWS-DESKTOP.md](docs/WINDOWS-DESKTOP.md).
+A Windows x64 installer and portable app are built for reviewed changes and attached to the matching GitHub test release after the Android test build succeeds. They are not code-signed, so Windows may warn before running them. The Windows version shares the Android design system and offline data. Build instructions and security notes are in [docs/WINDOWS-DESKTOP.md](docs/WINDOWS-DESKTOP.md).

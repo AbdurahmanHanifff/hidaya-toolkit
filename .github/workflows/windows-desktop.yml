@@ -1,30 +1,48 @@
 name: Windows desktop build
+
 on:
   push:
     branches: [revamp/windows-desktop]
+  pull_request:
+    branches: [main]
+  workflow_run:
+    workflows: ["Build Android APK"]
+    types: [completed]
   workflow_dispatch:
+
 permissions:
   contents: read
+
 concurrency:
-  group: windows-desktop-${{ github.ref }}
+  group: windows-desktop-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
+
 jobs:
   windows:
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || (github.event_name == 'pull_request' && github.event.pull_request.head.sha || github.sha) }}
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Install dependencies
-        run: npm install
-      - name: Run existing application tests
+        run: npm install --no-audit --no-fund
+      - name: Run application and desktop security tests
         run: npm test
       - name: Check desktop entry point
         run: node --check electron/main.cjs
       - name: Build Windows installer and portable executable
         run: npm run build:win
+      - name: Verify Windows build outputs
+        shell: pwsh
+        run: |
+          $installers = Get-ChildItem dist-windows -Filter *.exe
+          if ($installers.Count -lt 2) { throw "Expected an installer and a portable executable; found $($installers.Count)." }
+          $installers | ForEach-Object { Write-Host "$($_.Name) — $($_.Length) bytes" }
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: hidaya-toolkit-windows-x64
@@ -32,23 +50,38 @@ jobs:
             dist-windows/*.exe
             dist-windows/*.blockmap
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
 
   release:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    if: ${{ (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main') || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') }}
     needs: windows
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: hidaya-toolkit-windows-x64
           path: windows
-      - name: Attach Windows builds to the latest release
+      - name: Attach Windows builds to the matching Android test release
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_run' && format('v3.15-test.{0}', github.event.workflow_run.run_number) || '' }}
+        shell: bash
         run: |
-          tag=$(gh api "repos/$GH_REPO/releases/latest" -q .tag_name)
-          gh release upload "$tag" windows/*.exe --clobber
+          set -euo pipefail
+          if [ -n "$RELEASE_TAG" ]; then
+            tag="$RELEASE_TAG"
+          else
+            tag=$(gh api "repos/$GH_REPO/releases/latest" -q .tag_name)
+          fi
+          gh release view "$tag" --repo "$GH_REPO" >/dev/null
+          shopt -s nullglob
+          assets=(windows/*.exe windows/*.blockmap)
+          if [ "${#assets[@]}" -lt 2 ]; then
+            echo "Expected both Windows executables and their build metadata."
+            exit 1
+          fi
+          gh release upload "$tag" "${assets[@]}" --clobber --repo "$GH_REPO"
+          echo "Windows installer and portable build attached to $tag."
