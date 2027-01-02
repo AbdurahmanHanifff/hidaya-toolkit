@@ -4,7 +4,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { createServer } = require('../server');
 
-test('desktop server exposes the redesigned stylesheet and app shell', async (t) => {
+test('desktop server exposes the responsive design system and application shell', async (t) => {
   const server = createServer();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
@@ -22,7 +22,10 @@ test('desktop server exposes the redesigned stylesheet and app shell', async (t)
   assert.match(await home.text(), /href="\/ui\.css"/);
   assert.equal(stylesheet.status, 200);
   assert.match(stylesheet.headers.get('content-type'), /text\/css/);
-  assert.match(await stylesheet.text(), /@media \(min-width:980px\)/);
+  const css = await stylesheet.text();
+  assert.match(css, /@media \(min-width:\s*900px\)/);
+  assert.match(css, /html body \.bnav::before/);
+  assert.match(css, /html body #tab-home\.active/);
 });
 
 test('desktop server rejects paths outside the explicit asset allowlist', async (t) => {
