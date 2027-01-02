@@ -906,9 +906,9 @@ html:root { --bg: #f7f8f5; --card: #ffffff; --accent: #1b6b4a; }
 html:root[data-theme="dark"] { --bg: #0e1412; --card: #141c19; --accent: #6fc7a0; }
 html body .rtime, html body .hs-d, html body .wheel, html body .dialinfo, html body .qcap, html body .result { font-variant-numeric: tabular-nums; }
 
-html body #tab-home .quick { display: flex; overflow-x: auto; gap: 10px; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); }
-html body #tab-home .quick .qk { flex: 0 0 76px; scroll-snap-align: start; }
-html body #tab-home .quick::after { content: ""; flex: 0 0 24px; }
+@media (max-width: 699px) { html body #tab-home .quick { display: flex; overflow-x: auto; gap: 10px; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px; -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent); mask-image: linear-gradient(90deg, #000 88%, transparent); } }
+@media (max-width: 699px) { html body #tab-home .quick .qk { flex: 0 0 76px; scroll-snap-align: start; } }
+@media (max-width: 699px) { html body #tab-home .quick::after { content: ""; flex: 0 0 24px; } }
 
 .wheel { position: relative; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior: contain; gap: 4px; padding: 6px calc(50% - 28px); margin: 4px 0 10px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); -webkit-mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); mask-image: linear-gradient(90deg, transparent, #000 25%, #000 75%, transparent); }
 .wheel > div { flex: 0 0 56px; scroll-snap-align: center; text-align: center; padding: 8px 0; border-radius: 10px; color: var(--muted); opacity: .6; cursor: pointer; }
