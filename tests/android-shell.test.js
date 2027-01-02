@@ -10,11 +10,11 @@ const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =
     ? walk(path.join(dir, entry.name)).map(file => path.join(entry.name, file))
     : [entry.name]);
 
-test('Android 11+ explicitly draws edge-to-edge with transparent system bars', () => {
+test('Android 11+ keeps the status bar on the themed surface to prevent a black strip', () => {
   const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java');
   for (const expected of [
     'getWindow().setDecorFitsSystemWindows(false);',
-    'window.setStatusBarColor(Color.TRANSPARENT);',
+    'window.setStatusBarColor(surface);',
     'window.setNavigationBarColor(Color.TRANSPARENT);',
     'WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS',
     'WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS',
@@ -26,7 +26,7 @@ test('Android 11+ explicitly draws edge-to-edge with transparent system bars', (
     'return WindowInsets.CONSUMED;',
     'if (frame != null) frame.setBackgroundColor(surface);',
     'if (web != null) web.setBackgroundColor(surface);'
-  ]) assert.ok(java.includes(expected), 'missing edge-to-edge setting: ' + expected);
+  ]) assert.ok(java.includes(expected), 'missing system-bar setting: ' + expected);
   assert.ok(java.includes('window.setStatusBarColor(surface);'), 'legacy status bar fallback missing');
   assert.ok(java.includes('window.setNavigationBarColor(surface);'), 'legacy navigation bar fallback missing');
 });
