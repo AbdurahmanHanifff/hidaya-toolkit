@@ -1,5 +1,5 @@
-# Android test previews use the public test signing key and remain GitHub pre-releases.
-# They are not the app's stable auto-update target and are not Play Store releases.
+# Every successful build of main is published as the latest release, so the in-app updater offers it.
+# The APK is signed with the public test key and is not a Play Store release.
 name: Build Android APK
 on:
   workflow_dispatch:
@@ -45,13 +45,13 @@ jobs:
           {
             git log -1 --pretty=%s
             echo
-            echo "Android test preview. Download islam-all-in-one.apk under Assets and install only for testing after backing up your data."
+            echo "Download islam-all-in-one.apk under Assets. Back up your data before installing."
             echo "Builds before 2.6 used a different signing key: if one will not install, uninstall it once first (this erases saved settings)."
-            echo "GitHub pre-release only: it is not offered by the in-app stable update check and is not a Play Store release."
+            echo "Not a Play Store release."
             echo "Play Protect and physical-device behaviour have not been certified by CI. General guidance only, not a fatwa."
           } > notes.txt
           gh release create "v3.15-test.${{ github.run_number }}" islam-all-in-one.apk hidaya-toolkit.apk \
             --target "${{ github.sha }}" \
-            --title "The Muslim’s Companion 3.15 (test build ${{ github.run_number }})" \
+            --title "The Muslim’s Companion 3.15 (build ${{ github.run_number }})" \
             --notes-file notes.txt \
-            --prerelease
+            --latest
