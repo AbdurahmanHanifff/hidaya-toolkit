@@ -1,4 +1,4 @@
-/* Small UI pieces: WheelPicker, PrayerDial and the Qibla caption. They only mirror values into existing
+/* Small UI pieces: WheelPicker and the Qibla caption. They only mirror values into existing
    inputs; all calculations stay where they were. */
 (function(){
   const $=id=>document.getElementById(id);
@@ -54,14 +54,6 @@
     new MutationObserver(build).observe(rows,{childList:true}); build();
   }
 
-  /* PrayerDial: tap a name to see its time today. */
-  function prayerDial(){
-    const dial=$('dial'); if(!dial) return;
-    dial.addEventListener('click',e=>{ const b=e.target.closest('button[data-p]'); if(!b||typeof validLoc!=='function'||!validLoc(cur)) return;
-      const t=timesFor(dayAt(0)).t, v=t[b.dataset.p.toLowerCase()];
-      $('dialInfo').textContent=b.dataset.p+' today: '+(isFinite(v)?hm(v):'not available here'); });
-  }
-
   function qiblaCaption(){
     const deg=$('qiblaDeg'), cap=$('qiblaCap'); if(!deg||!cap) return;
     const dirs=['N','NE','E','SE','S','SW','W','NW'];
@@ -80,5 +72,5 @@
     addEventListener('online',online); addEventListener('offline',online); online();
   }
 
-  addEventListener('load',()=>{ weights('goldGrams','Gold weight in grams'); weights('silverGrams','Silver weight in grams'); currencyWheel(); jamaahWheels(); prayerDial(); qiblaCaption(); zakatExtras(); });
+  addEventListener('load',()=>{ weights('goldGrams','Gold weight in grams'); weights('silverGrams','Silver weight in grams'); currencyWheel(); jamaahWheels(); qiblaCaption(); zakatExtras(); });
 })();

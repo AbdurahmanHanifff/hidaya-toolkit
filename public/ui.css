@@ -918,16 +918,31 @@ html body .rtime, html body .hs-d, html body .wheel, html body .dialinfo, html b
 .jcell { min-width: 0; } .jcell input { width: 100%; }
 html body .mqr { align-items: start; }
 
-html body .hero:not(.unset) .dial { pointer-events: none; }
-html body .dial button { position: absolute; pointer-events: auto; background: none; border: 0; padding: 8px 2px; margin-top: -8px; font: 600 .8rem/1 "Source Sans 3", sans-serif; color: var(--muted); white-space: nowrap; cursor: pointer; }
-html body .dial button.on { color: var(--accent); font-weight: 800; }
-html body .dial button::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: currentColor; opacity: .6; }
-html body .dialinfo { margin: 0; min-height: 1.4em; color: var(--muted); }
-html body .hero.unset .dialinfo { display: none; }
-
 html body .zmode { display: block; width: 100%; text-align: left; background: none; border: 0; padding: 0 0 8px; font: 700 .9rem "Source Sans 3", sans-serif; color: var(--accent); cursor: pointer; }
 html body .compass .inter { font-size: 10px; fill: var(--muted); font-weight: 600; }
 html body .compass .kaaba { fill: #111; stroke: #c3a15a; } html body .compass .band { fill: #c3a15a; }
 html body .compass #arrow.off { opacity: .3; }
 html body .qcap { font-weight: 700; margin-top: 4px; }
 html body #tab-home input#gSearch { padding-left: 46px !important; }
+
+/* Prayer dial: name and time at each point */
+html body .dial span { display: grid; gap: 1px; line-height: 1.15; margin-top: -8px; }
+html body .dial span::before { display: none; }
+html body .dial b { font-weight: 700; font-size: .8rem; }
+html body .dial small { font-size: .74rem; font-variant-numeric: tabular-nums; }
+html body .dial span.on { color: var(--accent); }
+html body .dial .d4, html body .dial .d5 { text-align: right; }
+html body .dial .d0 { top: -10%; }
+@media (max-width: 380px) {
+  html body #tab-home .hero:not(.unset) .ringwrap { width: 164px; height: 164px; }
+  html body .dial .d1, html body .dial .d2 { margin-left: 8px; }
+  html body .dial .d4, html body .dial .d5 { margin-right: 8px; }
+  html body #tab-home .hero:not(.unset) .rtime { font-size: 1.5rem; }
+}
+@media (min-width: 900px) and (orientation: landscape) {
+  html body #tab-home.active > .hero:not(.unset) { padding-inline: 0; overflow: visible; }
+  html body #tab-home .hero:not(.unset) .ringwrap { width: 156px; height: 156px; }
+  html body #tab-home .hero:not(.unset) .rtime { font-size: 1.4rem; }
+  html body #tab-home .dial .d1, html body #tab-home .dial .d2 { margin-left: 8px; }
+  html body #tab-home .dial .d4, html body #tab-home .dial .d5 { margin-right: 8px; }
+}
