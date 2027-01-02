@@ -2,7 +2,7 @@ name: Windows desktop build
 
 on:
   push:
-    branches: [revamp/windows-desktop, revamp/premium-experience]
+    branches: [revamp/windows-desktop]
   pull_request:
     branches: [main]
   workflow_run:
