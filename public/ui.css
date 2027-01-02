@@ -1,57 +1,758 @@
-/* Desktop and tablet experience. Mobile keeps the existing compact navigation. */
-:root { --ui-radius:20px; --ui-shadow:0 14px 38px rgba(20,38,30,.075); }
-html { scroll-behavior:smooth; }
-body { -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility; }
-button,input,select,textarea { -webkit-tap-highlight-color:transparent; }
-button { transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease,border-color .16s ease; }
-button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent); outline-offset:3px; }
-.card,.result { border-radius:var(--ui-radius); box-shadow:var(--ui-shadow); }
-.card { padding:clamp(16px,2vw,24px); }
-.card h2 { font-size:clamp(1.2rem,1.5vw,1.5rem); }
-.btn { min-height:42px; font-weight:650; }
-input,select,textarea { min-height:42px; }
-.gsearch { box-shadow:0 8px 24px rgba(20,38,30,.06); }
-.bnav button { min-height:46px; }
-@media (min-width:980px) {
-  body { padding:24px 34px 64px 286px; }
-  .wrap { width:min(100%,1560px); max-width:none; margin:0 auto; }
-  .appbar { position:sticky; top:0; z-index:20; margin:-4px 0 22px; padding:16px 0 18px; background:color-mix(in srgb,var(--bg) 90%,transparent); -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px); border-bottom:1px solid color-mix(in srgb,var(--line) 75%,transparent); }
-  .appbar h1 { font-size:clamp(1.8rem,2.5vw,2.5rem); }
-  .appbar .sub { font-size:.95rem; }
-  .bnav { left:20px; top:22px; bottom:22px; translate:none; transform:none; width:238px; padding:18px 12px; flex-direction:column; align-items:stretch; justify-content:flex-start; gap:7px; border-radius:24px; background:var(--card); border:1px solid var(--line); box-shadow:0 18px 48px rgba(10,30,22,.10); overflow-y:auto; }
-  .bnav::before { content:"THE MUSLIM'S COMPANION"; display:block; padding:12px 10px 20px; color:var(--accent); font-size:.68rem; font-weight:800; letter-spacing:.12em; }
-  .bnav button { flex:0 0 auto; min-height:48px; flex-direction:row; justify-content:flex-start; gap:13px; padding:10px 14px; border-radius:14px; text-align:left; font-size:.9rem; }
-  .bnav svg { width:21px; height:21px; flex:0 0 21px; }
-  .bnav button.on { box-shadow:inset 3px 0 var(--accent); }
-  .player { left:286px; right:34px; bottom:18px; max-width:900px; margin:0 auto; }
-  body.has-player { padding-bottom:160px; }
-  .hero { padding:clamp(22px,3vw,38px); border-radius:26px; }
-  .ringwrap { width:min(220px,18vw); }
-  .quick { grid-template-columns:repeat(4,minmax(120px,1fr)); gap:14px; }
-  .qk { min-height:104px; justify-content:center; border-radius:18px; font-size:.9rem; }
-  .tab.active { min-height:60vh; }
-  #tab-home .homesafar { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px 18px; }
-  #tab-home .homesafar .hs-v { grid-column:1; }
-  #tab-home .homesafar .hs-d { grid-column:2; grid-row:1 / span 2; font-size:1.35rem; }
-  .grid { gap:14px; }
-  .tile { min-height:132px; border-radius:20px; }
-  #qHome { gap:22px; }
-  .qside,.qmain { min-width:0; }
-  .sheet { max-width:760px; }
+/*
+ * Hidayah / The Muslim's Companion — premium interface layer
+ * Visual-only overrides: navigation, layout, surfaces and interaction states.
+ * The application logic, data sources and offline behaviour remain untouched.
+ */
+
+:root {
+  --ui-radius: 22px;
+  --ui-radius-sm: 14px;
+  --ui-shadow: 0 12px 34px rgba(18, 42, 32, .065);
+  --ui-shadow-raised: 0 22px 58px rgba(18, 42, 32, .12);
+  --ui-accent: #176b53;
+  --ui-accent-deep: #104c3c;
+  --ui-gold: #b58a43;
 }
-@media (min-width:1280px) {
-  body { padding-right:48px; padding-left:304px; }
-  .wrap { width:min(100%,1660px); }
-  .bnav { width:252px; left:24px; }
-  .appbar { margin-bottom:26px; }
-  .card { margin-bottom:16px; }
-  .quick { grid-template-columns:repeat(4,minmax(145px,1fr)); }
-  #qHome { grid-template-columns:minmax(280px,.85fr) minmax(0,1.5fr); }
-  #qRead .book { max-width:1180px; margin-inline:auto; }
+
+/* The extra html selector deliberately outranks the legacy inline theme tokens. */
+html:root {
+  --bg: #f3f6f2;
+  --card: #fffefa;
+  --ink: #172a22;
+  --muted: #6b7c73;
+  --accent: var(--ui-accent);
+  --accent-soft: #e6f0e9;
+  --line: #dfe7df;
+  --gold: var(--ui-gold);
+  --gold-soft: #f5ecd9;
+  --radius: var(--ui-radius);
+  --radius-s: var(--ui-radius-sm);
+  --shadow: var(--ui-shadow);
 }
-@media (max-width:979px) {
-  body { padding-bottom:calc(96px + env(safe-area-inset-bottom,0px)); }
+
+@media (prefers-color-scheme: dark) {
+  html:root:not([data-theme="light"]) {
+    --bg: #0d1713;
+    --card: #14221b;
+    --ink: #edf3ed;
+    --muted: #a3b3a8;
+    --accent: #75c8a5;
+    --accent-soft: #1b392d;
+    --line: #2a3c31;
+    --gold: #d9b66e;
+    --gold-soft: #3b321d;
+    --shadow: 0 14px 36px rgba(0, 0, 0, .32);
+  }
 }
-@media (prefers-reduced-motion:reduce) {
-  *,*::before,*::after { scroll-behavior:auto!important; animation-duration:.01ms!important; transition-duration:.01ms!important; }
+
+html:root[data-theme="dark"] {
+  --bg: #0d1713;
+  --card: #14221b;
+  --ink: #edf3ed;
+  --muted: #a3b3a8;
+  --accent: #75c8a5;
+  --accent-soft: #1b392d;
+  --line: #2a3c31;
+  --gold: #d9b66e;
+  --gold-soft: #3b321d;
+  --shadow: 0 14px 36px rgba(0, 0, 0, .32);
+}
+
+/* Global finish */
+html {
+  min-height: 100%;
+  scroll-behavior: smooth;
+  scroll-padding-top: 88px;
+  scrollbar-gutter: stable;
+}
+
+html body {
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(ellipse at 78% -18%, color-mix(in srgb, var(--accent-soft) 82%, transparent), transparent 48%),
+    var(--bg);
+  font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: 15.5px;
+  line-height: 1.58;
+  letter-spacing: .006em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html body .wrap {
+  width: min(100%, 820px);
+  max-width: 820px;
+  margin-inline: auto;
+}
+
+button,
+input,
+select,
+textarea {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html body button {
+  font-family: inherit;
+}
+
+html body button:focus-visible,
+html body a:focus-visible,
+html body input:focus-visible,
+html body select:focus-visible,
+html body textarea:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 58%, transparent);
+  outline-offset: 3px;
+}
+
+html body .appbar {
+  min-height: 76px;
+  gap: 14px;
+  padding-block: 14px 12px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 76%, transparent);
+}
+
+html body .appbar h1 {
+  color: var(--ink);
+  font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(1.55rem, 4vw, 2.1rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}
+
+html body .appbar .sub {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: .88rem;
+  letter-spacing: .01em;
+}
+
+html body .appbar .back,
+html body .appbar .gear {
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--card);
+  box-shadow: 0 3px 12px rgba(18, 42, 32, .055);
+}
+
+html body .card {
+  padding: clamp(17px, 2.3vw, 25px);
+  margin-bottom: 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--ui-radius);
+  background: var(--card);
+  box-shadow: var(--ui-shadow);
+}
+
+html body .card h2 {
+  margin-bottom: 12px;
+  color: var(--ink);
+  font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: clamp(1.12rem, 1.6vw, 1.38rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.025em;
+}
+
+html body .group {
+  margin-top: 28px;
+  margin-bottom: 13px;
+  color: var(--muted);
+  font-family: "Source Sans 3", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .15em;
+}
+
+html body .group::after {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--gold) 56%, var(--line)), transparent);
+  opacity: .8;
+}
+
+html body .btn,
+html body .act {
+  min-height: 44px;
+  border-radius: 13px;
+  font-weight: 650;
+  letter-spacing: .005em;
+  transition: transform .16s ease, box-shadow .18s ease, background-color .18s ease, border-color .18s ease;
+}
+
+html body .btn:not(.alt) {
+  box-shadow: 0 7px 18px -10px color-mix(in srgb, var(--accent) 72%, transparent);
+}
+
+html body input,
+html body select,
+html body textarea {
+  min-height: 44px;
+  border-color: var(--line);
+  border-radius: 13px;
+  background-color: color-mix(in srgb, var(--card) 88%, var(--bg));
+  color: var(--ink);
+  font: inherit;
+  transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+}
+
+html body input::placeholder,
+html body textarea::placeholder {
+  color: color-mix(in srgb, var(--muted) 74%, transparent);
+}
+
+html body .result {
+  border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--line));
+  border-radius: var(--ui-radius);
+  background: linear-gradient(145deg, var(--accent-soft), color-mix(in srgb, var(--card) 76%, var(--accent-soft)));
+  box-shadow: var(--ui-shadow);
+}
+
+html body .big {
+  font-size: clamp(2rem, 5vw, 2.7rem);
+  letter-spacing: -.04em;
+}
+
+html body .hero {
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 28px;
+  background: linear-gradient(145deg, #123f32 0%, #176b53 56%, #268365 100%);
+  box-shadow: 0 24px 54px -28px rgba(9, 54, 39, .72);
+}
+
+html body .hero[data-sky="dawn"] {
+  background: linear-gradient(145deg, #30335e, #80536f 56%, #b46f62);
+}
+
+html body .hero[data-sky="day"] {
+  background: linear-gradient(145deg, #15556a, #176b53 64%, #318b78);
+}
+
+html body .hero[data-sky="dusk"] {
+  background: linear-gradient(145deg, #3e2d58, #76506a 62%, #a36d4a);
+}
+
+html body .hero[data-sky="night"] {
+  background: linear-gradient(145deg, #111b37, #1c3152 62%, #26455b);
+}
+
+html body .hero .herodate,
+html body .hero .rsub {
+  letter-spacing: .035em;
+}
+
+html body .ringwrap {
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .14));
+}
+
+html body .homesafar {
+  border-color: color-mix(in srgb, var(--gold) 34%, var(--line));
+  background: linear-gradient(135deg, color-mix(in srgb, var(--gold-soft) 65%, var(--card)), var(--card) 78%);
+}
+
+html body .homesafar .hs-t {
+  font-size: .68rem;
+  letter-spacing: .16em;
+}
+
+html body .homesafar .hs-d {
+  color: var(--ink);
+  letter-spacing: -.035em;
+}
+
+html body .gsearch {
+  min-height: 54px;
+  padding-inline: 18px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--card);
+  box-shadow: 0 7px 22px rgba(18, 42, 32, .045);
+}
+
+html body .qk {
+  min-height: 92px;
+  border-color: var(--line);
+  border-radius: 19px;
+  background: var(--card);
+  box-shadow: var(--ui-shadow);
+  font-size: .86rem;
+}
+
+html body .qk svg {
+  width: 27px;
+  height: 27px;
+}
+
+html body .tile {
+  min-height: 118px;
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: linear-gradient(145deg, var(--card), color-mix(in srgb, var(--bg) 48%, var(--card)));
+  box-shadow: 0 6px 20px rgba(18, 42, 32, .045);
+}
+
+html body .tile .ico {
+  width: 44px;
+  height: 44px;
+  border-radius: 15px;
+}
+
+html body .continue {
+  border: 1px solid color-mix(in srgb, var(--gold) 40%, transparent);
+  border-radius: 18px;
+  box-shadow: 0 14px 30px -18px rgba(83, 55, 15, .62);
+}
+
+html body .bnav {
+  border: 1px solid color-mix(in srgb, var(--line) 78%, var(--gold));
+  background: color-mix(in srgb, var(--card) 88%, transparent);
+  box-shadow: 0 15px 40px rgba(8, 24, 17, .15);
+  -webkit-backdrop-filter: blur(22px) saturate(1.35);
+  backdrop-filter: blur(22px) saturate(1.35);
+}
+
+html body .bnav button {
+  min-height: 48px;
+  border-radius: 19px;
+  font-weight: 600;
+}
+
+html body .bnav button.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+html body .player {
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  background: color-mix(in srgb, var(--card) 94%, transparent);
+  box-shadow: var(--ui-shadow-raised);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+html body .sheet {
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 26px 26px 0 0;
+  background: var(--bg);
+  box-shadow: 0 -18px 50px rgba(0, 0, 0, .16);
+}
+
+html body .sheethead {
+  padding-block: 18px 14px;
+}
+
+html body table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+html body th {
+  color: var(--muted);
+  font-size: .7rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+html body td,
+html body th {
+  padding: 10px 9px;
+  border-bottom-color: var(--line);
+}
+
+html body a {
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+
+html body footer {
+  color: var(--muted);
+  letter-spacing: .025em;
+}
+
+/* Wide tablets and Windows desktop: a real application shell, not a stretched phone UI. */
+@media (min-width: 900px) and (min-height: 500px) and (orientation: landscape) {
+  html body {
+    padding: 28px 42px 76px 292px;
+  }
+
+  html body .wrap {
+    width: min(100%, 1720px);
+    max-width: 1720px;
+  }
+
+  html body .appbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    min-height: 94px;
+    margin: -4px 0 26px;
+    padding: 12px 8px 20px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    border-bottom: 1px solid var(--line);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+
+  html body .appbar .titles::before {
+    display: block;
+    margin-bottom: 4px;
+    color: var(--accent);
+    content: "THE MUSLIM'S COMPANION";
+    font-size: .62rem;
+    font-weight: 800;
+    letter-spacing: .17em;
+  }
+
+  html body .appbar h1 {
+    font-size: clamp(1.9rem, 2.4vw, 2.65rem);
+  }
+
+  html body .appbar .sub {
+    font-size: .91rem;
+  }
+
+  html body .bnav {
+    position: fixed;
+    z-index: 30;
+    top: 22px;
+    bottom: 22px;
+    left: 22px;
+    display: flex;
+    width: 236px;
+    height: auto;
+    padding: 16px 12px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 7px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: 25px;
+    background: var(--card);
+    box-shadow: 0 20px 54px rgba(8, 28, 18, .11);
+    translate: none;
+    transform: none;
+  }
+
+  html body .bnav::before {
+    display: block;
+    margin: 0 0 12px;
+    padding: 69px 14px 17px;
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 19px;
+    background: linear-gradient(145deg, #123f32, #176b53 70%, #2b8469);
+    color: #fff;
+    content: "THE MUSLIM'S\A COMPANION";
+    white-space: pre;
+    font-size: .72rem;
+    font-weight: 800;
+    line-height: 1.5;
+    letter-spacing: .13em;
+  }
+
+  html body .bnav::after {
+    position: absolute;
+    top: 27px;
+    left: 26px;
+    display: grid;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border: 1px solid rgba(255, 255, 255, .34);
+    border-radius: 10px;
+    color: #f5dfab;
+    content: "✦";
+    font-size: 1.15rem;
+  }
+
+  html body .bnav button {
+    display: flex;
+    width: 100%;
+    min-height: 51px;
+    padding: 10px 13px;
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 13px;
+    border-radius: 14px;
+    color: var(--muted);
+    text-align: left;
+    font-size: .91rem;
+  }
+
+  html body .bnav button.on {
+    color: var(--accent);
+    background: var(--accent-soft);
+    box-shadow: inset 3px 0 var(--accent);
+  }
+
+  html body .bnav button.on svg {
+    transform: translateY(-1px);
+  }
+
+  html body .bnav svg {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+  }
+
+  html body .player {
+    left: 292px;
+    right: 42px;
+    bottom: 18px;
+    max-width: 980px;
+    margin-inline: auto;
+  }
+
+  html body.has-player {
+    padding-bottom: 148px;
+  }
+
+  html body .hero {
+    min-height: 420px;
+    padding: clamp(26px, 3vw, 42px);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  html body .ringwrap {
+    width: min(224px, 19vw);
+  }
+
+  html body #tab-home.active {
+    display: grid;
+    grid-template-columns: minmax(330px, 390px) minmax(0, 1fr);
+    column-gap: clamp(24px, 3vw, 42px);
+    align-items: start;
+    grid-auto-rows: min-content;
+  }
+
+  html body #tab-home.active > .hero {
+    position: sticky;
+    top: 112px;
+    grid-column: 1;
+    grid-row: 1 / span 8;
+  }
+
+  html body #tab-home .homesafar {
+    min-height: 90px;
+    margin-bottom: 4px;
+  }
+
+  html body #tab-home .gsearch {
+    margin-block: 10px 4px;
+  }
+
+  html body #tab-home .quick {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 13px;
+    margin-block: 8px 16px;
+  }
+
+  html body #tab-home .qk {
+    min-height: 108px;
+    border-radius: 19px;
+  }
+
+  html body #tab-home #votd {
+    margin-bottom: 18px;
+  }
+
+  html body .grid {
+    gap: 16px;
+  }
+
+  html body .tile {
+    min-height: 132px;
+    padding: 19px;
+  }
+
+  html body .tab:not(#tab-home):not(#tab-mushaf) {
+    width: min(100%, 1320px);
+    max-width: 1320px;
+    margin-inline: auto;
+  }
+
+  html body #tab-quran,
+  html body #tab-hadith,
+  html body #tab-duas,
+  html body #tab-search,
+  html body #tab-saved {
+    max-width: none;
+  }
+
+  html body .sheet {
+    max-width: 820px;
+  }
+}
+
+@media (min-width: 1280px) and (min-height: 650px) and (orientation: landscape) {
+  html body {
+    padding-right: 54px;
+    padding-left: 310px;
+  }
+
+  html body .bnav {
+    left: 25px;
+    width: 250px;
+  }
+
+  html body .player {
+    left: 310px;
+    right: 54px;
+  }
+
+  html body #tab-home.active {
+    grid-template-columns: minmax(350px, 420px) minmax(0, 1fr);
+    column-gap: 36px;
+  }
+
+  html body #tab-home .quick {
+    gap: 15px;
+  }
+
+  html body .card {
+    margin-bottom: 17px;
+  }
+}
+
+/* Compact tablets retain the familiar bottom navigation and gain better spacing. */
+@media (min-width: 700px) and (max-width: 899px) {
+  html body .wrap {
+    width: min(100%, 980px);
+    max-width: 980px;
+  }
+
+  html body .tab:not(#tab-home, #tab-mushaf) {
+    max-width: 860px;
+    margin-inline: auto;
+  }
+
+  html body .quick {
+    gap: 13px;
+  }
+}
+
+/* Small screens */
+@media (max-width: 699px) {
+  html {
+    scroll-padding-top: 72px;
+  }
+
+  html body {
+    font-size: 15px;
+    padding-bottom: calc(106px + env(safe-area-inset-bottom, 0px));
+  }
+
+  html body .appbar {
+    min-height: 68px;
+    padding-block: 10px 9px;
+  }
+
+  html body .appbar h1 {
+    font-size: clamp(1.35rem, 6vw, 1.7rem);
+  }
+
+  html body .card {
+    padding: 16px;
+    margin-bottom: 12px;
+    border-radius: 19px;
+  }
+
+  html body .hero {
+    border-radius: 23px;
+  }
+
+  html body .qk {
+    min-height: 76px;
+    padding: 10px 4px;
+    gap: 7px;
+    font-size: .78rem;
+  }
+
+  html body .bnav {
+    bottom: calc(9px + env(safe-area-inset-bottom, 0px));
+    width: min(490px, calc(100vw - 20px));
+    padding: 6px;
+  }
+
+  html body .bnav button {
+    min-height: 49px;
+    padding: 7px 2px;
+  }
+
+  html body .bnav svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  html body .player {
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+    width: calc(100% - 20px);
+  }
+
+  html body.has-player {
+    padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Deliberate hover only where a pointer exists; touch users get no sticky hover states. */
+@media (hover: hover) and (pointer: fine) {
+  html body .card:not(.hero):hover,
+  html body .tile:hover,
+  html body .qk:hover {
+    border-color: color-mix(in srgb, var(--accent) 36%, var(--line));
+    box-shadow: var(--ui-shadow-raised);
+  }
+
+  html body .tile:hover,
+  html body .qk:hover {
+    transform: translateY(-2px);
+  }
+
+  html body .btn:hover,
+  html body .act:hover {
+    filter: brightness(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+@media (forced-colors: active) {
+  html body .card,
+  html body .tile,
+  html body .qk,
+  html body .bnav,
+  html body .result {
+    border: 1px solid CanvasText;
+  }
+
+  html body button:focus-visible,
+  html body a:focus-visible,
+  html body input:focus-visible,
+  html body select:focus-visible,
+  html body textarea:focus-visible {
+    outline: 2px solid Highlight;
+  }
 }
