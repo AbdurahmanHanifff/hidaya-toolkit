@@ -641,14 +641,13 @@
     <div class="hero" id="hero">
       <div class="herotop"><span class="herodate" id="heroHijri"></span><button class="chip" id="locChip" onclick="openSettings()"></button></div>
       <div class="ringwrap"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="ring" cx="60" cy="60" r="52"/></svg>
-        <div class="ringtext"><div class="rname" id="heroName">Welcome</div><div class="rtime" id="heroLeft">--</div><div class="rsub" id="heroAt"></div></div><div class="dial" id="dial"><button type="button" data-p="Fajr" class="d0">Fajr</button><button type="button" data-p="Sunrise" class="d1">Sunrise</button><button type="button" data-p="Dhuhr" class="d2">Dhuhr</button><button type="button" data-p="Asr" class="d3">Asr</button><button type="button" data-p="Maghrib" class="d4">Maghrib</button><button type="button" data-p="Isha" class="d5">Isha</button></div></div>
-      <p class="dialinfo" id="dialInfo" aria-live="polite"></p>
+        <div class="ringtext"><div class="rname" id="heroName">Welcome</div><div class="rtime" id="heroLeft">--</div><div class="rsub" id="heroAt"></div></div><div class="dial" id="dial"><span data-p="Fajr" class="d0"><b>Fajr</b><small></small></span><span data-p="Sunrise" class="d1"><b>Sunrise</b><small></small></span><span data-p="Dhuhr" class="d2"><b>Dhuhr</b><small></small></span><span data-p="Asr" class="d3"><b>Asr</b><small></small></span><span data-p="Maghrib" class="d4"><b>Maghrib</b><small></small></span><span data-p="Isha" class="d5"><b>Isha</b><small></small></span></div></div>
       <button class="btn herobtn" id="heroSet" onclick="openSettings()"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.6 6-11a6 6 0 0 0-12 0c0 5.4 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></svg>Set location</button>
     </div>
     <button class="card homesafar" id="homeSafar" type="button" data-go="safar" aria-label="Open Safar">
       <svg class="hs-i" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg><span class="hs-t">Safar Tracker</span><span class="hs-d" id="hsDist">-</span><span class="hs-v" id="hsVerdict">Set your home and current location.</span>
     </button>
-    <input type="search" id="gSearch" class="gsearch" placeholder="Search Quran, hadith, duas and tools..." aria-label="Search everything" autocomplete="off" oninput="queueGlobal()">
+    <input type="search" id="gSearch" class="gsearch" placeholder="Search Quran, hadith, duas..." aria-label="Search everything" autocomplete="off" oninput="queueGlobal()">
     <div id="gOut" hidden></div>
     <div class="quick" role="group" aria-label="Quick actions">
       <button class="qk" data-go="quran" style="--c:#12755a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg><span>Quran</span></button>
@@ -1565,6 +1564,7 @@ function tick(){
   if(!ok){ $('heroName').textContent='Assalamu Alaikum'; $('heroLeft').textContent='--'; $('heroAt').textContent='Set your location for prayer times'; blank(); return; }
   const t=timesFor(dayAt(0)).t;
   $('suhur').textContent=hm(t.fajr); $('iftar').textContent=hm(t.maghrib);
+  document.querySelectorAll('#dial [data-p]').forEach(e=>{ const v=t[e.dataset.p.toLowerCase()]; e.lastElementChild.textContent=isFinite(v)?hm(v):'-'; });
   const range=(n,a,b)=>'<div class="tot"><span>'+n+'</span><span>'+hm(a)+' to '+hm(b)+'</span></div>';
   $('avoid').innerHTML = isFinite(t.sunrise)&&isFinite(t.maghrib) ? range('Sunrise',t.sunrise,t.sunrise+0.25)+range('Midday',t.noon-10/60,t.noon)+range('Sunset',t.sunset-0.25,t.sunset) : '<p class="hint">Not available here today.</p>';
   /* previous and next prayer, including yesterday and tomorrow */
@@ -1575,7 +1575,7 @@ function tick(){
   if(i<1){ $('heroName').textContent='Prayer times'; $('heroLeft').textContent='--'; $('heroAt').textContent='Not available here today'; setRing(0); return; }
   const next=list[i], prev=list[i-1];
   $('heroName').textContent=next.n;
-  document.querySelectorAll('#dial button').forEach(e=>e.classList.toggle('on',e.dataset.p===next.n));
+  document.querySelectorAll('#dial [data-p]').forEach(e=>e.classList.toggle('on',e.dataset.p===next.n));
   $('heroLeft').textContent=clock(Math.max(0,Math.round((next.at-now)*3600)));
   $('heroAt').textContent='at '+hm(next.at);
   setRing((now-prev.at)/(next.at-prev.at));
