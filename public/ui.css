@@ -807,3 +807,41 @@ html body footer {
     border-radius: 16px;
   }
 }
+
+/* ---- Polish: one emerald and gold identity, calmer empty states ---- */
+html body .appbar .gear svg { width: 22px; height: 22px; display: block; margin: auto; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+
+html body .hero,
+html body .hero[data-sky] {
+  border: 1px solid rgba(231, 201, 134, .34);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' fill='none' stroke='%23e7c986' stroke-opacity='.13'%3E%3Cpath d='M16 16h24v24H16zM28 11l17 17-17 17-17-17zM0 28h11M45 28h11M28 0v11M28 45v11'/%3E%3C/svg%3E") center / 56px,
+    radial-gradient(circle at 50% 0%, var(--hero-glow, #1f8566), transparent 70%),
+    linear-gradient(160deg, #0f4d3c, #082b23);
+  box-shadow: 0 22px 40px -24px rgba(6, 50, 38, .8);
+}
+html body .hero[data-sky="dawn"] { --hero-glow: #8a6a4a; }
+html body .hero[data-sky="day"] { --hero-glow: #1f8566; }
+html body .hero[data-sky="dusk"] { --hero-glow: #8a5a2e; }
+html body .hero[data-sky="night"] { --hero-glow: #1d4a63; }
+html body .hero::before,
+html body .hero::after { display: none; }
+html body .hero .herodate { color: #f3dfb0; font-weight: 600; letter-spacing: .03em; }
+html body .hero .ringwrap .prog { stroke: #e7c986; }
+html body #tab-home .hero .herobtn { background: #f3dfb0; border-color: #f3dfb0; color: #0b3a2d; }
+
+/* Before a location is set: no empty ring, just one clear action. */
+html body #tab-home .hero.unset .ringwrap { width: auto; height: auto; aspect-ratio: auto; margin: 22px auto 18px; }
+html body .hero.unset .ringwrap svg,
+html body .hero.unset .rtime { display: none; }
+html body .hero.unset .ringtext { position: static; display: grid; gap: 4px; }
+html body .homesafar.unset .hs-d { display: none; }
+html body .homesafar { position: relative; padding-right: 48px; }
+html body .homesafar::after { content: "\203A"; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 1.7rem; color: var(--muted); }
+
+/* Quick actions: tinted icon wells */
+html body .qk svg { box-sizing: content-box; padding: 9px; border-radius: 14px; background: color-mix(in srgb, var(--c) 14%, transparent); }
+@media (prefers-color-scheme: dark) { html:root:not([data-theme="light"]) .qk svg { stroke: color-mix(in srgb, var(--c) 55%, #fff); } }
+html:root[data-theme="dark"] .qk svg { stroke: color-mix(in srgb, var(--c) 55%, #fff); }
+html body .qk:active, html body .tile:active, html body .homesafar:active { transform: scale(.97); }
+html body #votd { opacity: 1; animation: none; }
