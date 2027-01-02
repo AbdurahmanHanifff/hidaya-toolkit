@@ -52,7 +52,7 @@ test('Electron renderer is isolated from Node and external navigation is denied'
   assert.match(workflow, /pull_request:/);
   assert.match(workflow, /workflow_run:/);
   assert.match(workflow, /npm run build:win/);
-  assert.match(source, /listen\\(43821, '127\\.0\\.0\\.1'/);
+  assert.match(source, /listen\(43821, '127\.0\.0\.1'/);
   assert.match(source, /Menu\.buildFromTemplate/);
   assert.match(source, /role: 'zoomIn'/);
   assert.match(source, /devTools: !app\.isPackaged/);
