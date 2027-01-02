@@ -28,10 +28,12 @@ b=io.BytesIO(); c.convert('P',palette=Image.ADAPTIVE,colors=48).save(b,'PNG',opt
 print('IMG',n,base64.b64encode(b.getvalue()).decode())
 PY
 }
+adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall || true
+sleep 20
 for v in main fix; do
   adb uninstall $PKG >/dev/null 2>&1 || true
   adb install -r -g /tmp/$v.apk
-  for night in no yes; do
+  for night in no; do
     adb shell cmd uimode night $night || true
     shot "api${API}-$v-night_$night"
   done
