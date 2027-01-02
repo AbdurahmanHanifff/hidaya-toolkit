@@ -82,6 +82,7 @@ public class MainActivity extends Activity {
             "/js/manzil.js",
             "/js/mosque.js",
             "/js/assistant.js",
+            "/js/ui-kit.js",
             "/quran-font.woff2",
             "/fonts/amiri-arabic-400.woff2",
             "/fonts/amiri-arabic-700.woff2",

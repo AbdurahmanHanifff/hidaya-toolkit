@@ -641,7 +641,8 @@
     <div class="hero" id="hero">
       <div class="herotop"><span class="herodate" id="heroHijri"></span><button class="chip" id="locChip" onclick="openSettings()"></button></div>
       <div class="ringwrap"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="52"/><circle class="prog" id="ring" cx="60" cy="60" r="52"/></svg>
-        <div class="ringtext"><div class="rname" id="heroName">Welcome</div><div class="rtime" id="heroLeft">--</div><div class="rsub" id="heroAt"></div></div><div class="dial" id="dial" aria-hidden="true"><span data-p="Fajr" class="d0">Fajr</span><span data-p="Sunrise" class="d1">Sunrise</span><span data-p="Dhuhr" class="d2">Dhuhr</span><span data-p="Asr" class="d3">Asr</span><span data-p="Maghrib" class="d4">Maghrib</span><span data-p="Isha" class="d5">Isha</span></div></div>
+        <div class="ringtext"><div class="rname" id="heroName">Welcome</div><div class="rtime" id="heroLeft">--</div><div class="rsub" id="heroAt"></div></div><div class="dial" id="dial"><button type="button" data-p="Fajr" class="d0">Fajr</button><button type="button" data-p="Sunrise" class="d1">Sunrise</button><button type="button" data-p="Dhuhr" class="d2">Dhuhr</button><button type="button" data-p="Asr" class="d3">Asr</button><button type="button" data-p="Maghrib" class="d4">Maghrib</button><button type="button" data-p="Isha" class="d5">Isha</button></div></div>
+      <p class="dialinfo" id="dialInfo" aria-live="polite"></p>
       <button class="btn herobtn" id="heroSet" onclick="openSettings()"><svg class="pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6-5.6 6-11a6 6 0 0 0-12 0c0 5.4 6 11 6 11z"/><circle cx="12" cy="10" r="2"/></svg>Set location</button>
     </div>
     <button class="card homesafar" id="homeSafar" type="button" data-go="safar" aria-label="Open Safar">
@@ -654,6 +655,8 @@
       <button class="qk" data-go="adhkar" style="--c:#9a7d0a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3 11.2V17h6v-2.8A6 6 0 0 0 12 3zM9.5 20h5"/></svg><span>Adhkar</span></button>
       <button class="qk" data-go="qibla" style="--c:#4a5fc1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 7-3 7-3-7z"/></svg><span>Qibla</span></button>
       <button class="qk" data-go="ask" style="--c:#8a4fb3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Ask</span></button>
+      <button class="qk" data-go="duas" style="--c:#b8447a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.500 4.500 0 0 1 9-1 4.500 4.500 0 0 1 9 1c0 6-9 12-9 12z"/></svg><span>Duas</span></button>
+      <button class="qk" data-go="books" style="--c:#7a3b2e"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.5 5l3.800-1 3.200 15.500-3.800.800z"/></svg><span>Library</span></button>
     </div>
     <div class="card votd" id="votd" hidden><h2>Verse of the day</h2><p class="qar votdar" id="votdAr" lang="ar" dir="rtl"></p><p id="votdEn"></p><p class="hint" id="votdRef" style="margin:0 0 8px"></p><button class="act" onclick="votdRead()">Read in context</button></div>
     <button class="continue" id="updBanner" onclick="openSettings();$('updCard').scrollIntoView({block:'center'})" hidden></button>
@@ -683,6 +686,7 @@
   <div class="tab" id="tab-zakat">
     <p class="note rulenote" data-q="zakat"></p>
     <div class="result">
+      <button type="button" class="zmode" id="zMode"></button>
       <div class="tot"><span id="nisabLabel">Nisab threshold</span><span id="nisabVal">-</span></div>
       <div class="tot"><span>Net zakatable wealth</span><span id="netVal">-</span></div>
       <div class="big" id="zakatAmount" style="margin-top:8px">-</div>
@@ -731,6 +735,7 @@
       <p class="hint" id="hawlOut" style="margin:0">Enter the date to see when one lunar year completes.</p>
     </div>
     <p class="note">Zakat is due on wealth held above Nisab for one full lunar year. For partnerships, livestock, agriculture or disputed debts, ask a qualified scholar.</p>
+    <p class="hint" id="netState"></p>
   </div>
 
   <div class="tab" id="tab-safar">
@@ -759,6 +764,7 @@
   </div>
 
   <div class="tab" id="tab-qibla">
+    <p class="hint" id="qiblaStatus"></p>
     <div class="result">
       <div class="big" id="qiblaDeg">-</div>
       <div class="label">Degrees clockwise from true north</div>
@@ -767,8 +773,10 @@
         <g class="ticks"><line x1="120" y1="20" x2="120" y2="30" transform="rotate(0 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(6 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(12 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(18 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(24 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(30 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(36 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(42 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(48 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(54 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(60 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(66 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(72 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(78 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(84 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(90 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(96 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(102 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(108 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(114 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(120 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(126 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(132 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(138 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(144 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(150 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(156 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(162 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(168 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(174 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(180 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(186 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(192 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(198 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(204 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(210 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(216 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(222 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(228 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(234 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(240 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(246 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(252 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(258 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(264 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(270 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(276 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(282 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(288 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(294 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(300 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(306 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(312 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(318 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(324 120 120)"/><line x1="120" y1="20" x2="120" y2="30" transform="rotate(330 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(336 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(342 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(348 120 120)"/><line x1="120" y1="20" x2="120" y2="25" transform="rotate(354 120 120)"/></g>
         <path class="rose" d="M120 56l10 54 54 10-54 10-10 54-10-54-54-10 54-10z"/>
         <g class="dirs"><text x="120" y="48" text-anchor="middle">N</text><text x="196" y="125" text-anchor="middle">E</text><text x="120" y="202" text-anchor="middle">S</text><text x="44" y="125" text-anchor="middle">W</text></g>
-        <g id="arrow" style="transform-origin:120px 120px"><path class="n1" d="M120 34l13 86h-26z"/><path class="n2" d="M120 178l13-58h-26z"/><circle class="hub" cx="120" cy="120" r="8"/></g>
+        <text class="inter" x="173" y="72" text-anchor="middle">NE</text><text class="inter" x="173" y="176" text-anchor="middle">SE</text><text class="inter" x="67" y="176" text-anchor="middle">SW</text><text class="inter" x="67" y="72" text-anchor="middle">NW</text>
+        <g id="arrow" style="transform-origin:120px 120px"><path class="n1" d="M120 34l13 86h-26z"/><path class="n2" d="M120 178l13-58h-26z"/><circle class="hub" cx="120" cy="120" r="8"/><rect class="kaaba" x="109" y="18" width="22" height="22" rx="2"/><rect class="band" x="109" y="23" width="22" height="3"/></g>
       </svg>
+      <div id="qiblaCap" class="qcap"></div>
       <div id="qiblaMag" style="margin-top:6px;font-weight:600"></div>
       <div class="label" id="qiblaDist"></div>
     </div>
@@ -1550,7 +1558,7 @@ function tick(){
   const ok=validLoc(cur);
   $('heroSet').hidden=ok;
   $('hero').classList.toggle('unset',!ok); $('locChip').hidden=!ok;
-  $('locChip').textContent = ok ? (load('place')||'My location') : 'Set location';
+  $('locChip').textContent = ok ? (load('place')?'My location · '+load('place'):'My location') : 'Set location';
   const p=zoneParts(new Date(),zone()), now=p.h+p.min/60+p.s/3600;
   $('hero').dataset.sky = now<5||now>=20 ? 'night' : now<8 ? 'dawn' : now<17 ? 'day' : 'dusk';
   const blank=()=>{ $('suhur').textContent=$('iftar').textContent='-'; $('avoid').innerHTML='<p class="hint">Set your location to see these.</p>'; setRing(0); };
@@ -1567,7 +1575,7 @@ function tick(){
   if(i<1){ $('heroName').textContent='Prayer times'; $('heroLeft').textContent='--'; $('heroAt').textContent='Not available here today'; setRing(0); return; }
   const next=list[i], prev=list[i-1];
   $('heroName').textContent=next.n;
-  document.querySelectorAll('#dial span').forEach(e=>e.classList.toggle('on',e.dataset.p===next.n));
+  document.querySelectorAll('#dial button').forEach(e=>e.classList.toggle('on',e.dataset.p===next.n));
   $('heroLeft').textContent=clock(Math.max(0,Math.round((next.at-now)*3600)));
   $('heroAt').textContent='at '+hm(next.at);
   setRing((now-prev.at)/(next.at-prev.at));
@@ -3620,5 +3628,6 @@ function setTz(z){
   document.addEventListener('visibilitychange', () => { if (!document.hidden) apply(); });
 })();
 </script>
+<script src="/js/ui-kit.js" defer></script>
 </body>
 </html>
