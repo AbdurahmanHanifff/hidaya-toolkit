@@ -66,7 +66,8 @@ async function openWindow() {
   server = createServer();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    // Keep this origin stable so localStorage and IndexedDB survive app restarts.\n    server.listen(43821, '127.0.0.1', resolve);
+    // Keep this origin stable so localStorage and IndexedDB survive app restarts.
+    server.listen(43821, '127.0.0.1', resolve);
   });
   const address = server.address();
   appOrigin = 'http://127.0.0.1:' + address.port;
