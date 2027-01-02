@@ -77,13 +77,21 @@ jobs:
         env:
           PORT: '3999'
           BASE: 'http://127.0.0.1:3999/'
+          SCREENSHOT_DIR: 'artifacts/ui'
         run: |
           set -e
-          for test in tests/e2e.js tests/e2e2.js tests/system-bars.js tests/autoloc.js tests/autoupdate.js tests/hajj.js tests/musafir.js tests/restored.js tests/safar.js tests/share.js tests/sources.js; do
+          for test in tests/e2e.js tests/e2e2.js tests/system-bars.js tests/desktop-ui.js tests/autoloc.js tests/autoupdate.js tests/hajj.js tests/musafir.js tests/restored.js tests/safar.js tests/share.js tests/sources.js; do
             echo "::group::$test"
             node "$test"
             echo "::endgroup::"
           done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: hidaya-ui-layout-previews
+          path: artifacts/ui
+          if-no-files-found: ignore
+          retention-days: 14
       - name: Stop local app
         if: always()
         run: |
