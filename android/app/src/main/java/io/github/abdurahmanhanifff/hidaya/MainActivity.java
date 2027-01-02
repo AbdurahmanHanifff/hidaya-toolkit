@@ -366,8 +366,12 @@ public class MainActivity extends Activity {
         android.view.Window window = getWindow();
         window.getDecorView().setBackgroundColor(surface);
         if (Build.VERSION.SDK_INT >= 30) {
-            // Transparent bars reveal the decor/root background, which is kept in sync with --bg.
-            window.setStatusBarColor(Color.TRANSPARENT);
+            // Keep the status bar on the same opaque theme surface as the app. A
+            // transparent status bar can expose a black decor surface on some
+            // Android/WebView combinations, producing a persistent black strip.
+            // Android 15 may enforce transparent edge-to-edge bars; the decor and
+            // root backgrounds are also updated below to cover that case.
+            window.setStatusBarColor(surface);
             window.setNavigationBarColor(Color.TRANSPARENT);
             final int appearance = WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
                     | WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS;
