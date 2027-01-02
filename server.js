@@ -39,6 +39,7 @@ const files = {
   '/js/history.js': ['js/history.js', 'text/javascript; charset=utf-8'],
   '/js/vault.js': ['js/vault.js', 'text/javascript; charset=utf-8'],
   '/js/assistant.js': ['js/assistant.js', 'text/javascript; charset=utf-8'],
+  '/js/ui-kit.js': ['js/ui-kit.js', 'text/javascript; charset=utf-8'],
   '/riwayat/warsh.js': ['riwayat/warsh.js', 'text/javascript; charset=utf-8'],
   '/riwayat/UthmanicWarsh-v-3.0.woff2': ['riwayat/UthmanicWarsh-v-3.0.woff2', 'font/woff2'],
   '/riwayat/qalun.js': ['riwayat/qalun.js', 'text/javascript; charset=utf-8'],

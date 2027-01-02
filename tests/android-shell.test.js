@@ -125,7 +125,7 @@ test('Android app and external-page chrome use the premium native palette', () =
 test('PWA cache revision explicitly includes the refreshed UI stylesheet', () => {
   const sw = read('public/sw.js');
   const manifest = read('public/manifest.webmanifest');
-  assert.ok(sw.includes("const CACHE = 'hidaya-v42'"));
+  assert.ok(sw.includes("const CACHE = 'hidaya-v43'"));
   assert.ok(sw.includes("['/', '/ui.css', '/manifest.webmanifest'"));
   assert.ok(manifest.includes('"background_color":"#f3f6f2"'));
   assert.ok(manifest.includes('"theme_color":"#176b53"'));
