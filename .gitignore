@@ -7,3 +7,5 @@ android/app/build/
 *.jks
 signing-key-info.txt
 !android/app/islam-all-in-one-test.keystore
+dist-windows/
+release/

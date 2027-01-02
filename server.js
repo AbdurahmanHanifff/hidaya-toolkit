@@ -6,6 +6,7 @@ const path = require('path');
 const files = {
   '/': ['index.html', 'text/html; charset=utf-8'],
   '/index.html': ['index.html', 'text/html; charset=utf-8'],
+  '/ui.css': ['ui.css', 'text/css; charset=utf-8'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
   '/quran.js': ['quran.js', 'text/javascript; charset=utf-8'],
   '/quran-font.woff2': ['quran-font.woff2', 'font/woff2'],
@@ -54,9 +55,8 @@ const files = {
   '/icon-192.png': ['icon-192.png', 'image/png'],
   '/icon-512.png': ['icon-512.png', 'image/png'],
 };
-const port = process.env.PORT || 3000;
-
-http.createServer((req, res) => {
+function createServer() {
+  return http.createServer((req, res) => {
   const url = req.url.split('?')[0];
   if (!Object.prototype.hasOwnProperty.call(files, url)) {
     res.writeHead(404, { 'Content-Type': 'text/plain' });
@@ -71,4 +71,12 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'no-cache', 'X-Content-Type-Options': 'nosniff' });
     res.end(data);
   });
-}).listen(port, '0.0.0.0', () => console.log('Listening on ' + port));
+  });
+}
+
+if (require.main === module) {
+  const port = process.env.PORT || 3000;
+  createServer().listen(port, '0.0.0.0', () => console.log('Listening on ' + port));
+}
+
+module.exports = { createServer };

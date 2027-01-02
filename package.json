@@ -1,7 +1,58 @@
 {
   "name": "hidaya-toolkit",
-  "version": "1.0.0",
+  "version": "3.15.0",
   "private": true,
-  "scripts": { "start": "node server.js", "test": "node --test tests/*.test.js" },
-  "engines": { "node": ">=18" }
+  "description": "The Muslim's Companion — private Islamic tools for desktop and mobile.",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "start:desktop": "electron .",
+    "build:win": "electron-builder --win --x64 --publish never"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "electron": "^45.8.3",
+    "electron-builder": "^26.18.1"
+  },
+  "build": {
+    "appId": "org.hidayatoolkit.companion",
+    "productName": "The Muslim's Companion",
+    "asar": true,
+    "directories": {
+      "output": "dist-windows"
+    },
+    "files": [
+      "electron/**/*",
+      "server.js",
+      "public/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "The Muslim's Companion"
+    }
+  }
 }

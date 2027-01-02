@@ -43,6 +43,7 @@ import java.net.URL;
 public class MainActivity extends Activity {
     private static final java.util.Set<String> BUNDLED = new java.util.HashSet<>(java.util.Arrays.asList(
             "/index.html",
+            "/ui.css",
             "/manifest.webmanifest",
             "/icon-192.png",
             "/icon-512.png",
@@ -160,6 +161,7 @@ public class MainActivity extends Activity {
                 if (path == null || !BUNDLED.contains(path)) return null;
                 String type;
                 if (path.endsWith(".html")) type = "text/html";
+                else if (path.endsWith(".css")) type = "text/css";
                 else if (path.endsWith(".js")) type = "text/javascript";
                 else if (path.endsWith(".png")) type = "image/png";
                 else if (path.endsWith(".webmanifest")) type = "application/manifest+json";
