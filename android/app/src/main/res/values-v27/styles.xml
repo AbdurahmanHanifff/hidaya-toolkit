@@ -2,10 +2,10 @@
 <resources>
     <!-- API 27 adds the light navigation-bar theme attribute; API 26 is handled by MainActivity. -->
     <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
-        <item name="android:colorAccent">#176B53</item>
-        <item name="android:windowBackground">#F3F6F2</item>
-        <item name="android:statusBarColor">#F3F6F2</item>
-        <item name="android:navigationBarColor">#F3F6F2</item>
+        <item name="android:colorAccent">#1F6391</item>
+        <item name="android:windowBackground">#F2F4F6</item>
+        <item name="android:statusBarColor">#F2F4F6</item>
+        <item name="android:navigationBarColor">#F2F4F6</item>
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
         <item name="android:windowActionModeOverlay">true</item>
