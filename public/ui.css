@@ -845,3 +845,57 @@ html body .qk svg { box-sizing: content-box; padding: 9px; border-radius: 14px; 
 html:root[data-theme="dark"] .qk svg { stroke: color-mix(in srgb, var(--c) 55%, #fff); }
 html body .qk:active, html body .tile:active, html body .homesafar:active { transform: scale(.97); }
 html body #votd { opacity: 1; animation: none; }
+
+/* ---- Owner mockup: greeting card, prayer dial, trackers, compass ---- */
+html body .pin { width: 17px; height: 17px; margin-right: 6px; vertical-align: -3px; fill: none; stroke: currentColor; stroke-width: 2; }
+html body .dial { display: none; }
+
+/* Greeting card before a location is set */
+html body .hero.unset .herotop { justify-content: center; }
+html body .hero.unset .herodate { background: rgba(255,255,255,.94); color: #0f4d3c; border-radius: 999px; padding: 4px 14px; }
+html body .hero.unset .rname { font: 700 1.5rem/1.2 "Source Sans 3", sans-serif; }
+
+/* Prayer dial once a location is set */
+html body .hero:not(.unset),
+html body .hero:not(.unset)[data-sky] { background: none; border: 0; box-shadow: none; color: var(--ink); padding-inline: 0; }
+html body .hero:not(.unset) .herotop { flex-direction: column; gap: 6px; text-align: center; }
+html body .hero:not(.unset) .herodate { color: var(--muted); }
+html body .hero:not(.unset) .chip { background: var(--card); color: var(--ink); border-color: var(--line); max-width: 90%; }
+html body #tab-home .hero:not(.unset) .ringwrap { width: 196px; height: 196px; margin: 30px auto 24px; position: relative; }
+html body .hero:not(.unset) .ringwrap > svg { background: var(--card); border-radius: 50%; box-shadow: 0 0 0 7px #17604b, 0 14px 30px -8px rgba(6,50,38,.45); }
+html body .hero:not(.unset) .ringwrap .track { stroke: var(--line); }
+html body .hero:not(.unset) .ringwrap .prog { stroke: #c3a15a; }
+html body .hero:not(.unset) .ringtext { color: var(--ink); }
+html body .hero:not(.unset) .rsub { color: var(--muted); }
+html body .hero:not(.unset) .dial { display: block; position: absolute; inset: 0; pointer-events: none; }
+html body .dial span { position: absolute; font-size: .8rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+html body .dial span.on { color: var(--accent); font-weight: 800; }
+html body .dial span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 5px; background: currentColor; opacity: .6; }
+html body .dial .d0 { left: 82%; top: -8%; }
+html body .dial .d1 { left: 100%; top: 20%; margin-left: 12px; }
+html body .dial .d2 { left: 100%; top: 62%; margin-left: 12px; }
+html body .dial .d3 { left: 82%; top: 98%; }
+html body .dial .d4 { right: 100%; top: 62%; margin-right: 12px; }
+html body .dial .d5 { right: 100%; top: 20%; margin-right: 12px; }
+
+/* Safar tracker and search */
+html body .homesafar { padding-left: 62px; }
+html body .homesafar .hs-i { position: absolute; left: 20px; top: 50%; translate: 0 -50%; width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linejoin: round; }
+html body .homesafar .hs-t { text-transform: none; letter-spacing: 0; font-size: 1rem; color: var(--ink); }
+html body #tab-home input#gSearch { border-radius: 999px; padding-left: 46px; background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8c84' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M16 16l5 5'/%3E%3C/svg%3E") 16px 50% / 18px no-repeat !important; }
+
+/* Qibla compass */
+html body .compass { width: min(290px, 78vw); }
+html body .compass .rim { fill: var(--card); stroke: #17604b; stroke-width: 14; }
+html body .compass .face { fill: none; stroke: var(--gold); stroke-width: 1; }
+html body .compass .ticks line { stroke: #e7c986; stroke-width: 1.2; }
+html body .compass .rose { fill: var(--accent-soft); stroke: var(--line); }
+html body .compass text { fill: var(--ink); font-size: 15px; font-weight: 700; }
+html body .compass .n1 { fill: #17604b; }
+html body .compass .n2 { fill: #c3a15a; }
+html body .compass .hub { fill: var(--card); stroke: #17604b; stroke-width: 3; }
+
+/* Zakat summary reads left to right */
+html body #tab-zakat .result { text-align: left; }
+html body #tab-zakat .result .big { font-size: 2.4rem; color: var(--accent); }
+html body #tab-home .homesafar { padding-left: 62px; padding-right: 46px; }
