@@ -78,7 +78,7 @@ async function openWindow() {
     minWidth: 920,
     minHeight: 680,
     show: false,
-    backgroundColor: '#f3f6f2',
+    backgroundColor: '#f2f4f6',
     title: "The Muslim's Companion",
     autoHideMenuBar: false,
     webPreferences: {

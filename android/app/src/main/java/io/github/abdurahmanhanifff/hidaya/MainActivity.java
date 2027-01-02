@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
 
         // Start with the light page surface. The bundled page immediately synchronises
         // this to its actual saved/system theme through Bridge.systemBars().
-        final int initialSurface = Color.rgb(243, 246, 242);
+        final int initialSurface = Color.rgb(242, 244, 246);
         if (Build.VERSION.SDK_INT >= 30) {
             // Explicitly opt into edge-to-edge on Android 11+; Android 15+ enforces this
             // for targetSdk 35+, but earlier versions need the opt-in.
@@ -259,11 +259,11 @@ public class MainActivity extends Activity {
         closePage();
         pagePanel = new LinearLayout(this);
         pagePanel.setOrientation(LinearLayout.VERTICAL);
-        pagePanel.setBackgroundColor(Color.rgb(243, 246, 242));
+        pagePanel.setBackgroundColor(Color.rgb(242, 244, 246));
         pagePanel.setClickable(true);
 
         LinearLayout bar = new LinearLayout(this);
-        bar.setBackgroundColor(Color.rgb(18, 63, 50));
+        bar.setBackgroundColor(Color.rgb(18, 45, 63));
         bar.setGravity(Gravity.CENTER_VERTICAL);
         TextView close = barButton("\u2715", "Close page");
         close.setOnClickListener(v -> closePage());

@@ -56,6 +56,6 @@ test('Electron renderer is isolated from Node and external navigation is denied'
   assert.match(source, /Menu\.buildFromTemplate/);
   assert.match(source, /role: 'zoomIn'/);
   assert.match(source, /devTools: !app\.isPackaged/);
-  assert.match(source, /backgroundColor: '#f3f6f2'/);
+  assert.match(source, /backgroundColor: '#f2f4f6'/);
   assert.match(source, /autoHideMenuBar: false/);
 });

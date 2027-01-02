@@ -116,17 +116,17 @@ test('Android app and external-page chrome use the premium native palette', () =
   const styles = read('android/app/src/main/res/values/styles.xml');
   const java = read('android/app/src/main/java/io/github/abdurahmanhanifff/hidaya/MainActivity.java');
   assert.ok(manifest.includes('android:theme="@style/AppTheme"'));
-  assert.ok(styles.includes('android:windowBackground">#F3F6F2'));
-  assert.ok(styles.includes('android:colorAccent">#176B53'));
-  assert.ok(java.includes('Color.rgb(243, 246, 242)'));
-  assert.ok(java.includes('Color.rgb(18, 63, 50)'));
+  assert.ok(styles.includes('android:windowBackground">#F2F4F6'));
+  assert.ok(styles.includes('android:colorAccent">#1F6391'));
+  assert.ok(java.includes('Color.rgb(242, 244, 246)'));
+  assert.ok(java.includes('Color.rgb(18, 45, 63)'));
 });
 
 test('PWA cache revision explicitly includes the refreshed UI stylesheet', () => {
   const sw = read('public/sw.js');
   const manifest = read('public/manifest.webmanifest');
-  assert.ok(sw.includes("const CACHE = 'hidaya-v44'"));
+  assert.ok(sw.includes("const CACHE = 'hidaya-v45'"));
   assert.ok(sw.includes("['/', '/ui.css', '/manifest.webmanifest'"));
-  assert.ok(manifest.includes('"background_color":"#f3f6f2"'));
-  assert.ok(manifest.includes('"theme_color":"#176b53"'));
+  assert.ok(manifest.includes('"background_color":"#f2f4f6"'));
+  assert.ok(manifest.includes('"theme_color":"#1f6391"'));
 });

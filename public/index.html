@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#176b53">
+<meta name="theme-color" content="#1f6391">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Prayer times, Quran, hadith, Zakat, inheritance, Qibla and more.">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -26,20 +26,20 @@
 
   /* Layout: single column, pill tabs, one result panel per tool */
   :root{
-    --bg:#f6f4ee; --card:#fffefa; --ink:#1d2a26; --muted:#66716c;
-    --accent:#0e6b50; --accent-soft:#e3f1ea; --line:#e1ded3; --warn:#a8530a;
+    --bg:#f6f4ee; --card:#fffefa; --ink:#1d252a; --muted:#666d71;
+    --accent:#136094; --accent-soft:#e3ebf1; --line:#e1ded3; --warn:#a8530a;
     --display:"Amiri","Times New Roman",serif;
     --body:"Source Sans 3",-apple-system,"Segoe UI",Roboto,sans-serif;
   }
   @media (prefers-color-scheme: dark){
     :root:not([data-theme="light"]){
-      --bg:#111715; --card:#1a2220; --ink:#e7ece9; --muted:#97a39d;
-      --accent:#58c29b; --accent-soft:#1a3a2f; --line:#2b3632; --warn:#e3a35a; color-scheme:dark;
+      --bg:#111517; --card:#1a1f22; --ink:#e7eaec; --muted:#979ea3;
+      --accent:#5898c2; --accent-soft:#1a2d3a; --line:#2b3236; --warn:#e3a35a; color-scheme:dark;
     }
   }
   :root[data-theme="dark"]{
-    --bg:#111715; --card:#1a2220; --ink:#e7ece9; --muted:#97a39d;
-    --accent:#58c29b; --accent-soft:#1a3a2f; --line:#2b3632; --warn:#e3a35a; color-scheme:dark;
+    --bg:#111517; --card:#1a1f22; --ink:#e7eaec; --muted:#979ea3;
+    --accent:#5898c2; --accent-soft:#1a2d3a; --line:#2b3236; --warn:#e3a35a; color-scheme:dark;
   }
   *{box-sizing:border-box}
   body{
@@ -96,9 +96,9 @@
   .sheet{background:var(--bg);width:100%;max-width:680px;max-height:90%;overflow-y:auto;overscroll-behavior:contain;border-radius:20px 20px 0 0;padding:0 14px calc(16px + env(safe-area-inset-bottom,0px))}
   .sheethead{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;justify-content:space-between;align-items:center;padding:14px 2px 10px;font-size:1.1rem}
   .sheethead .gear{margin:0}
-  .hero{position:relative;overflow:hidden;border-radius:20px;padding:16px;margin-bottom:12px;text-align:center;color:#fff;background:linear-gradient(135deg,#0b4f3b,#13815f)}
+  .hero{position:relative;overflow:hidden;border-radius:20px;padding:16px;margin-bottom:12px;text-align:center;color:#fff;background:linear-gradient(135deg,#114e77,#196fa9)}
   .hero[data-sky="dawn"]{background:linear-gradient(135deg,#2b2d6e,#b05a62)}
-  .hero[data-sky="day"]{background:linear-gradient(135deg,#075e75,#13815f)}
+  .hero[data-sky="day"]{background:linear-gradient(135deg,#075e75,#196fa9)}
   .hero[data-sky="dusk"]{background:linear-gradient(135deg,#4a2a63,#a8530a)}
   .hero[data-sky="night"]{background:linear-gradient(135deg,#0a1230,#233a66)}
   .hero::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff,transparent),radial-gradient(1px 1px at 82% 16%,#fff,transparent),radial-gradient(1.5px 1.5px at 91% 58%,#fff,transparent),radial-gradient(1px 1px at 7% 71%,#fff,transparent),radial-gradient(1px 1px at 73% 83%,#fff,transparent),radial-gradient(1px 1px at 24% 90%,#fff,transparent);opacity:.7}
@@ -113,7 +113,7 @@
   .rname{font-family:var(--display);font-size:1.35rem}
   .rtime{font-size:1.8rem;font-weight:700;font-variant-numeric:tabular-nums}
   .rsub{font-size:.82rem;opacity:.9}
-  .herobtn{background:#fff;border-color:#fff;color:#0b4f3b;margin:0}
+  .herobtn{background:#fff;border-color:#fff;color:#114e77;margin:0}
   .duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .duo .card{text-align:center}
   .mid{font-family:var(--display);font-size:1.4rem;font-weight:700;color:var(--accent)}
@@ -158,7 +158,7 @@
   .basmala{font-family:"QuranFont",var(--display);text-align:center;font-size:var(--qsize,30px);margin:0 0 12px}
   @media (prefers-reduced-motion: no-preference){ .meter i{transition:width .6s ease} }
   /* Menu, full screens and depth */
-  :root{--qsize:30px;--shadow:0 1px 2px rgba(20,40,32,.08),0 8px 22px -10px rgba(20,40,32,.28);
+  :root{--qsize:30px;--shadow:0 1px 2px rgba(20,32,40,.08),0 8px 22px -10px rgba(20,32,40,.28);
     --tj-silent:#8b9591;--tj-m2:#a66f00;--tj-m246:#d1620a;--tj-m45:#c23b0e;--tj-m6:#b3001b;--tj-qal:#0b6fc2;--tj-ghu:#16813f;--tj-ikh:#00857a;--tj-idg:#7440c4;--tj-idgn:#6a6f9c;--tj-iql:#c22a86}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){--shadow:0 2px 3px rgba(0,0,0,.4),0 12px 26px -12px rgba(0,0,0,.75);
     --tj-silent:#7f8a86;--tj-m2:#e0b13a;--tj-m246:#ff9a3c;--tj-m45:#ff7a52;--tj-m6:#ff5c6c;--tj-qal:#5cb8ff;--tj-ghu:#55d184;--tj-ikh:#35d0bf;--tj-idg:#b998ff;--tj-idgn:#a5abdc;--tj-iql:#ff7cc6} }
@@ -181,7 +181,7 @@
   input.wide{width:100%;margin-bottom:10px}
   .herotop{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
   .herotop .chip{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35);color:#fff;max-width:50%}
-  .hero{box-shadow:0 18px 34px -16px rgba(6,60,44,.7)}
+  .hero{box-shadow:0 18px 34px -16px rgba(6,38,60,.7)}
   .ringwrap{width:min(200px,56vw)}
   .continue{display:block;width:100%;text-align:left;white-space:pre-wrap;margin:0 0 12px;padding:14px 16px;border:0;border-radius:16px;background:linear-gradient(135deg,#8a5a12,#b9822b);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:var(--shadow)}
   .group{font-family:var(--display);font-size:1.15rem;margin:18px 2px 10px}
@@ -206,8 +206,8 @@
   .seg button:disabled{opacity:.4;cursor:default}
   .hit{display:block;width:100%;text-align:left;color:var(--ink);font:inherit;cursor:pointer}
   .hit strong{display:block;color:var(--accent);margin-bottom:4px}
-  mark{background:#ffe08a;color:#1d2a26;border-radius:3px}
-  .player{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;max-width:656px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;background:linear-gradient(135deg,#0b4f3b,#13815f);color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.55)}
+  mark{background:#ffe08a;color:#1d252a;border-radius:3px}
+  .player{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:15;max-width:656px;margin:0 auto;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:20px;background:linear-gradient(135deg,#114e77,#196fa9);color:#fff;box-shadow:0 14px 30px -10px rgba(0,0,0,.55)}
   .player .step{flex:none;background:rgba(255,255,255,.16);border-color:transparent;color:#fff}
   .pinfo{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
   .pinfo span{font-size:.75rem;opacity:.85}
@@ -343,7 +343,7 @@
   .range input{width:68px}.range select{width:auto}
   #scrollStop{position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:16;background:var(--card);box-shadow:var(--shadow)}
   body.has-player #scrollStop{bottom:calc(92px + env(safe-area-inset-bottom,0px))}
-  #quizOpts .btn.right{background:#1f7a4d;color:#fff;border-color:#1f7a4d;opacity:1}
+  #quizOpts .btn.right{background:#286f9f;color:#fff;border-color:#286f9f;opacity:1}
   #quizOpts .btn.wrong{background:#9b3226;color:#fff;border-color:#9b3226;opacity:1}
   #tab-quran.read-paper #qVerses .card,#tab-quran.read-paper .basmala{background:#f7ecd0;color:#2a2112;border-color:#c9ae72}
   #tab-quran.read-night #qVerses .card,#tab-quran.read-night .basmala{background:#000;color:#e9e6dc;border-color:#2a2a2a}
@@ -480,17 +480,17 @@
   .hbars{display:flex;align-items:flex-end;gap:2px;height:90px;margin:10px 0;border-bottom:1px solid var(--line)}.hbars i{flex:1;min-width:2px;background:color-mix(in srgb,var(--accent) 45%,transparent);border-radius:2px 2px 0 0}.hbars i.full{background:var(--accent)}.hrow{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:4px 0}.hrow progress{width:100%;accent-color:var(--accent)}
   /* ===== v3.2 premium skin: tokens, type, surfaces, motion. Layout and behaviour are untouched. ===== */
   :root{
-    --bg:#f7f4ec; --card:#fffdf8; --ink:#17251f; --muted:#5d6b64;
-    --accent:#0b5e47; --accent-soft:#e2efe8; --line:#e6e0d1; --gold:#b8892e; --gold-soft:#f3e8cc;
+    --bg:#f7f4ec; --card:#fffdf8; --ink:#171f25; --muted:#5d656b;
+    --accent:#105787; --accent-soft:#e2eaef; --line:#e6e0d1; --gold:#b8892e; --gold-soft:#f3e8cc;
     --radius:18px; --radius-s:12px;
-    --shadow:0 1px 2px rgba(23,37,31,.05),0 10px 28px -14px rgba(23,37,31,.28);
+    --shadow:0 1px 2px rgba(23,31,37,.05),0 10px 28px -14px rgba(23,31,37,.28);
     --ease:cubic-bezier(.22,.8,.3,1);
   }
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-    --bg:#0e1512; --card:#16201c; --ink:#eaefe9; --muted:#9aa8a1; --accent:#5fcba2; --accent-soft:#183a2e; --line:#26332d; --gold:#d9b25c; --gold-soft:#3a3016;
+    --bg:#0e1215; --card:#161c20; --ink:#e9edef; --muted:#9aa2a8; --accent:#5fa0cb; --accent-soft:#182c3a; --line:#262e33; --gold:#d9b25c; --gold-soft:#3a3016;
     --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 30px -14px rgba(0,0,0,.8);}}
   :root[data-theme="dark"]{
-    --bg:#0e1512; --card:#16201c; --ink:#eaefe9; --muted:#9aa8a1; --accent:#5fcba2; --accent-soft:#183a2e; --line:#26332d; --gold:#d9b25c; --gold-soft:#3a3016;
+    --bg:#0e1215; --card:#161c20; --ink:#e9edef; --muted:#9aa2a8; --accent:#5fa0cb; --accent-soft:#182c3a; --line:#262e33; --gold:#d9b25c; --gold-soft:#3a3016;
     --shadow:0 1px 2px rgba(0,0,0,.5),0 14px 30px -14px rgba(0,0,0,.8);}
   body{font-size:16px;line-height:1.6;letter-spacing:.005em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
   h1{font-weight:700;letter-spacing:-.01em;font-size:2.1rem}
@@ -504,7 +504,7 @@
   input,select,textarea{border-radius:var(--radius-s);min-height:44px;padding:10px 12px;transition:border-color .2s,box-shadow .2s}
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 22%,transparent)}
   :focus-visible{outline:3px solid color-mix(in srgb,var(--gold) 80%,var(--accent));outline-offset:2px;border-radius:8px}
-  .hero{border-radius:26px;padding:22px 18px;box-shadow:0 22px 40px -22px rgba(6,60,44,.75)}
+  .hero{border-radius:26px;padding:22px 18px;box-shadow:0 22px 40px -22px rgba(6,38,60,.75)}
   .hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.09;mix-blend-mode:soft-light;
     background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'%3E%3Cpath d='M28 4l6 14 14-6-6 14 14 6-14 6 6 14-14-6-6 14-6-14-14 6 6-14-14-6 14-6-6-14 14 6z' fill='none' stroke='%23fff' stroke-width='1.2'/%3E%3C/svg%3E")}
   .bnav{border-radius:28px;border:1px solid color-mix(in srgb,var(--gold) 28%,var(--line))}
@@ -650,7 +650,7 @@
     <input type="search" id="gSearch" class="gsearch" placeholder="Search Quran, hadith, duas..." aria-label="Search everything" autocomplete="off" oninput="queueGlobal()">
     <div id="gOut" hidden></div>
     <div class="quick" role="group" aria-label="Quick actions">
-      <button class="qk" data-go="quran" style="--c:#12755a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg><span>Quran</span></button>
+      <button class="qk" data-go="quran" style="--c:#18689d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg><span>Quran</span></button>
       <button class="qk" data-go="adhkar" style="--c:#9a7d0a"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0-3 11.2V17h6v-2.8A6 6 0 0 0 12 3zM9.5 20h5"/></svg><span>Adhkar</span></button>
       <button class="qk" data-go="qibla" style="--c:#4a5fc1"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 5l3 7-3 7-3-7z"/></svg><span>Qibla</span></button>
       <button class="qk" data-go="ask" style="--c:#8a4fb3"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Ask</span></button>
@@ -660,8 +660,8 @@
     <div class="card votd" id="votd" hidden><h2>Verse of the day</h2><p class="qar votdar" id="votdAr" lang="ar" dir="rtl"></p><p id="votdEn"></p><p class="hint" id="votdRef" style="margin:0 0 8px"></p><button class="act" onclick="votdRead()">Read in context</button></div>
     <button class="continue" id="updBanner" onclick="openSettings();$('updCard').scrollIntoView({block:'center'})" hidden></button>
     <div id="menu" hidden>
-    <h2 class="group">Worship</h2><div class="grid"><button class="tile" data-go="prayer" style="--c:#0f8a66;--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span>Prayer Times</span></button><button class="tile" data-go="today" style="--c:#d08411;--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>My Day</span></button><button class="tile" data-go="qibla" style="--c:#2563b8;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg></span><span>Qibla</span></button><button class="tile" data-go="duas" style="--c:#b8447a;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z"/></svg></span><span>Quranic Duas</span></button><button class="tile" data-go="manzil" style="--c:#2f9e6b;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Al-Manzil</span></button><button class="tile" data-go="hajj" style="--c:#b8892e;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="13" rx="1"/><path d="M6 10h12M12 3v3"/></svg></span><span>Hajj &amp; Umrah</span></button><button class="tile" data-go="adhkar" style="--c:#2a7f8f;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.600 6.600l2.100 2.100M18.400 6.600l-2.100 2.100M3 14h18M6 14a6 6 0 0 1 12 0M4 19h16"/></svg></span><span>Adhkar &amp; Duas</span></button><button class="tile" data-go="tasbih" style="--c:#2f8f83;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>Tasbih</span></button><button class="tile" data-go="qada" style="--c:#3f7d3a;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="goals" style="--c:#b0552a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.500 2 3.500H5"/></svg></span><span>My Goals</span></button></div>
-    <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="quran" style="--c:#12755a;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Quran</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button><button class="tile" data-go="quiz" style="--c:#2f7d4f;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"/></svg></span><span>Quran Quiz</span></button><button class="tile" data-go="tajlearn" style="--c:#c4663a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg></span><span>Learn Tajweed</span></button><button class="tile" data-go="hifz" style="--c:#0f7d6b;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg></span><span>Memoriser</span></button></div>
+    <h2 class="group">Worship</h2><div class="grid"><button class="tile" data-go="prayer" style="--c:#1473b3;--i:0"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></svg></span><span>Prayer Times</span></button><button class="tile" data-go="today" style="--c:#d08411;--i:1"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg></span><span>My Day</span></button><button class="tile" data-go="qibla" style="--c:#2563b8;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M16 8l-2.5 5.5L8 16l2.5-5.5z"/></svg></span><span>Qibla</span></button><button class="tile" data-go="duas" style="--c:#b8447a;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21S3 15 3 9a4.5 4.5 0 0 1 9-1 4.5 4.5 0 0 1 9 1c0 6-9 12-9 12z"/></svg></span><span>Quranic Duas</span></button><button class="tile" data-go="manzil" style="--c:#3177a5;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg></span><span>Al-Manzil</span></button><button class="tile" data-go="hajj" style="--c:#b8892e;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="13" rx="1"/><path d="M6 10h12M12 3v3"/></svg></span><span>Hajj &amp; Umrah</span></button><button class="tile" data-go="adhkar" style="--c:#2a7f8f;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5.600 6.600l2.100 2.100M18.400 6.600l-2.100 2.100M3 14h18M6 14a6 6 0 0 1 12 0M4 19h16"/></svg></span><span>Adhkar &amp; Duas</span></button><button class="tile" data-go="tasbih" style="--c:#3576a1;--i:3"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5"/></svg></span><span>Tasbih</span></button><button class="tile" data-go="qada" style="--c:#447392;--i:4"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/><path d="M9 12l2 2 4-4"/></svg></span><span>Make-up</span></button><button class="tile" data-go="goals" style="--c:#b0552a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 3.500 2 3.500H5"/></svg></span><span>My Goals</span></button></div>
+    <h2 class="group">Quran</h2><div class="grid"><button class="tile" data-go="quran" style="--c:#18689d;--i:6"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C10 4 6 4 3 5v14c3-1 7-1 9 1 2-2 6-2 9-1V5c-3-1-7-1-9 1zM12 6v14"/></svg></span><span>Quran</span></button><button class="tile" data-go="search" style="--c:#6b52c4;--i:7"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M16 16l5 5"/></svg></span><span>Quran Search</span></button><button class="tile" data-go="saved" style="--c:#b4631a;--i:8"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z"/></svg></span><span>Bookmarks &amp; Notes</span></button><button class="tile" data-go="plan" style="--c:#0e7f8c;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg></span><span>Reading Plan</span></button><button class="tile" data-go="quiz" style="--c:#3b759c;--i:10"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.700.300-1 .800-1 1.700M12 17h.01"/></svg></span><span>Quran Quiz</span></button><button class="tile" data-go="tajlearn" style="--c:#c4663a;--i:5"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h16"/><circle cx="18" cy="12" r="2"/></svg></span><span>Learn Tajweed</span></button><button class="tile" data-go="hifz" style="--c:#146ca6;--i:11"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h4"/></svg></span><span>Memoriser</span></button></div>
     <h2 class="group">Knowledge</h2><div class="grid"><button class="tile" data-go="books" style="--c:#7a3b2e;--i:12"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4v16H5zM10 4h4v16h-4zM15.500 5l3.800-1 3.200 15.500-3.800.800z"/></svg></span><span>Hadith Books</span></button><button class="tile" data-go="hadith" style="--c:#1f6f8b;--i:13"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h11a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2V4z"/><path d="M5 19a2 2 0 0 1 2-2h12M9 8h6M9 12h4"/></svg></span><span>Hadith</span></button><button class="tile" data-go="ask" style="--c:#6a4fb0;--i:9"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.500-4.500M9 9.500a2 2 0 1 1 2.500 1.900c-.5.200-.5.600-.5 1.100"/></svg></span><span>Ask, with sources</span></button><button class="tile" data-go="rulings" style="--c:#5a4fa8;--i:14"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M7 21h10M5 7h14M5 7l-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/></svg></span><span>Ruling Search</span></button><button class="tile" data-go="seerah" style="--c:#a05a2c;--i:16"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h18"/><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/><path d="M6 8V5M12 16v3M18 8V5"/></svg></span><span>Seerah</span></button><button class="tile" data-go="names" style="--c:#b0891d;--i:17"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16l-5.1 2.7 1-5.7-4.1-4 5.7-.8z"/></svg></span><span>99 Names</span></button></div>
     <h2 class="group">Calendar</h2><div class="grid"><button class="tile" data-go="hijri" style="--c:#4a5fc1;--i:18"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></span><span>Hijri Calendar</span></button><button class="tile" data-go="ramadan" style="--c:#7a3f9d;--i:19"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/><path d="M17 3v4M15 5h4"/></svg></span><span>Ramadan</span></button></div>
     <h2 class="group">Tools</h2><div class="grid"><button class="tile" data-go="zakat" style="--c:#9a7d0a;--i:20"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg></span><span>Zakat</span></button><button class="tile" data-go="fitr" style="--c:#9a7d0a;--i:2"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 3 5 5 5 8a5 5 0 0 1-10 0c0-3 2-5 5-8zM8 21h8"/></svg></span><span>Zakat al-Fitr</span></button><button class="tile" data-go="inherit" style="--c:#7a5230;--i:15"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.500"/><circle cx="5" cy="19" r="2.500"/><circle cx="19" cy="19" r="2.500"/><path d="M12 7.500V12M5 16.500V12h14v4.500M12 12v4.500"/><circle cx="12" cy="19" r="2.500"/></svg></span><span>Inheritance</span></button><button class="tile" data-go="safar" style="--c:#c2542d;--i:21"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l18-8-8 18-2-8z"/></svg></span><span>Safar</span></button><button class="tile" data-go="places" style="--c:#a83b4c;--i:22"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s7-6.5 7-12a7 7 0 0 0-14 0c0 5.500 7 12 7 12z"/><circle cx="12" cy="10" r="2.500"/></svg></span><span>Mosques</span></button><button class="tile" data-go="wallpaper" style="--c:#8a3f6d;--i:23"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.500" width="14" height="19" rx="2.500"/><path d="M12 7l1.400 2.800 2.800 1.400-2.800 1.400L12 15.400l-1.400-2.800-2.800-1.400 2.800-1.400z"/></svg></span><span>Islamic Wallpapers</span></button><button class="tile" data-go="backup" style="--c:#51606b;--i:24"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4 4 0 0 1-.500-8 6 6 0 0 1 11.500-1.500A4.500 4.500 0 0 1 17.500 18M12 12v8M9 15l3-3 3 3"/></svg></span><span>Backup &amp; Restore</span></button></div>
@@ -856,7 +856,7 @@
      </div>
     </div>
     <div id="qRead" hidden>
-      <div class="card"><h2 id="qTitle"></h2><button class="act hafsonly" onclick="toMushaf()">&#128214; Open in Mushaf</button>
+      <div class="card"><h2 id="qTitle"></h2><button class="act hafsonly" onclick="toMushaf()">&#1870aa; Open in Mushaf</button>
         <details id="qOptions"><summary>Reading and audio options</summary>
         <div class="row hafsonly"><label for="qTj">Tajweed colours</label><input type="checkbox" class="switch" id="qTj" checked onchange="setTajweed(this.checked)"></div>
         <div class="row"><label for="qTrans">Show English meaning</label><input type="checkbox" class="switch" id="qTrans" checked onchange="setQTrans(this.checked)"></div>
@@ -2726,7 +2726,7 @@ function openSavedRuling(i){ $('sFind').value=''; go('rulings'); drawRulings(); 
 
 /* Wallpapers: original patterns drawn by this app */
 const WALL_STYLES=[['star','Eight-point stars'],['rosette','Circle rosettes'],['hex','Six-point lattice'],['night','Mosque at night'],['arch','Mihrab arch']];
-const WALL_COLORS=[['Emerald','#0b3d2e','#0f5c43','#d9b866'],['Midnight','#0a1230','#1c2a5e','#c9d4ff'],['Desert','#f1e3c3','#e2c995','#7a5a24'],['Burgundy','#3a0d18','#651a2b','#e8c48a'],['Black and gold','#050505','#17140c','#cfa94a'],['Teal','#06363f','#0e6672','#bfeee6']];
+const WALL_COLORS=[['Emerald','#0b293d','#155783','#d9b866'],['Midnight','#0a1230','#1c2a5e','#c9d4ff'],['Desert','#f1e3c3','#e2c995','#7a5a24'],['Burgundy','#3a0d18','#651a2b','#e8c48a'],['Black and gold','#050505','#17140c','#cfa94a'],['Teal','#06363f','#0e6672','#bfdbee']];
 const WALL_VERSES=[['','No words'],['1:1','Bismillah (1:1)'],['94:5','With hardship, ease (94:5)'],['94:6','94:6'],['3:173','Allah is sufficient for us (3:173)'],['20:114','Increase me in knowledge (20:114)'],['13:28','Hearts find rest (13:28)']];
 function star8(c,x,y,r){ c.beginPath(); for(let i=0;i<16;i++){ const a=i*Math.PI/8, k=i%2?r*0.7654:r; c[i?'lineTo':'moveTo'](x+k*Math.cos(a),y+k*Math.sin(a)); } c.closePath(); c.stroke(); }
 function paintWall(canvas,style,colour,verse,shape){
