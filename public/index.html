@@ -564,7 +564,7 @@
   <header class="appbar">
     <button class="back" id="backBtn" onclick="goBack()" aria-label="Back" hidden>&#8592;</button>
     <div class="titles"><h1 id="pageTitle" tabindex="-1">The Muslim’s Companion</h1><div class="sub" id="pageSub">Prayer, Quran and daily guidance</div></div>
-    <button class="gear" id="gear" onclick="toggleSettings()" aria-expanded="false" aria-controls="settings" aria-label="Settings">&#9881;</button>
+    <button class="gear" id="gear" onclick="toggleSettings()" aria-expanded="false" aria-controls="settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg></button>
   </header>
 <nav class="bnav" id="bnav" aria-label="Main menu">
     <button data-nav="home" onclick="navTo('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg><span>Home</span></button>
@@ -1554,6 +1554,7 @@ function tick(){
   if(dayKey(dayAt(0))!==drawnDay){ drawLog(); renderToday(); return; }
   const ok=validLoc(cur);
   $('heroSet').hidden=ok;
+  $('hero').classList.toggle('unset',!ok); $('locChip').hidden=!ok;
   $('locChip').textContent = ok ? (load('place')||'My location') : 'Set location';
   const p=zoneParts(new Date(),zone()), now=p.h+p.min/60+p.s/3600;
   $('hero').dataset.sky = now<5||now>=20 ? 'night' : now<8 ? 'dawn' : now<17 ? 'day' : 'dusk';
@@ -3289,6 +3290,7 @@ function safarLines(){
 }
 function homeSafarDraw(){
   if(!$('hsVerdict')) return;
+  $('homeSafar').classList.toggle('unset',!validLoc(cur)||!validLoc(home));
   if(!validLoc(cur)||!validLoc(home)){ $('hsDist').textContent='-'; $('hsVerdict').textContent=validLoc(home)?'Tap to update your current location.':'Set your home to see this at a glance.'; return; }
   const km=haversine(home,cur), thr=travelKm();
   $('hsDist').textContent=km.toFixed(1)+' km from home';
