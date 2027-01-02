@@ -48,7 +48,10 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
           navBottomGap: innerHeight - rect.bottom,
           navBrand: getComputedStyle(nav, '::before').content,
           homeDisplay: getComputedStyle(home).display,
-          horizontalOverflow: document.documentElement.scrollWidth > innerWidth
+          horizontalOverflow: document.documentElement.scrollWidth > innerWidth,
+          quickActionWidth: document.querySelector('#tab-home .quick button').getBoundingClientRect().width,
+          quickColumns: getComputedStyle(document.querySelector('#tab-home .quick')).gridTemplateColumns.split(' ').length,
+          homeSearchWidth: document.querySelector('#gSearch').getBoundingClientRect().width
         };
       });
 
@@ -58,6 +61,11 @@ const SCREENSHOT_DIR = process.env.SCREENSHOT_DIR || '';
         check(layout.navWidth >= 220, size.name + ': full-width branded sidebar');
         check(layout.navBrand.includes('THE MUSLIM'), size.name + ': application branding in sidebar');
         check(layout.homeDisplay === 'grid', size.name + ': two-column home dashboard');
+        if (size.name === 'tablet-landscape') {
+          check(layout.quickColumns === 2, size.name + ': quick actions use a balanced two-column grid');
+          check(layout.quickActionWidth >= 120, size.name + ': quick actions retain comfortable tap width');
+          check(layout.homeSearchWidth >= 300, size.name + ': dashboard search remains comfortably wide');
+        }
       } else {
         check(layout.navPosition === 'fixed', size.name + ': persistent bottom navigation');
         check(layout.navBottomGap < 30, size.name + ': bottom navigation respects viewport and safe area');
