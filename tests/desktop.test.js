@@ -48,5 +48,14 @@ test('Electron renderer is isolated from Node and external navigation is denied'
   assert.match(source, /requestSingleInstanceLock/);
   assert.match(source, /setWindowOpenHandler/);
   assert.match(source, /will-navigate/);
-  assert.match(source, /listen\(43821, '127\.0\.0\.1'/);
+  const workflow = fs.readFileSync(require('node:path').join(__dirname, '..', '.github', 'workflows', 'windows-desktop.yml'), 'utf8');
+  assert.match(workflow, /pull_request:/);
+  assert.match(workflow, /workflow_run:/);
+  assert.match(workflow, /npm run build:win/);
+  assert.match(source, /listen\(0, '127\.0\.0\.1'/);
+  assert.match(source, /Menu\.buildFromTemplate/);
+  assert.match(source, /role: 'zoomIn'/);
+  assert.match(source, /devTools: !app\.isPackaged/);
+  assert.match(source, /backgroundColor: '#f3f6f2'/);
+  assert.match(source, /autoHideMenuBar: false/);
 });
