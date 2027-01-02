@@ -1,6 +1,6 @@
 'use strict';
 
-const { app, BrowserWindow, Menu, shell } = require('electron');
+const { app, BrowserWindow, Menu, dialog, shell } = require('electron');
 const { createServer } = require('../server');
 
 let server;
@@ -66,7 +66,7 @@ async function openWindow() {
   server = createServer();
   await new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
+    // Keep this origin stable so localStorage and IndexedDB survive app restarts.\n    server.listen(43821, '127.0.0.1', resolve);
   });
   const address = server.address();
   appOrigin = 'http://127.0.0.1:' + address.port;
@@ -133,6 +133,10 @@ if (!hasSingleInstanceLock) {
     });
   }).catch(error => {
     console.error("Unable to start The Muslim's Companion:", error);
+    const detail = error && error.code === 'EADDRINUSE'
+      ? 'The local app port 43821 is already in use. Close the other application using it and try again. Your saved app data has not been changed.'
+      : (error && error.message) || 'An unexpected startup error occurred.';
+    dialog.showErrorBox("The Muslim's Companion could not start", detail);
     app.quit();
   });
   app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
