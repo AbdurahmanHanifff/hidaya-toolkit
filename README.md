@@ -57,4 +57,4 @@ Mosque times, Manzil, tajweed lessons, seven riwayat, madhab-linked IslamQA, imp
 
 ## Windows desktop
 
-A Windows x64 desktop edition is being prepared on the `revamp/windows-desktop` branch. It packages the offline-first app in a native desktop window and builds both an NSIS installer and a portable executable. Build instructions and security notes are in [docs/WINDOWS-DESKTOP.md](docs/WINDOWS-DESKTOP.md). CI artifacts are available from the branch's successful Windows workflow run once that workflow is enabled; they are not a signed Microsoft Store release.
+A Windows x64 installer and portable app are available under Releases. They are not code-signed, so Windows may warn before running them. Build instructions and security notes are in [docs/WINDOWS-DESKTOP.md](docs/WINDOWS-DESKTOP.md).
